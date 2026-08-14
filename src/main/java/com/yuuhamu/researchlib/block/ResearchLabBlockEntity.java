@@ -67,7 +67,11 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
     private final EnergyStorage energyStorage;
 
     private final LazyOptional<IItemHandler> inputSlotsCap = LazyOptional.of(() -> inputSlots);
-    private final LazyOptional<net.minecraftforge.energy.IEnergyStorage> energyCap = LazyOptional.of(() -> energyStorage);
+    // Not initialized inline: it captures energyStorage, which is only assigned in the constructor
+    // body (its capacity depends on the tier data resolved from labTierId), so field-initializer
+    // order would make it observe an unassigned blank final. Assigned at the end of the constructor
+    // instead (see below).
+    private final LazyOptional<net.minecraftforge.energy.IEnergyStorage> energyCap;
 
     public ResearchLabBlockEntity(BlockPos pos, BlockState state, ResourceLocation labTierId) {
         super(ModBlockEntities.RESEARCH_LAB.get(), pos, state);
@@ -80,6 +84,7 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
             }
         };
         this.energyStorage = new EnergyStorage((int) Math.min(tier.powerCapacity(), Integer.MAX_VALUE));
+        this.energyCap = LazyOptional.of(() -> energyStorage);
         rebuildInputSlots();
     }
 

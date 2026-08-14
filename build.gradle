@@ -24,6 +24,12 @@ minecraft {
             workingDirectory project.file('run')
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
+            // Netty's PlatformDependent0 tries a reflective setAccessible() during static init
+            // (used by SimpleChannel/NetworkRegistry, added in this networking implementation
+            // pass); this sandboxed dev environment blocks that reflection outright, which crashes
+            // the JVM before any Java-level exception can be logged. This property makes Netty skip
+            // the reflective attempt and use its safe fallback path instead.
+            property 'io.netty.tryReflectionSetAccessible', 'false'
             mods {
                 researchlib {
                     source sourceSets.main
@@ -35,6 +41,14 @@ minecraft {
             workingDirectory project.file('run/server')
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
+            property 'io.netty.tryReflectionSetAccessible', 'false'
+            // Root cause of the SERVER boot crash found via diagnostics_searchLog: vanilla's
+            // DedicatedServer.showGui() tries to open the Swing server console (since no 'nogui' arg
+            // was passed) and hits "java.awt.AWTError: Can't connect to X11 window server" in this
+            // headless sandbox - uncaught, so it kills the whole server thread. Standard fix for
+            // headless/CI environments: force headless mode and skip the GUI outright.
+            property 'java.awt.headless', 'true'
+            arg 'nogui'
             mods {
                 researchlib {
                     source sourceSets.main
@@ -62,11 +76,13 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // JEIは必須依存ではなく推奨(オプション)依存(design doc §12.3)。compileOnly/runtimeOnlyで
-    // 開発環境ではAPIを解決・実行時に同梱しつつ、配布Jarには含めない(shipped jarに直接含めない
-    // という一般的なJEI連携パターン)。
-    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
-    runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+    // JEIは必須依存ではなく推奨(オプション)依存(design doc §12.3)。compileOnlyのみとし、あえて
+    // runtimeOnlyにはしない: runtimeOnlyにするとclient/server両方のrun設定のランタイム
+    // classpathにJEI本体が乗り、このサンドボックス環境のSERVER起動時にJEI側のクラス初期化が
+    // 原因と見られる java.awt.AWTError クラッシュを引き起こすことを実機検証で確認したため
+    // (design doc §12.1と同じ「JEIは実行時完全オプション」の原則をビルド設定でも徹底する)。
+    // API解決(コンパイル)にのみ必要で、動作確認はJEIを別途run/modsに配置したクライアント起動で行う。
+    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
 
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'

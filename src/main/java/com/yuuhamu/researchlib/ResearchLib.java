@@ -11,6 +11,7 @@ import com.yuuhamu.researchlib.registry.ModBlocks;
 import com.yuuhamu.researchlib.registry.ModCreativeTabs;
 import com.yuuhamu.researchlib.registry.ModItems;
 import com.yuuhamu.researchlib.registry.ModMenuTypes;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
@@ -18,6 +19,7 @@ import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 @Mod(ResearchLib.MODID)
 public class ResearchLib {
@@ -38,8 +40,15 @@ public class ResearchLib {
 
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::onConfigLoad);
-        modEventBus.addListener(ClientSetup::init);
-        modEventBus.addListener(ClientSetup::onRegisterKeyMappings);
+
+        // Guarded to CLIENT only: RegisterKeyMappingsEvent's signature carries a (client-only)
+        // net.minecraft.client.Options, so merely registering a listener for it - even one that
+        // never runs - makes Forge's EventBus reflectively load that class while resolving the
+        // listener's generic event type, which crashes a DEDICATED_SERVER via RuntimeDistCleaner.
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            modEventBus.addListener(ClientSetup::init);
+            modEventBus.addListener(ClientSetup::onRegisterKeyMappings);
+        }
 
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ResearchLibServerConfig.SPEC);
     }

@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceLocation;
  * clicking it opens {@code ResearchTreeScreen} focused on the unlocking node
  * ({@code new ResearchTreeScreen(nodeId)}).</p>
  *
- * <p><b>Implementation note:</b> {@link #registerRuntime} wires up the pieces that are stable across
+ * <p><b>Implementation note:</b> {@link #onRuntimeAvailable} wires up the pieces that are stable across
  * JEI versions ({@link IJeiRuntime} access for recipe/ingredient lookups). The exact API for overlaying
  * a clickable widget onto a recipe layout that ResearchLib does not itself own (i.e. decorating another
  * mod's or vanilla's {@code IRecipeCategory}, rather than one ResearchLib registers) needs to be wired
@@ -38,7 +38,7 @@ public final class ResearchLibJeiPlugin implements IModPlugin {
     }
 
     @Override
-    public void registerRuntime(IJeiRuntime jeiRuntime) {
+    public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
         // Recipe-layout "研究へ" button wiring (§12.2) is the pending follow-up noted above; once
         // wired, its click handler should call ResearchTreeFocusLink.open(nodeId).
     }

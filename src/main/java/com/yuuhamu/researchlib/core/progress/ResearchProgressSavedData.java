@@ -22,8 +22,11 @@ public final class ResearchProgressSavedData extends SavedData {
     private final Map<UUID, ScopeProgress> scopes = new HashMap<>();
 
     public static ResearchProgressSavedData get(ServerLevel overworld) {
+        // MC 1.20.1's SavedData#computeIfAbsent takes the load-from-tag and new-instance functions
+        // as two separate arguments (the combined SavedData.Factory<T> wrapper is a later-version API).
         return overworld.getDataStorage().computeIfAbsent(
-                new SavedData.Factory<>(ResearchProgressSavedData::new, ResearchProgressSavedData::load),
+                ResearchProgressSavedData::load,
+                ResearchProgressSavedData::new,
                 DATA_NAME
         );
     }
