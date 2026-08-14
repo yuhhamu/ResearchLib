@@ -22,9 +22,14 @@ import java.util.UUID;
  * recipe-book unlock state (see {@code core.recipe.VanillaRecipeLockSync} and
  * {@code ModEventHandler#onServerStarting}), which Mojang's own bug tracker (MC-143214) confirms is
  * enforced at the {@code CraftingMenu} level with full player context — this class is not involved in
- * that path at all. Furnace/smoker/blast furnace/campfire/stonecutter/smithing table and other vanilla
- * stations remain out of scope (MC-143214 confirms {@code doLimitedCrafting} does not extend to them,
- * and like {@code CraftingMenu} they don't expose a non-Mixin hook either). Mod authors building their
+ * that path at all. <b>Furnace/blast furnace/smoker/campfire are now also covered (design doc §12.5,
+ * 2026-08-14)</b>, but via Mixin rather than this class: {@code AbstractFurnaceBlockEntityMixin} gates
+ * the shared {@code canBurn} choke point (furnace family), and {@code CampfireBlockEntityMixin} gates
+ * {@code cookTick}'s recipe lookup (campfire, lower confidence / opt-in — see its Javadoc), both
+ * consulting {@code VanillaStationCraftGate} (itself built on {@link #isRecipeUnlocked}) rather than
+ * this class directly. Stonecutter/smithing table remain out of scope (MC-143214 confirms {@code
+ * doLimitedCrafting} does not extend to them, and like {@code CraftingMenu} they don't expose a
+ * non-Mixin hook either — no Mixin has been written for them). Mod authors building their
  * own machine menu (which, being their own {@code AbstractContainerMenu} subclass, does have access to
  * the interacting {@code Player} or to a placer-scoped {@code BlockEntity} exactly like
  * {@code ResearchLabBlockEntity} does) should call {@link #isRecipeUnlocked} from their own

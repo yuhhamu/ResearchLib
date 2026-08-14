@@ -38,3 +38,7 @@ description='''${mod_description}'''
     versionRange="[2100,)"
     ordering="AFTER"
     side="BOTH"
+
+# Mixin導入(design doc §12.5、2026-08-14): かまど系/焚き火のバニラ調理ロジックへのフック用。
+[[mixins]]
+    config="research_lib.mixins.json"

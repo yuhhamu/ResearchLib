@@ -1,9 +1,24 @@
+buildscript {
+    repositories {
+        maven {
+            // Mixin導入(design doc §12.5、2026-08-14): SpongePowered MixinGradleプラグイン配布元
+            name = "SpongePowered"
+            url = "https://repo.spongepowered.org/repository/maven-public/"
+        }
+    }
+    dependencies {
+        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
+    }
+}
+
 plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
+
+apply plugin: 'org.spongepowered.mixin'
 
 version = mod_version
 group = mod_group_id
@@ -30,6 +45,8 @@ minecraft {
             // the JVM before any Java-level exception can be logged. This property makes Netty skip
             // the reflective attempt and use its safe fallback path instead.
             property 'io.netty.tryReflectionSetAccessible', 'false'
+            // Mixin導入(design doc §12.5、2026-08-14)
+            arg '-mixin.config=research_lib.mixins.json'
             mods {
                 researchlib {
                     source sourceSets.main
@@ -42,6 +59,8 @@ minecraft {
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
             property 'io.netty.tryReflectionSetAccessible', 'false'
+            // Mixin導入(design doc §12.5、2026-08-14)
+            arg '-mixin.config=research_lib.mixins.json'
             // Root cause of the SERVER boot crash found via diagnostics_searchLog: vanilla's
             // DedicatedServer.showGui() tries to open the Swing server console (since no 'nogui' arg
             // was passed) and hits "java.awt.AWTError: Can't connect to X11 window server" in this
@@ -56,6 +75,12 @@ minecraft {
             }
         }
     }
+}
+
+// Mixin導入(design doc §12.5、2026-08-14): かまど系/焚き火のバニラ調理ロジックへのフック用。
+mixin {
+    add sourceSets.main, "research_lib.refmap.json"
+    config "research_lib.mixins.json"
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
@@ -83,6 +108,10 @@ dependencies {
     // (design doc §12.1と同じ「JEIは実行時完全オプション」の原則をビルド設定でも徹底する)。
     // API解決(コンパイル)にのみ必要で、動作確認はJEIを別途run/modsに配置したクライアント起動で行う。
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+
+    // Mixin導入(design doc §12.5、2026-08-14): refmap生成用アノテーションプロセッサ。Mixin本体は
+    // Forge本体が既にランタイムに含んでいるため、ここではAP(コンパイル時)のみを追加する。
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'

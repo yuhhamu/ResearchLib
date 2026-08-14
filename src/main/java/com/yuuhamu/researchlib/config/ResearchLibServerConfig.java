@@ -16,6 +16,8 @@ public final class ResearchLibServerConfig {
     private static final ForgeConfigSpec.BooleanValue PER_PLAYER_SCOPE;
 
     private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_CRAFTING_TABLE_LOCK;
+    private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_FURNACE_FAMILY_LOCK;
+    private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_CAMPFIRE_LOCK;
 
     private static final ForgeConfigSpec.DoubleValue SPEED_BONUS_BASE;
     private static final ForgeConfigSpec.DoubleValue SPEED_BONUS_PER_TIER;
@@ -54,6 +56,21 @@ public final class ResearchLibServerConfig {
                         + "falseにすると、このゲームルールの強制はしない(バニラのクラフト台のレシピロックは"
                         + "働かない)。ResearchLib所有ブロックのplacerスコープ制限には影響しない。")
                 .define("enable_vanilla_crafting_table_lock", true);
+
+        ENABLE_VANILLA_FURNACE_FAMILY_LOCK = builder
+                .comment("Mixin導入(design doc §12.5、2026-08-14)。trueの場合、かまど/溶鉱炉/燻製器のcanBurn"
+                        + "(着火判定と調理完了判定の両方の呼び出し元)をMixinでゲートし、研究未完了のレシピの"
+                        + "結果を実際に生成させない。ブロックを設置したプレイヤーのスコープをEntityPlaceEvent"
+                        + "で記録し(VanillaStationScopeRegistry)、記録の無いブロック(この機能導入前から存在する"
+                        + "ブロックやディスペンサー設置など)は制限しない(fail open)。falseで無効化。")
+                .define("enable_vanilla_furnace_family_lock", true);
+
+        ENABLE_VANILLA_CAMPFIRE_LOCK = builder
+                .comment("Mixin導入(design doc §12.5、2026-08-14)。焚き火のcookTickは「開始を拒否する」ゲートが"
+                        + "存在せず、末尾でのレシピ参照結果を@Redirectで差し替える方式のため、かまど系の修正より"
+                        + "実装上の確度が低い(ビルド・実機検証待ち)。既定でfalse(無効)。有効化前に実際のビルド・"
+                        + "起動・クラフト確認を推奨。")
+                .define("enable_vanilla_campfire_lock", false);
         builder.pop();
 
         builder.comment(
@@ -93,6 +110,14 @@ public final class ResearchLibServerConfig {
 
     public static boolean enableVanillaCraftingTableLock() {
         return ENABLE_VANILLA_CRAFTING_TABLE_LOCK.get();
+    }
+
+    public static boolean enableVanillaFurnaceFamilyLock() {
+        return ENABLE_VANILLA_FURNACE_FAMILY_LOCK.get();
+    }
+
+    public static boolean enableVanillaCampfireLock() {
+        return ENABLE_VANILLA_CAMPFIRE_LOCK.get();
     }
 
     /** Copies current config values into {@link ModuleCoefficients}; call on config load/reload. */
