@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Design doc §6.9 "クライアントへの同期": custom S2C sync + C2S action packets. */
+/** 設計doc §6.9「クライアントへの同期」: custom S2C sync + C2S action packets. */
 public final class NetworkHandler {
 
     private static final String PROTOCOL_VERSION = "1";
@@ -84,7 +84,7 @@ public final class NetworkHandler {
             List<TreeSyncPacket.CostEntry> cost = node.cost().stream()
                     .map(c -> new TreeSyncPacket.CostEntry(c.currency(), c.amount()))
                     .toList();
-            return new TreeSyncPacket.NodeEntry(id, node.prerequisites(), cost, node.display().title(),
+            return new TreeSyncPacket.NodeEntry(id, node.prerequisites(), cost, node.trigger().isPresent(), node.display().title(),
                     node.display().description(), node.display().icon(), node.display().category(), pos.column(), pos.row());
         }).toList();
         List<TreeSyncPacket.CurrencyEntry> currencyEntries = ResearchDataManager.currencies().entrySet().stream()

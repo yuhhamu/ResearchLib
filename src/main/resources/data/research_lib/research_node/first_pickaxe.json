@@ -1,0 +1,20 @@
+{
+  "prerequisites": ["research_lib:basic_automation"],
+  "trigger": {
+    "type": "research_lib:craft_item",
+    "item": "minecraft:iron_pickaxe"
+  },
+  "unlocks": [
+    {
+      "type": "research_lib:fire_event",
+      "data": { "note": "first_pickaxe unlocked via craft_item trigger" }
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.first_pickaxe.title",
+    "description": "research_lib.research.first_pickaxe.desc",
+    "icon": "minecraft:iron_pickaxe",
+    "category": "research_lib:main",
+    "sort_hint": 0
+  }
+}

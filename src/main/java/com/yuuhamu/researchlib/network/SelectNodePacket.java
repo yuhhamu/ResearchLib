@@ -1,5 +1,7 @@
 package com.yuuhamu.researchlib.network;
 
+import com.yuuhamu.researchlib.core.data.ResearchDataManager;
+import com.yuuhamu.researchlib.core.data.ResearchNode;
 import com.yuuhamu.researchlib.core.progress.ResearchProgressStore;
 import com.yuuhamu.researchlib.core.progress.ResearchScopeResolver;
 import net.minecraft.network.FriendlyByteBuf;
@@ -30,7 +32,11 @@ public record SelectNodePacket(ResourceLocation nodeId) {
             }
             ServerLevel overworld = player.getServer().overworld();
             UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
-            if (ResearchProgressStore.prerequisitesMet(overworld, scopeKey, packet.nodeId)
+            ResearchNode node = ResearchDataManager.nodes().get(packet.nodeId);
+            // §6.10: trigger nodes are never selectable - they unlock on their own via
+            // TriggerUnlockHandler, independent of the single-selection queue.
+            if (node != null && node.trigger().isEmpty()
+                    && ResearchProgressStore.prerequisitesMet(overworld, scopeKey, packet.nodeId)
                     && !ResearchProgressStore.isUnlocked(overworld, scopeKey, packet.nodeId)) {
                 ResearchProgressStore.select(overworld, scopeKey, packet.nodeId);
                 NetworkHandler.syncToScope(overworld, scopeKey);

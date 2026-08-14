@@ -6,6 +6,7 @@ import com.yuuhamu.researchlib.network.NetworkHandler;
 import com.yuuhamu.researchlib.network.RequestSyncPacket;
 import com.yuuhamu.researchlib.network.SelectNodePacket;
 import com.yuuhamu.researchlib.network.TreeSyncPacket;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -157,7 +158,19 @@ public class ResearchTreeScreen extends Screen {
         }
 
         if (hovering) {
-            graphics.renderTooltip(font, Component.translatable(node.title()), mouseX, mouseY);
+            // §6.10: trigger nodes have no cost/progress bar to explain themselves via, so append a
+            // hint line instead of silently doing nothing when clicked (see onNodeClicked below).
+            if (node.trigger()) {
+                // renderTooltip(Font, List<...>, int, int) only overloads for List<? extends
+                // FormattedCharSequence>; a List<Component> (as built via List.of(Component...))
+                // needs the dedicated renderComponentTooltip overload instead.
+                graphics.renderComponentTooltip(font, List.of(
+                        Component.translatable(node.title()),
+                        Component.translatable("research_lib.tooltip.trigger_unlock").withStyle(ChatFormatting.GRAY)
+                ), mouseX, mouseY);
+            } else {
+                graphics.renderTooltip(font, Component.translatable(node.title()), mouseX, mouseY);
+            }
         }
     }
 
@@ -195,6 +208,12 @@ public class ResearchTreeScreen extends Screen {
     private void onNodeClicked(TreeSyncPacket.NodeEntry node, int button) {
         NodeState state = stateOf(node);
         if (state == NodeState.LOCKED || state == NodeState.UNLOCKED) {
+            return;
+        }
+        // §6.10: trigger nodes are never selectable/queueable - they unlock on their own the moment
+        // the matching craft/pickup happens. The server would refuse these anyway (SelectNodePacket/
+        // EnqueueNodePacket), but skipping the round-trip avoids a click that visibly does nothing.
+        if (node.trigger()) {
             return;
         }
         if (button == 1) {

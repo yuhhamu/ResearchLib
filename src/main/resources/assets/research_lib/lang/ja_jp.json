@@ -20,5 +20,8 @@
   "research_lib.research.basic_automation.desc": "自動化研究の基礎を解禁する。",
   "research_lib.research.advanced_automation.title": "応用オートメーション",
   "research_lib.research.advanced_automation.desc": "基礎オートメーションを発展させる。",
-  "research_lib.jei.go_to_research": "研究へ"
+  "research_lib.research.first_pickaxe.title": "より鋭い道具",
+  "research_lib.research.first_pickaxe.desc": "鉄のツルハシを初めてクラフトすると自動的に解除される。",
+  "research_lib.jei.go_to_research": "研究へ",
+  "research_lib.tooltip.trigger_unlock": "アイテムのクラフト・入手で自動的に解除される"
 }

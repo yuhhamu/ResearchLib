@@ -20,10 +20,19 @@ public record TreeSyncPacket(List<NodeEntry> nodes, List<CurrencyEntry> currenci
     public record RecipeLinkEntry(ResourceLocation recipeId, ResourceLocation nodeId) {
     }
 
+    /**
+     * @param trigger true if this node unlocks via a Factorio-style trigger (§6.10) rather than
+     *                currency cost - {@code cost} is always empty in that case (mutual exclusivity
+     *                enforced server-side by {@code ResearchNode#validate}). The client uses this to
+     *                skip the progress bar (already implied by an empty {@code cost}) and to refuse
+     *                select/enqueue clicks locally rather than round-tripping to the server just to
+     *                be told no.
+     */
     public record NodeEntry(
             ResourceLocation id,
             List<ResourceLocation> prerequisites,
             List<CostEntry> cost,
+            boolean trigger,
             String title,
             String description,
             ResourceLocation icon,
@@ -47,6 +56,7 @@ public record TreeSyncPacket(List<NodeEntry> nodes, List<CurrencyEntry> currenci
                 bb.writeResourceLocation(c.currency());
                 bb.writeVarLong(c.amount());
             });
+            b.writeBoolean(n.trigger());
             b.writeUtf(n.title());
             b.writeUtf(n.description());
             b.writeResourceLocation(n.icon());
@@ -70,13 +80,14 @@ public record TreeSyncPacket(List<NodeEntry> nodes, List<CurrencyEntry> currenci
             ResourceLocation id = b.readResourceLocation();
             List<ResourceLocation> prereqs = new ArrayList<>(b.readList(FriendlyByteBuf::readResourceLocation));
             List<CostEntry> cost = new ArrayList<>(b.readList(bb -> new CostEntry(bb.readResourceLocation(), bb.readVarLong())));
+            boolean trigger = b.readBoolean();
             String title = b.readUtf();
             String description = b.readUtf();
             ResourceLocation icon = b.readResourceLocation();
             ResourceLocation category = b.readResourceLocation();
             int column = b.readVarInt();
             int row = b.readVarInt();
-            return new NodeEntry(id, prereqs, cost, title, description, icon, category, column, row);
+            return new NodeEntry(id, prereqs, cost, trigger, title, description, icon, category, column, row);
         }));
         List<CurrencyEntry> currencies = new ArrayList<>(
                 buf.readList(b -> new CurrencyEntry(b.readResourceLocation(), b.readUtf(), b.readResourceLocation())));

@@ -1,5 +1,7 @@
 package com.yuuhamu.researchlib.network;
 
+import com.yuuhamu.researchlib.core.data.ResearchDataManager;
+import com.yuuhamu.researchlib.core.data.ResearchNode;
 import com.yuuhamu.researchlib.core.progress.ResearchProgressStore;
 import com.yuuhamu.researchlib.core.progress.ResearchScopeResolver;
 import net.minecraft.network.FriendlyByteBuf;
@@ -30,7 +32,10 @@ public record EnqueueNodePacket(ResourceLocation nodeId) {
             }
             ServerLevel overworld = player.getServer().overworld();
             UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
-            if (!ResearchProgressStore.isUnlocked(overworld, scopeKey, packet.nodeId)) {
+            ResearchNode node = ResearchDataManager.nodes().get(packet.nodeId);
+            // §6.10: trigger nodes never enter the queue - see SelectNodePacket for the same guard.
+            if (node != null && node.trigger().isEmpty()
+                    && !ResearchProgressStore.isUnlocked(overworld, scopeKey, packet.nodeId)) {
                 ResearchProgressStore.enqueue(overworld, scopeKey, packet.nodeId);
                 NetworkHandler.syncToScope(overworld, scopeKey);
             }

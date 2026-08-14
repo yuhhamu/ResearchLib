@@ -110,6 +110,40 @@ public final class ResearchProgressStore {
         }
         data.markDirty();
 
+        applyUnlockEffects(overworld, scopeKey, nodeId, node);
+    }
+
+    /**
+     * Attempts to unlock {@code nodeId} via its trigger condition (design doc §6.10, ユーザー要望
+     * 2026-08-14): unlike {@link #addCurrencyAndCheckUnlock}, this bypasses the single-selection
+     * queue (§6.4) entirely - a trigger node unlocks the instant its prerequisites are met and the
+     * trigger fires, whether or not it is "selected" (it never can be - see
+     * {@code SelectNodePacket}/{@code EnqueueNodePacket}, which refuse trigger nodes). Safe to call
+     * repeatedly / redundantly (e.g. from {@code TriggerUnlockHandler} scanning every matching
+     * node): a no-op once already unlocked. Returns {@code true} iff this call actually unlocked it.
+     */
+    public static boolean unlockViaTrigger(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId) {
+        ResearchNode node = ResearchDataManager.nodes().get(nodeId);
+        if (node == null || node.trigger().isEmpty()) {
+            return false;
+        }
+        ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
+        ScopeProgress progress = data.getOrCreate(scopeKey);
+        if (progress.unlockedNodes().contains(nodeId)) {
+            return false;
+        }
+        if (!node.prerequisites().stream().allMatch(progress.unlockedNodes()::contains)) {
+            return false;
+        }
+
+        progress.unlockedNodes().add(nodeId);
+        data.markDirty();
+
+        applyUnlockEffects(overworld, scopeKey, nodeId, node);
+        return true;
+    }
+
+    private static void applyUnlockEffects(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId, ResearchNode node) {
         for (ResearchUnlockEffect effect : node.unlocks()) {
             effect.apply(overworld, scopeKey, nodeId);
         }

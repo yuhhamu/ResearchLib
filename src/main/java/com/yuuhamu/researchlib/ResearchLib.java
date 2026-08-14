@@ -5,6 +5,7 @@ import com.yuuhamu.researchlib.config.ResearchLibServerConfig;
 import com.yuuhamu.researchlib.core.module.ModModuleEffects;
 import com.yuuhamu.researchlib.core.progress.DefaultScopeResolver;
 import com.yuuhamu.researchlib.core.progress.ResearchScopeResolver;
+import com.yuuhamu.researchlib.core.trigger.ModTriggerConditions;
 import com.yuuhamu.researchlib.network.NetworkHandler;
 import com.yuuhamu.researchlib.registry.ModBlockEntities;
 import com.yuuhamu.researchlib.registry.ModBlocks;
@@ -36,6 +37,7 @@ public class ResearchLib {
         ModMenuTypes.MENU_TYPES.register(modEventBus);
 
         ModModuleEffects.bootstrap();
+        ModTriggerConditions.bootstrap(); // §6.10: force-registers craft_item/pickup_item before any data reload
         ResearchScopeResolver.install(new DefaultScopeResolver());
 
         modEventBus.addListener(this::commonSetup);

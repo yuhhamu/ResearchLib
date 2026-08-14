@@ -20,5 +20,8 @@
   "research_lib.research.basic_automation.desc": "Unlocks the fundamentals of automated research.",
   "research_lib.research.advanced_automation.title": "Advanced Automation",
   "research_lib.research.advanced_automation.desc": "Builds on basic automation.",
-  "research_lib.jei.go_to_research": "Go to research"
+  "research_lib.research.first_pickaxe.title": "A Sharper Tool",
+  "research_lib.research.first_pickaxe.desc": "Unlocked automatically the first time you craft an iron pickaxe.",
+  "research_lib.jei.go_to_research": "Go to research",
+  "research_lib.tooltip.trigger_unlock": "Unlocks automatically by crafting/obtaining an item"
 }
