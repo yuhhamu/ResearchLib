@@ -18,6 +18,8 @@ public final class ResearchLibServerConfig {
     private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_CRAFTING_TABLE_LOCK;
     private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_FURNACE_FAMILY_LOCK;
     private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_CAMPFIRE_LOCK;
+    private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_STONECUTTER_LOCK;
+    private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_SMITHING_TABLE_LOCK;
 
     private static final ForgeConfigSpec.DoubleValue SPEED_BONUS_BASE;
     private static final ForgeConfigSpec.DoubleValue SPEED_BONUS_PER_TIER;
@@ -71,6 +73,20 @@ public final class ResearchLibServerConfig {
                         + "実装上の確度が低い(ビルド・実機検証待ち)。既定でfalse(無効)。有効化前に実際のビルド・"
                         + "起動・クラフト確認を推奨。")
                 .define("enable_vanilla_campfire_lock", false);
+
+        ENABLE_VANILLA_STONECUTTER_LOCK = builder
+                .comment("Mixin導入(design doc §12.6、2026-08-14)。石切台のStonecutterMenu#setupResultSlot内の"
+                        + "StonecutterRecipe#assemble呼び出しを@Redirectで差し替える。メニューはプレイヤーごとに"
+                        + "毎回新規生成されるためplacerスコープ追跡は不要(コンストラクタ引数から直接プレイヤーを"
+                        + "捕捉)。かまど系Mixinと同様に確度が高いため既定でtrue。")
+                .define("enable_vanilla_stonecutter_lock", true);
+
+        ENABLE_VANILLA_SMITHING_TABLE_LOCK = builder
+                .comment("Mixin導入(design doc §12.6、2026-08-14)。鍛冶台のSmithingMenu#createResult内の"
+                        + "SmithingRecipe#assemble呼び出しを@Redirectで差し替える。SmithingMenuの親クラス"
+                        + "ItemCombinerMenuが既に保持しているplayerフィールドを@Shadowで参照するため、石切台と"
+                        + "同様にplacerスコープ追跡は不要。確度が高いため既定でtrue。")
+                .define("enable_vanilla_smithing_table_lock", true);
         builder.pop();
 
         builder.comment(
@@ -118,6 +134,14 @@ public final class ResearchLibServerConfig {
 
     public static boolean enableVanillaCampfireLock() {
         return ENABLE_VANILLA_CAMPFIRE_LOCK.get();
+    }
+
+    public static boolean enableVanillaStonecutterLock() {
+        return ENABLE_VANILLA_STONECUTTER_LOCK.get();
+    }
+
+    public static boolean enableVanillaSmithingTableLock() {
+        return ENABLE_VANILLA_SMITHING_TABLE_LOCK.get();
     }
 
     /** Copies current config values into {@link ModuleCoefficients}; call on config load/reload. */

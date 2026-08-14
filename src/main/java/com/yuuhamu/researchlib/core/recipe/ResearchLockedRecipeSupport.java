@@ -27,9 +27,13 @@ import java.util.UUID;
  * the shared {@code canBurn} choke point (furnace family), and {@code CampfireBlockEntityMixin} gates
  * {@code cookTick}'s recipe lookup (campfire, lower confidence / opt-in — see its Javadoc), both
  * consulting {@code VanillaStationCraftGate} (itself built on {@link #isRecipeUnlocked}) rather than
- * this class directly. Stonecutter/smithing table remain out of scope (MC-143214 confirms {@code
- * doLimitedCrafting} does not extend to them, and like {@code CraftingMenu} they don't expose a
- * non-Mixin hook either — no Mixin has been written for them). Mod authors building their
+ * this class directly. <b>Stonecutter/smithing table are also covered (design doc §12.6,
+ * 2026-08-14)</b>, again via Mixin: {@code StonecutterMenuMixin}/{@code SmithingMenuMixin} redirect
+ * their menu's {@code assemble} call and consult {@code VanillaMenuCraftGate} (also built on {@link
+ * #isRecipeUnlocked}). Unlike the furnace-family/campfire case, these two need no placer-scope
+ * tracking at all — {@code StonecutterMenu}/{@code SmithingMenu} are per-player {@code
+ * AbstractContainerMenu} instances constructed fresh whenever a player opens the block, so the
+ * interacting {@code Player} is already reliably available for the menu's whole lifetime. Mod authors building their
  * own machine menu (which, being their own {@code AbstractContainerMenu} subclass, does have access to
  * the interacting {@code Player} or to a placer-scoped {@code BlockEntity} exactly like
  * {@code ResearchLabBlockEntity} does) should call {@link #isRecipeUnlocked} from their own

@@ -6,7 +6,10 @@
   "refmap": "research_lib.refmap.json",
   "mixins": [
     "AbstractFurnaceBlockEntityMixin",
-    "CampfireBlockEntityMixin"
+    "CampfireBlockEntityMixin",
+    "StonecutterMenuMixin",
+    "ItemCombinerMenuAccessor",
+    "SmithingMenuMixin"
   ],
   "client": [],
   "server": [],
