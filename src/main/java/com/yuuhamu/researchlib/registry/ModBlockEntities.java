@@ -1,0 +1,26 @@
+package com.yuuhamu.researchlib.registry;
+
+import com.yuuhamu.researchlib.ResearchLib;
+import com.yuuhamu.researchlib.block.ResearchLabBlock;
+import com.yuuhamu.researchlib.block.ResearchLabBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModBlockEntities {
+
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ResearchLib.MODID);
+
+    public static final RegistryObject<BlockEntityType<ResearchLabBlockEntity>> RESEARCH_LAB = BLOCK_ENTITIES.register(
+            "research_lab",
+            () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new ResearchLabBlockEntity(pos, state, ((ResearchLabBlock) state.getBlock()).labTierId()),
+                    ModBlocks.RESEARCH_LAB.get()
+            ).build(null)
+    );
+
+    private ModBlockEntities() {
+    }
+}

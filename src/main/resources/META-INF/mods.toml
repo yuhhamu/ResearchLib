@@ -22,3 +22,19 @@ description='''${mod_description}'''
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+# 推奨(オプション)依存: JEI(レシピロック連携、design doc §12.2-12.3)。未導入でも起動・動作可能。
+[[dependencies.${mod_id}]]
+    modId="jei"
+    mandatory=false
+    versionRange="[15,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+# 推奨(オプション)依存: FTB Teams(チーム単位の研究進捗スコープ、design doc §6.5)。未導入でもサーバー全体/個人スコープにフォールバックする。
+[[dependencies.${mod_id}]]
+    modId="ftbteams"
+    mandatory=false
+    versionRange="[2100,)"
+    ordering="AFTER"
+    side="BOTH"

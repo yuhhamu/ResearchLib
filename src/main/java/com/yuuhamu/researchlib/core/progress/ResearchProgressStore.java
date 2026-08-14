@@ -1,0 +1,121 @@
+package com.yuuhamu.researchlib.core.progress;
+
+import com.yuuhamu.researchlib.core.data.ResearchDataManager;
+import com.yuuhamu.researchlib.core.data.ResearchNode;
+import com.yuuhamu.researchlib.core.event.ResearchNodeUnlockedEvent;
+import com.yuuhamu.researchlib.core.unlock.ResearchUnlockEffect;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraftforge.common.MinecraftForge;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * The single window onto research progress read/write (design doc §6.9). Callers (BlockEntity,
+ * menus, packet handlers) go through here; that this is backed by
+ * {@link ResearchProgressSavedData} is an implementation detail hidden from them.
+ */
+public final class ResearchProgressStore {
+
+    public static ScopeProgress get(ServerLevel overworld, UUID scopeKey) {
+        return ResearchProgressSavedData.get(overworld).getOrCreate(scopeKey);
+    }
+
+    public static boolean isUnlocked(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId) {
+        return get(overworld, scopeKey).unlockedNodes().contains(nodeId);
+    }
+
+    public static boolean prerequisitesMet(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId) {
+        ResearchNode node = ResearchDataManager.nodes().get(nodeId);
+        if (node == null) {
+            return false;
+        }
+        ScopeProgress progress = get(overworld, scopeKey);
+        return node.prerequisites().stream().allMatch(progress.unlockedNodes()::contains);
+    }
+
+    /** Sets the currently selected node (§6.4); does not itself validate prerequisites. */
+    public static void select(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId) {
+        ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
+        data.getOrCreate(scopeKey).setSelectedNode(nodeId);
+        data.markDirty();
+    }
+
+    public static void clearSelection(ServerLevel overworld, UUID scopeKey) {
+        ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
+        data.getOrCreate(scopeKey).setSelectedNode(null);
+        data.markDirty();
+    }
+
+    public static void enqueue(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId) {
+        ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
+        List<ResourceLocation> queue = data.getOrCreate(scopeKey).queue();
+        if (!queue.contains(nodeId)) {
+            queue.add(nodeId);
+        }
+        data.markDirty();
+    }
+
+    public static void removeFromQueue(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId) {
+        ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
+        data.getOrCreate(scopeKey).queue().remove(nodeId);
+        data.markDirty();
+    }
+
+    /** Reorders the queue; ignored (no-op) unless {@code newOrder} contains exactly the same elements. */
+    public static void reorderQueue(ServerLevel overworld, UUID scopeKey, List<ResourceLocation> newOrder) {
+        ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
+        ScopeProgress progress = data.getOrCreate(scopeKey);
+        List<ResourceLocation> queue = progress.queue();
+        if (Set.copyOf(queue).equals(Set.copyOf(newOrder))) {
+            queue.clear();
+            queue.addAll(newOrder);
+            data.markDirty();
+        }
+    }
+
+    /**
+     * Adds currency to the pool (overflow-clamped, §7.4), then auto-unlocks the selected node if
+     * its full cost is now met (§6.3), advancing the queue (§6.4) and firing unlock effects/events.
+     */
+    public static void addCurrencyAndCheckUnlock(ServerLevel overworld, UUID scopeKey, ResourceLocation currency, long amount) {
+        ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
+        ScopeProgress progress = data.getOrCreate(scopeKey);
+        progress.addCurrency(currency, amount);
+        data.markDirty();
+
+        Optional<ResourceLocation> selected = progress.selectedNode();
+        if (selected.isEmpty()) {
+            return;
+        }
+        ResourceLocation nodeId = selected.get();
+        ResearchNode node = ResearchDataManager.nodes().get(nodeId);
+        if (node == null) {
+            return;
+        }
+        boolean allMet = node.cost().stream().allMatch(entry -> progress.getCurrency(entry.currency()) >= entry.amount());
+        if (!allMet) {
+            return;
+        }
+
+        node.cost().forEach(entry -> progress.spendCurrency(entry.currency(), entry.amount()));
+        progress.unlockedNodes().add(nodeId);
+        progress.setSelectedNode(null);
+        if (!progress.queue().isEmpty()) {
+            ResourceLocation next = progress.queue().remove(0);
+            progress.setSelectedNode(next);
+        }
+        data.markDirty();
+
+        for (ResearchUnlockEffect effect : node.unlocks()) {
+            effect.apply(overworld, scopeKey, nodeId);
+        }
+        MinecraftForge.EVENT_BUS.post(new ResearchNodeUnlockedEvent(overworld, scopeKey, nodeId));
+    }
+
+    private ResearchProgressStore() {
+    }
+}

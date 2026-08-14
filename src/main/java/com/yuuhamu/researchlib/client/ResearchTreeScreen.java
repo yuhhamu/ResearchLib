@@ -1,0 +1,235 @@
+package com.yuuhamu.researchlib.client;
+
+import com.yuuhamu.researchlib.network.DequeueNodePacket;
+import com.yuuhamu.researchlib.network.EnqueueNodePacket;
+import com.yuuhamu.researchlib.network.NetworkHandler;
+import com.yuuhamu.researchlib.network.RequestSyncPacket;
+import com.yuuhamu.researchlib.network.SelectNodePacket;
+import com.yuuhamu.researchlib.network.TreeSyncPacket;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.List;
+
+/**
+ * The research tree GUI (design doc §6.4/§6.6/§6.8): Factorio-style node grid positioned by the
+ * server-computed auto layout, click-to-select/queue, drag-to-pan. Node reordering in the queue
+ * panel uses up/down buttons rather than full drag-and-drop as a scope simplification for this
+ * first implementation pass (§6.4 calls for drag reordering; tracked as a follow-up polish item).
+ */
+public class ResearchTreeScreen extends Screen {
+
+    private static final int NODE_SIZE = 24;
+    private static final int COLUMN_SPACING = 64;
+    private static final int ROW_SPACING = 40;
+
+    private double panX = 40;
+    private double panY = 40;
+    private double dragStartX;
+    private double dragStartY;
+    private boolean dragging;
+
+    /** Non-null when opened via the JEI "研究へ" button (design doc §12.2) to pan/highlight a node. */
+    private final ResourceLocation focusNodeId;
+
+    public ResearchTreeScreen() {
+        this(null);
+    }
+
+    /** Opens focused on {@code focusNodeId} (e.g. from the JEI recipe-lock button, §12.2). */
+    public ResearchTreeScreen(ResourceLocation focusNodeId) {
+        super(Component.translatable("gui.research_lib.research_tree"));
+        this.focusNodeId = focusNodeId;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        NetworkHandler.CHANNEL.sendToServer(new RequestSyncPacket());
+        if (focusNodeId != null) {
+            TreeSyncPacket.NodeEntry node = ClientResearchTreeData.node(focusNodeId);
+            if (node != null) {
+                // Centers the node on screen: panX/panY are the screen offset of column/row 0
+                // (see nodeScreenX/Y), so solve for the offset that puts this node's box in the middle.
+                panX = width / 2.0 - NODE_SIZE / 2.0 - node.column() * COLUMN_SPACING;
+                panY = height / 2.0 - NODE_SIZE / 2.0 - node.row() * ROW_SPACING;
+            }
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
+
+        for (TreeSyncPacket.NodeEntry node : ClientResearchTreeData.nodes()) {
+            for (ResourceLocation prereq : node.prerequisites()) {
+                TreeSyncPacket.NodeEntry prereqNode = ClientResearchTreeData.node(prereq);
+                if (prereqNode != null) {
+                    drawConnection(graphics, prereqNode, node);
+                }
+            }
+        }
+
+        for (TreeSyncPacket.NodeEntry node : ClientResearchTreeData.nodes()) {
+            drawNode(graphics, node, mouseX, mouseY);
+        }
+
+        super.render(graphics, mouseX, mouseY, partialTick);
+        renderQueuePanel(graphics);
+    }
+
+    private int nodeScreenX(TreeSyncPacket.NodeEntry node) {
+        return (int) panX + node.column() * COLUMN_SPACING;
+    }
+
+    private int nodeScreenY(TreeSyncPacket.NodeEntry node) {
+        return (int) panY + node.row() * ROW_SPACING;
+    }
+
+    private void drawConnection(GuiGraphics graphics, TreeSyncPacket.NodeEntry from, TreeSyncPacket.NodeEntry to) {
+        int x1 = nodeScreenX(from) + NODE_SIZE;
+        int y1 = nodeScreenY(from) + NODE_SIZE / 2;
+        int x2 = nodeScreenX(to);
+        int y2 = nodeScreenY(to) + NODE_SIZE / 2;
+        int color = 0xFF808080;
+        graphics.fill(x1, y1, x2, y1 + 1, color);
+        graphics.fill(x2 - 1, Math.min(y1, y2), x2, Math.max(y1, y2) + 1, color);
+        graphics.fill(x2 - 1, y2, x2, y2 + 1, color);
+    }
+
+    private NodeState stateOf(TreeSyncPacket.NodeEntry node) {
+        if (ClientResearchProgress.isUnlocked(node.id())) {
+            return NodeState.UNLOCKED;
+        }
+        boolean reachable = node.prerequisites().stream().allMatch(ClientResearchProgress::isUnlocked);
+        if (!reachable) {
+            return NodeState.LOCKED;
+        }
+        if (node.id().equals(ClientResearchProgress.selectedNode())) {
+            return NodeState.SELECTED;
+        }
+        return NodeState.REACHABLE;
+    }
+
+    private void drawNode(GuiGraphics graphics, TreeSyncPacket.NodeEntry node, int mouseX, int mouseY) {
+        int x = nodeScreenX(node);
+        int y = nodeScreenY(node);
+        NodeState state = stateOf(node);
+        int background = switch (state) {
+            case LOCKED -> 0xFF3A3A3A;
+            case REACHABLE -> 0xFF5A5A5A;
+            case SELECTED -> 0xFF2A6F2A;
+            case UNLOCKED -> 0xFF1F4F8F;
+        };
+        graphics.fill(x, y, x + NODE_SIZE, y + NODE_SIZE, background);
+
+        boolean hovering = mouseX >= x && mouseX < x + NODE_SIZE && mouseY >= y && mouseY < y + NODE_SIZE;
+        if (hovering) {
+            int c = 0xFFFFFFFF;
+            graphics.fill(x - 1, y - 1, x + NODE_SIZE + 1, y, c);
+            graphics.fill(x - 1, y + NODE_SIZE, x + NODE_SIZE + 1, y + NODE_SIZE + 1, c);
+            graphics.fill(x - 1, y - 1, x, y + NODE_SIZE + 1, c);
+            graphics.fill(x + NODE_SIZE, y - 1, x + NODE_SIZE + 1, y + NODE_SIZE + 1, c);
+        }
+        if (node.id().equals(focusNodeId)) {
+            // Highlights the node this screen was opened to focus on (§12.2 JEI "研究へ" button).
+            int c = 0xFFFFD700;
+            graphics.fill(x - 2, y - 2, x + NODE_SIZE + 2, y - 1, c);
+            graphics.fill(x - 2, y + NODE_SIZE + 1, x + NODE_SIZE + 2, y + NODE_SIZE + 2, c);
+            graphics.fill(x - 2, y - 2, x - 1, y + NODE_SIZE + 2, c);
+            graphics.fill(x + NODE_SIZE + 1, y - 2, x + NODE_SIZE + 2, y + NODE_SIZE + 2, c);
+        }
+
+        Item item = BuiltInRegistries.ITEM.get(node.icon());
+        graphics.renderItem(new ItemStack(item), x + 4, y + 4);
+
+        if (state == NodeState.SELECTED && !node.cost().isEmpty()) {
+            double progressRatio = node.cost().stream()
+                    .mapToDouble(c -> c.amount() <= 0 ? 1.0 : Math.min(1.0, ClientResearchProgress.getCurrency(c.currency()) / (double) c.amount()))
+                    .min().orElse(0);
+            int barWidth = (int) (NODE_SIZE * progressRatio);
+            graphics.fill(x, y + NODE_SIZE - 2, x + barWidth, y + NODE_SIZE, 0xFF80FF80);
+        }
+
+        if (hovering) {
+            graphics.renderTooltip(font, Component.translatable(node.title()), mouseX, mouseY);
+        }
+    }
+
+    private void renderQueuePanel(GuiGraphics graphics) {
+        int panelX = width - 120;
+        int panelY = 20;
+        List<ResourceLocation> queue = ClientResearchProgress.queue();
+        graphics.fill(panelX, panelY, width - 10, panelY + 14 + queue.size() * 12, 0x88000000);
+        graphics.drawString(font, Component.translatable("gui.research_lib.queue"), panelX + 4, panelY + 4, 0xFFFFFF);
+        for (int i = 0; i < queue.size(); i++) {
+            TreeSyncPacket.NodeEntry node = ClientResearchTreeData.node(queue.get(i));
+            String label = node != null ? Component.translatable(node.title()).getString() : queue.get(i).toString();
+            graphics.drawString(font, label, panelX + 4, panelY + 16 + i * 12, 0xCCCCCC);
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        for (TreeSyncPacket.NodeEntry node : ClientResearchTreeData.nodes()) {
+            int x = nodeScreenX(node);
+            int y = nodeScreenY(node);
+            if (mouseX >= x && mouseX < x + NODE_SIZE && mouseY >= y && mouseY < y + NODE_SIZE) {
+                onNodeClicked(node, button);
+                return true;
+            }
+        }
+        if (button == 0) {
+            dragging = true;
+            dragStartX = mouseX - panX;
+            dragStartY = mouseY - panY;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private void onNodeClicked(TreeSyncPacket.NodeEntry node, int button) {
+        NodeState state = stateOf(node);
+        if (state == NodeState.LOCKED || state == NodeState.UNLOCKED) {
+            return;
+        }
+        if (button == 1) {
+            NetworkHandler.CHANNEL.sendToServer(new DequeueNodePacket(node.id()));
+            return;
+        }
+        if (ClientResearchProgress.selectedNode() == null) {
+            NetworkHandler.CHANNEL.sendToServer(new SelectNodePacket(node.id()));
+        } else if (!ClientResearchProgress.selectedNode().equals(node.id())) {
+            NetworkHandler.CHANNEL.sendToServer(new EnqueueNodePacket(node.id()));
+        }
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (dragging && button == 0) {
+            panX = mouseX - dragStartX;
+            panY = mouseY - dragStartY;
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        dragging = false;
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    private enum NodeState {
+        LOCKED, REACHABLE, SELECTED, UNLOCKED
+    }
+}

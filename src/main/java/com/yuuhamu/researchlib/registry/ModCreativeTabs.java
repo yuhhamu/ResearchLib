@@ -1,6 +1,6 @@
 package com.yuuhamu.researchlib.registry;
 
-import com.yuuhamu.researchlib.ResearchLibMod;
+import com.yuuhamu.researchlib.ResearchLib;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -11,13 +11,24 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModCreativeTabs {
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
-            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ResearchLibMod.MODID);
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ResearchLib.MODID);
 
     public static final RegistryObject<CreativeModeTab> MAIN = CREATIVE_TABS.register("main", () ->
             CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup." + ResearchLibMod.MODID))
+                    .title(Component.translatable("itemGroup." + ResearchLib.MODID))
                     .icon(() -> new ItemStack(ModItems.RESEARCH_LAB.get()))
-                    .displayItems((params, output) -> output.accept(ModItems.RESEARCH_LAB.get()))
+                    .displayItems((params, output) -> {
+                        output.accept(ModItems.RESEARCH_LAB.get());
+                        output.accept(ModItems.SPEED_MODULE_1.get());
+                        output.accept(ModItems.SPEED_MODULE_2.get());
+                        output.accept(ModItems.SPEED_MODULE_3.get());
+                        output.accept(ModItems.PRODUCTIVITY_MODULE_1.get());
+                        output.accept(ModItems.PRODUCTIVITY_MODULE_2.get());
+                        output.accept(ModItems.PRODUCTIVITY_MODULE_3.get());
+                        output.accept(ModItems.EFFICIENCY_MODULE_1.get());
+                        output.accept(ModItems.EFFICIENCY_MODULE_2.get());
+                        output.accept(ModItems.EFFICIENCY_MODULE_3.get());
+                    })
                     .build());
 
     private ModCreativeTabs() {

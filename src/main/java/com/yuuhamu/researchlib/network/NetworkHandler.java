@@ -1,0 +1,101 @@
+package com.yuuhamu.researchlib.network;
+
+import com.yuuhamu.researchlib.ResearchLib;
+import com.yuuhamu.researchlib.core.data.ResearchDataManager;
+import com.yuuhamu.researchlib.core.data.ResearchNode;
+import com.yuuhamu.researchlib.core.progress.ResearchProgressStore;
+import com.yuuhamu.researchlib.core.progress.ResearchScopeResolver;
+import com.yuuhamu.researchlib.core.progress.ScopeProgress;
+import com.yuuhamu.researchlib.core.recipe.ResearchRecipeIndex;
+import com.yuuhamu.researchlib.core.tree.ResearchTreeLayout;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/** Design doc §6.9 "クライアントへの同期": custom S2C sync + C2S action packets. */
+public final class NetworkHandler {
+
+    private static final String PROTOCOL_VERSION = "1";
+
+    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+            new ResourceLocation(ResearchLib.MODID, "main"),
+            () -> PROTOCOL_VERSION,
+            PROTOCOL_VERSION::equals,
+            PROTOCOL_VERSION::equals
+    );
+
+    public static void register() {
+        int id = 0;
+        CHANNEL.registerMessage(id++, SyncProgressPacket.class, SyncProgressPacket::encode, SyncProgressPacket::decode,
+                SyncProgressPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(id++, TreeSyncPacket.class, TreeSyncPacket::encode, TreeSyncPacket::decode,
+                TreeSyncPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(id++, SelectNodePacket.class, SelectNodePacket::encode, SelectNodePacket::decode,
+                SelectNodePacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(id++, EnqueueNodePacket.class, EnqueueNodePacket::encode, EnqueueNodePacket::decode,
+                EnqueueNodePacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(id++, DequeueNodePacket.class, DequeueNodePacket::encode, DequeueNodePacket::decode,
+                DequeueNodePacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(id++, ReorderQueuePacket.class, ReorderQueuePacket::encode, ReorderQueuePacket::decode,
+                ReorderQueuePacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(id, RequestSyncPacket.class, RequestSyncPacket::encode, RequestSyncPacket::decode,
+                RequestSyncPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    public static void syncToPlayer(ServerPlayer player) {
+        ServerLevel overworld = player.getServer().overworld();
+        UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
+        ScopeProgress progress = ResearchProgressStore.get(overworld, scopeKey);
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), SyncProgressPacket.of(progress));
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), buildTreeSyncPacket());
+    }
+
+    public static void syncToScope(ServerLevel overworld, UUID scopeKey) {
+        ScopeProgress progress = ResearchProgressStore.get(overworld, scopeKey);
+        SyncProgressPacket packet = SyncProgressPacket.of(progress);
+        for (ServerPlayer player : overworld.getServer().getPlayerList().getPlayers()) {
+            if (scopeKey.equals(ResearchScopeResolver.get().resolveScopeKey(player))) {
+                CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+            }
+        }
+    }
+
+    /** Broadcasts the tree definitions/layout to every online player; call after a data reload. */
+    public static void broadcastTreeSync(MinecraftServer server) {
+        CHANNEL.send(PacketDistributor.ALL.noArg(), buildTreeSyncPacket());
+    }
+
+    private static TreeSyncPacket buildTreeSyncPacket() {
+        var nodes = ResearchDataManager.nodes();
+        var layout = ResearchTreeLayout.compute(nodes);
+        List<TreeSyncPacket.NodeEntry> nodeEntries = nodes.entrySet().stream().map(e -> {
+            ResourceLocation id = e.getKey();
+            ResearchNode node = e.getValue();
+            ResearchTreeLayout.Position pos = layout.getOrDefault(id, new ResearchTreeLayout.Position(0, 0));
+            List<TreeSyncPacket.CostEntry> cost = node.cost().stream()
+                    .map(c -> new TreeSyncPacket.CostEntry(c.currency(), c.amount()))
+                    .toList();
+            return new TreeSyncPacket.NodeEntry(id, node.prerequisites(), cost, node.display().title(),
+                    node.display().description(), node.display().icon(), node.display().category(), pos.column(), pos.row());
+        }).toList();
+        List<TreeSyncPacket.CurrencyEntry> currencyEntries = ResearchDataManager.currencies().entrySet().stream()
+                .map(e -> new TreeSyncPacket.CurrencyEntry(e.getKey(), e.getValue().displayName(), e.getValue().icon()))
+                .toList();
+        List<TreeSyncPacket.RecipeLinkEntry> recipeLinkEntries = ResearchRecipeIndex.asMap().entrySet().stream()
+                .map(e -> new TreeSyncPacket.RecipeLinkEntry(e.getKey(), e.getValue()))
+                .toList();
+        return new TreeSyncPacket(nodeEntries, currencyEntries, recipeLinkEntries);
+    }
+
+    private NetworkHandler() {
+    }
+}

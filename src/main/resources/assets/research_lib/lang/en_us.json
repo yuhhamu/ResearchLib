@@ -1,5 +1,23 @@
 {
-  "itemGroup.research-lib": "ResearchLibMod",
-  "block.research-lib.research_lab": "Research Lab",
-  "item.research-lib.research_lab": "Research Lab"
+  "itemGroup.research_lib": "ResearchLib",
+  "block.research_lib.research_lab": "Research Lab",
+  "item.research_lib.research_lab": "Research Lab",
+  "item.research_lib.speed_module_1": "Speed Module I",
+  "item.research_lib.speed_module_2": "Speed Module II",
+  "item.research_lib.speed_module_3": "Speed Module III",
+  "item.research_lib.productivity_module_1": "Productivity Module I",
+  "item.research_lib.productivity_module_2": "Productivity Module II",
+  "item.research_lib.productivity_module_3": "Productivity Module III",
+  "item.research_lib.efficiency_module_1": "Efficiency Module I",
+  "item.research_lib.efficiency_module_2": "Efficiency Module II",
+  "item.research_lib.efficiency_module_3": "Efficiency Module III",
+  "gui.research_lib.research_tree": "Research Tree",
+  "gui.research_lib.queue": "Queue",
+  "key.categories.research_lib": "ResearchLib",
+  "key.research_lib.open_research_tree": "Open Research Tree",
+  "research_lib.currency.mechanical": "Mechanical Research",
+  "research_lib.research.basic_automation.title": "Basic Automation",
+  "research_lib.research.basic_automation.desc": "Unlocks the fundamentals of automated research.",
+  "research_lib.research.advanced_automation.title": "Advanced Automation",
+  "research_lib.research.advanced_automation.desc": "Builds on basic automation."
 }

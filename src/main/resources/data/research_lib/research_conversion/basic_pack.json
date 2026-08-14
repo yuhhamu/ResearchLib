@@ -1,0 +1,7 @@
+{
+  "input": "minecraft:paper",
+  "currency": "research_lib:mechanical",
+  "amount": 10,
+  "processing_ticks": 40,
+  "tier": 1
+}

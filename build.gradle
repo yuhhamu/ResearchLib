@@ -52,10 +52,21 @@ tasks.withType(JavaCompile).configureEach {
 
 repositories {
     mavenCentral()
+    maven {
+        // JEI (推奨/オプション依存、design doc §12.2-12.3)
+        name = "JEI Maven"
+        url = "https://maven.blamejared.com"
+    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    // JEIは必須依存ではなく推奨(オプション)依存(design doc §12.3)。compileOnly/runtimeOnlyで
+    // 開発環境ではAPIを解決・実行時に同梱しつつ、配布Jarには含めない(shipped jarに直接含めない
+    // という一般的なJEI連携パターン)。
+    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
+    runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
 
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'

@@ -1,0 +1,56 @@
+package com.yuuhamu.researchlib;
+
+import com.yuuhamu.researchlib.client.ClientSetup;
+import com.yuuhamu.researchlib.config.ResearchLibServerConfig;
+import com.yuuhamu.researchlib.core.module.ModModuleEffects;
+import com.yuuhamu.researchlib.core.progress.DefaultScopeResolver;
+import com.yuuhamu.researchlib.core.progress.ResearchScopeResolver;
+import com.yuuhamu.researchlib.network.NetworkHandler;
+import com.yuuhamu.researchlib.registry.ModBlockEntities;
+import com.yuuhamu.researchlib.registry.ModBlocks;
+import com.yuuhamu.researchlib.registry.ModCreativeTabs;
+import com.yuuhamu.researchlib.registry.ModItems;
+import com.yuuhamu.researchlib.registry.ModMenuTypes;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+
+@Mod(ResearchLib.MODID)
+public class ResearchLib {
+
+    public static final String MODID = "research_lib";
+
+    public ResearchLib() {
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+
+        ModBlocks.BLOCKS.register(modEventBus);
+        ModItems.ITEMS.register(modEventBus);
+        ModCreativeTabs.CREATIVE_TABS.register(modEventBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
+        ModMenuTypes.MENU_TYPES.register(modEventBus);
+
+        ModModuleEffects.bootstrap();
+        ResearchScopeResolver.install(new DefaultScopeResolver());
+
+        modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(this::onConfigLoad);
+        modEventBus.addListener(ClientSetup::init);
+        modEventBus.addListener(ClientSetup::onRegisterKeyMappings);
+
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ResearchLibServerConfig.SPEC);
+    }
+
+    private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(NetworkHandler::register);
+    }
+
+    private void onConfigLoad(ModConfigEvent event) {
+        if (event.getConfig().getSpec() == ResearchLibServerConfig.SPEC) {
+            ResearchLibServerConfig.applyToModuleCoefficients();
+        }
+    }
+}

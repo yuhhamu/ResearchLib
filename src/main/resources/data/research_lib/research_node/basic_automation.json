@@ -1,0 +1,19 @@
+{
+  "prerequisites": [],
+  "cost": [
+    { "currency": "research_lib:mechanical", "amount": 100 }
+  ],
+  "unlocks": [
+    {
+      "type": "research_lib:fire_event",
+      "data": { "note": "basic_automation unlocked" }
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.basic_automation.title",
+    "description": "research_lib.research.basic_automation.desc",
+    "icon": "minecraft:redstone",
+    "category": "research_lib:main",
+    "sort_hint": 0
+  }
+}
