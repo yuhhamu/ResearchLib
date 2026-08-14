@@ -10,18 +10,26 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Public extension point for "cannot actually craft until researched" (design doc §12.1).
+ * Public extension point for "cannot actually craft until researched" (design doc §12.1) for
+ * ResearchLib-owned/API-integrated blocks and their own menus.
  *
- * <p><b>Important scope note:</b> this can only ever be wired up for containers/menus that ResearchLib
- * itself owns, or that a dependent mod owns and explicitly calls into this class from. Vanilla's
+ * <p><b>Scope note (corrected 2026-08-14):</b> this class is for containers/menus that ResearchLib
+ * itself owns, or that a dependent mod owns and explicitly calls into this class from — vanilla's
  * {@code CraftingMenu}/{@code FurnaceMenu} and friends never pass a {@code Player} or block position
- * into {@link Recipe#matches}/{@link Recipe#assemble}, so there is no supported (non-Mixin) hook point
- * to gate crafting on a plain vanilla crafting table or furnace — ResearchLib deliberately does not
- * introduce Mixin to work around this (§12.1). Mod authors building their own machine menu (which,
- * being their own {@code AbstractContainerMenu} subclass, does have access to the interacting
- * {@code Player} or to a placer-scoped {@code BlockEntity} exactly like {@code ResearchLabBlockEntity}
- * does) should call {@link #isRecipeUnlocked} from their own {@code slotsChanged}/result-slot logic to
- * withhold the result while locked, mirroring how {@code ResearchLabBlockEntity} is placer-scoped.</p>
+ * into {@link Recipe#matches}/{@link Recipe#assemble}, so there is no hook point at that level to gate
+ * crafting. <b>The vanilla crafting table (2x2/3x3 grid) is nonetheless covered without Mixin</b>: it
+ * is handled separately via the {@code doLimitedCrafting} game rule + {@code ServerPlayer}'s own
+ * recipe-book unlock state (see {@code core.recipe.VanillaRecipeLockSync} and
+ * {@code ModEventHandler#onServerStarting}), which Mojang's own bug tracker (MC-143214) confirms is
+ * enforced at the {@code CraftingMenu} level with full player context — this class is not involved in
+ * that path at all. Furnace/smoker/blast furnace/campfire/stonecutter/smithing table and other vanilla
+ * stations remain out of scope (MC-143214 confirms {@code doLimitedCrafting} does not extend to them,
+ * and like {@code CraftingMenu} they don't expose a non-Mixin hook either). Mod authors building their
+ * own machine menu (which, being their own {@code AbstractContainerMenu} subclass, does have access to
+ * the interacting {@code Player} or to a placer-scoped {@code BlockEntity} exactly like
+ * {@code ResearchLabBlockEntity} does) should call {@link #isRecipeUnlocked} from their own
+ * {@code slotsChanged}/result-slot logic to withhold the result while locked, mirroring how
+ * {@code ResearchLabBlockEntity} is placer-scoped.</p>
  */
 public final class ResearchLockedRecipeSupport {
 

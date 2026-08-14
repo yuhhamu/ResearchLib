@@ -15,6 +15,8 @@ public final class ResearchLibServerConfig {
 
     private static final ForgeConfigSpec.BooleanValue PER_PLAYER_SCOPE;
 
+    private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_CRAFTING_TABLE_LOCK;
+
     private static final ForgeConfigSpec.DoubleValue SPEED_BONUS_BASE;
     private static final ForgeConfigSpec.DoubleValue SPEED_BONUS_PER_TIER;
     private static final ForgeConfigSpec.DoubleValue SPEED_POWER_BONUS_BASE;
@@ -37,6 +39,21 @@ public final class ResearchLibServerConfig {
         PER_PLAYER_SCOPE = builder
                 .comment("FTB Teams未検出時のフォールバック。false=サーバー全体共有(既定)、true=プレイヤーごとに個別進捗。")
                 .define("per_player_scope", false);
+        builder.pop();
+
+        builder.comment(
+                "バニラのクラフト台に対するレシピロック(design doc §12.1、2026-08-14修正決定)。"
+                        + "doLimitedCraftingゲームルールは元々バニラのクラフト台(2x2/3x3グリッド)専用で、"
+                        + "プレイヤーが未アンロックのレシピの結果を実際に受け取れなくする(Mojang課題"
+                        + "MC-143214で確認、かまど等の他の作業台には効果が及ばない)。"
+        ).push("crafting_lock");
+        ENABLE_VANILLA_CRAFTING_TABLE_LOCK = builder
+                .comment("trueの場合、サーバー起動時にdoLimitedCraftingゲームルールを強制的に有効化し、"
+                        + "研究未完了としてゲートされたレシピをバニラのクラフト台でクラフト不可にする"
+                        + "(VanillaRecipeLockSyncが研究進捗に応じてプレイヤーのレシピ帳を同期する)。"
+                        + "falseにすると、このゲームルールの強制はしない(バニラのクラフト台のレシピロックは"
+                        + "働かない)。ResearchLib所有ブロックのplacerスコープ制限には影響しない。")
+                .define("enable_vanilla_crafting_table_lock", true);
         builder.pop();
 
         builder.comment(
@@ -72,6 +89,10 @@ public final class ResearchLibServerConfig {
 
     public static boolean perPlayerScope() {
         return PER_PLAYER_SCOPE.get();
+    }
+
+    public static boolean enableVanillaCraftingTableLock() {
+        return ENABLE_VANILLA_CRAFTING_TABLE_LOCK.get();
     }
 
     /** Copies current config values into {@link ModuleCoefficients}; call on config load/reload. */

@@ -1,10 +1,15 @@
 package com.yuuhamu.researchlib.client.jei;
 
 import com.yuuhamu.researchlib.ResearchLib;
+import com.yuuhamu.researchlib.core.recipe.ResearchRecipeIndex;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.recipe.category.extensions.IExtendableRecipeCategory;
+import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
+import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 
 /**
  * JEI integration (design doc §12.2-§12.3). JEI is a recommended/optional dependency
@@ -13,19 +18,22 @@ import net.minecraft.resources.ResourceLocation;
  * ResearchLib never touches JEI classes on the main mod-loading path and stays fully functional with
  * JEI absent.
  *
- * <p>Goal (§12.2): a locked-but-visible recipe (per {@code core.recipe.ResearchRecipeIndex}, synced to
- * the client via {@code TreeSyncPacket.recipeLinks}) shows a "研究へ" button on its JEI recipe layout;
- * clicking it opens {@code ResearchTreeScreen} focused on the unlocking node
- * ({@code new ResearchTreeScreen(nodeId)}).</p>
+ * <p>Goal (§12.2): a locked-but-visible recipe (per {@link ResearchRecipeIndex}, synced to the client
+ * via {@code TreeSyncPacket.recipeLinks}) shows a "研究へ" button on its JEI recipe layout; clicking it
+ * opens {@code ResearchTreeScreen} focused on the unlocking node ({@link ResearchTreeFocusLink}).</p>
  *
- * <p><b>Implementation note:</b> {@link #onRuntimeAvailable} wires up the pieces that are stable across
- * JEI versions ({@link IJeiRuntime} access for recipe/ingredient lookups). The exact API for overlaying
- * a clickable widget onto a recipe layout that ResearchLib does not itself own (i.e. decorating another
- * mod's or vanilla's {@code IRecipeCategory}, rather than one ResearchLib registers) needs to be wired
- * against the real JEI API jar the first time this module compiles with the JEI dependency resolved
- * (added in {@code build.gradle} §12.3) — left as a follow-up implementation step rather than guessed
- * blind, since it hasn't been possible to verify against the actual JEI 15.x classes from this session.
- * {@link ResearchTreeFocusLink} below is the part of the contract that's already solid and usable now.</p>
+ * <p><b>Implementation status (2026-08-14, verified against the real JEI 15.48.0.179 jar):</b> the
+ * vanilla crafting category ({@link CraftingRecipe}) is decorated via
+ * {@link #registerVanillaCategoryExtensions}, using JEI's predicate-based
+ * {@code IExtendableRecipeCategory#addCategoryExtension} overload so only recipes
+ * {@link ResearchRecipeIndex#isGated} get the custom {@link LockedCraftingCategoryExtension} — every
+ * other recipe keeps using JEI's own default extension untouched. See
+ * {@link LockedCraftingCategoryExtension}'s Javadoc for the actual button rendering/click handling and
+ * the documented internal-API risk of that approach. This covers vanilla crafting-table recipes only;
+ * ResearchLib-owned machine recipes are not registered through JEI's vanilla crafting category at all
+ * (they use their own {@code IRecipeCategory}, out of scope for this class as written), and other
+ * recipe types (furnace/smoking/etc.) are not yet decorated — left as a follow-up, not attempted here
+ * to avoid guessing at categories this session had no need to touch.</p>
  */
 @JeiPlugin
 public final class ResearchLibJeiPlugin implements IModPlugin {
@@ -38,8 +46,18 @@ public final class ResearchLibJeiPlugin implements IModPlugin {
     }
 
     @Override
+    public void registerVanillaCategoryExtensions(IVanillaCategoryExtensionRegistration registration) {
+        IExtendableRecipeCategory<CraftingRecipe, ICraftingCategoryExtension> craftingCategory = registration.getCraftingCategory();
+        craftingCategory.addCategoryExtension(
+                CraftingRecipe.class,
+                recipe -> ResearchRecipeIndex.isGated(recipe.getId()),
+                LockedCraftingCategoryExtension::new
+        );
+    }
+
+    @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
-        // Recipe-layout "研究へ" button wiring (§12.2) is the pending follow-up noted above; once
-        // wired, its click handler should call ResearchTreeFocusLink.open(nodeId).
+        // No further runtime wiring needed currently; registerVanillaCategoryExtensions above covers
+        // the button. Reserved for future use (e.g. programmatic recipe lookups via jeiRuntime).
     }
 }

@@ -1,21 +1,41 @@
 package com.yuuhamu.researchlib;
 
+import com.yuuhamu.researchlib.config.ResearchLibServerConfig;
 import com.yuuhamu.researchlib.core.data.ResearchDataManager;
+import com.yuuhamu.researchlib.core.event.ResearchNodeUnlockedEvent;
+import com.yuuhamu.researchlib.core.progress.ResearchScopeResolver;
 import com.yuuhamu.researchlib.core.recipe.ResearchRecipeIndex;
+import com.yuuhamu.researchlib.core.recipe.VanillaRecipeLockSync;
 import com.yuuhamu.researchlib.network.NetworkHandler;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameRules;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.OnDatapackSyncEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Server-side data lifecycle wiring (design doc §6.2/§6.9): reload listener registration + client sync. */
+/** Server-side data lifecycle wiring (design doc §6.2/§6.9/§12.1): reload listener registration + client sync. */
 @Mod.EventBusSubscriber(modid = ResearchLib.MODID)
 public final class ModEventHandler {
 
     @SubscribeEvent
     public static void onAddReloadListeners(AddReloadListenerEvent event) {
         ResearchDataManager.onAddReloadListeners(event);
+    }
+
+    /**
+     * Forces {@code doLimitedCrafting} on unless disabled in config (§12.1, 2026-08-14 correction):
+     * this is what makes vanilla actually withhold a crafting-table result for a recipe the player
+     * hasn't been awarded yet. See {@link VanillaRecipeLockSync} for the recipe-book side of this.
+     */
+    @SubscribeEvent
+    public static void onServerStarting(ServerStartingEvent event) {
+        if (ResearchLibServerConfig.enableVanillaCraftingTableLock()) {
+            event.getServer().getGameRules().getRule(GameRules.RULE_LIMITED_CRAFTING).set(true, event.getServer());
+        }
     }
 
     /** Fires on player join and after {@code /reload}; covers §6.9 sync timings (1) and (2). */
@@ -27,6 +47,31 @@ public final class ModEventHandler {
             NetworkHandler.syncToPlayer(player);
         } else {
             event.getPlayerList().getPlayers().forEach(NetworkHandler::syncToPlayer);
+        }
+    }
+
+    /** Baseline + already-unlocked-recipe re-sync for a returning player (§12.1, see VanillaRecipeLockSync). */
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (ResearchLibServerConfig.enableVanillaCraftingTableLock() && event.getEntity() instanceof ServerPlayer player) {
+            VanillaRecipeLockSync.syncPlayer(player);
+        }
+    }
+
+    /**
+     * Defensive re-sync for every online player in the scope that just unlocked a node, independent
+     * of which {@code ResearchUnlockEffect}s the node declares (§12.1).
+     */
+    @SubscribeEvent
+    public static void onResearchNodeUnlocked(ResearchNodeUnlockedEvent event) {
+        if (!ResearchLibServerConfig.enableVanillaCraftingTableLock()) {
+            return;
+        }
+        ServerLevel overworld = event.level();
+        for (ServerPlayer player : overworld.getServer().getPlayerList().getPlayers()) {
+            if (event.scopeKey().equals(ResearchScopeResolver.get().resolveScopeKey(player))) {
+                VanillaRecipeLockSync.syncPlayer(player);
+            }
         }
     }
 

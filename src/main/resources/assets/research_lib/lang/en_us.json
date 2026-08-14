@@ -19,5 +19,6 @@
   "research_lib.research.basic_automation.title": "Basic Automation",
   "research_lib.research.basic_automation.desc": "Unlocks the fundamentals of automated research.",
   "research_lib.research.advanced_automation.title": "Advanced Automation",
-  "research_lib.research.advanced_automation.desc": "Builds on basic automation."
+  "research_lib.research.advanced_automation.desc": "Builds on basic automation.",
+  "research_lib.jei.go_to_research": "Go to research"
 }
