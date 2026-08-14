@@ -96,6 +96,26 @@ repositories {
         name = "JEI Maven"
         url = "https://maven.blamejared.com"
     }
+    maven {
+        // KubeJS (推奨/オプション依存、design doc §12.9): KubeJS本体の配布元。KubeJS公式READMEが
+        // アドオン開発者向けにこのリポジトリ+fg.deobf()の組み合わせを明示的に案内している。
+        name = "KubeJS Maven"
+        url = "https://maven.saps.dev/minecraft"
+    }
+    maven {
+        // Architectury API (design doc §12.9): kubejs-forgeのPOMがtransitive依存として要求する
+        // dev.architectury:architectury-forge の配布元(公式README案内、2026-08-14実機確認済み)。
+        name = "Architectury Maven"
+        url = "https://maven.architectury.dev"
+    }
+    maven {
+        // ローカル自己ホストMaven(design doc §12.9、2026-08-14): dev.latvian.mods:rhino-forge:
+        // 2001.2.2-build.17 (kubejs-forge:2001.6.5-build.26のPOMが要求する厳密バージョン)が
+        // どのリポジトリからも配布されなくなっていたため(local-libs配下のpom参照、詳細はそちらに
+        // 記載)、正規配布元(Modrinth CDN)から取得した同一リリース系列のjarをここに自己ホストする。
+        name = "Local Libs (rhino-forge workaround)"
+        url = uri("local-libs")
+    }
 }
 
 dependencies {
@@ -108,6 +128,22 @@ dependencies {
     // (design doc §12.1と同じ「JEIは実行時完全オプション」の原則をビルド設定でも徹底する)。
     // API解決(コンパイル)にのみ必要で、動作確認はJEIを別途run/modsに配置したクライアント起動で行う。
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+
+    // KubeJSも必須依存ではなく推奨(オプション)依存(design doc §12.9、2026-08-14導入)。JEIと同じ理由
+    // (compileOnly-onlyの原則、runtimeOnlyにはしない)でcompileOnlyのみとする。ResearchLibKubeJSPlugin
+    // はKubeJS自身のkubejs.plugins.txt駆動プラグイン検出でしかロードされないため、KubeJS未導入環境
+    // でこのクラスがランタイムに存在しないこと自体は問題にならない(JEIのAWTクラッシュのような実行時
+    // 副作用は現時点で確認されていないが、念のため同じ安全側の方針を踏襲する)。
+    //
+    // kubejs-forgeのPOMはdev.architectury:architectury-forge:9.1.12とdev.latvian.mods:rhino-forge:
+    // 2001.2.2-build.17をcompileスコープのtransitive依存として要求する(ForgeGradleのfg.deobf()は
+    // transitive依存を自動解決しないため、公式READMEもこの2つを別途明示的にfg.deobf()で追加するよう
+    // 案内している)。前者はmaven.architectury.devから、後者は上のローカル自己ホストMavenから解決する
+    // (rhino-forge:2001.2.2-build.17がどのリモートリポジトリからも配布されなくなっている件の詳細は
+    // local-libs配下のpom参照)。
+    compileOnly fg.deobf("dev.latvian.mods:kubejs-forge:${kubejs_version}")
+    compileOnly fg.deobf("dev.latvian.mods:rhino-forge:${rhino_version}")
+    compileOnly fg.deobf("dev.architectury:architectury-forge:${architectury_version}")
 
     // Mixin導入(design doc §12.5、2026-08-14): refmap生成用アノテーションプロセッサ。Mixin本体は
     // Forge本体が既にランタイムに含んでいるため、ここではAP(コンパイル時)のみを追加する。

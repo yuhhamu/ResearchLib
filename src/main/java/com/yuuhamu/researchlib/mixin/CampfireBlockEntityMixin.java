@@ -1,6 +1,6 @@
 package com.yuuhamu.researchlib.mixin;
 
-import com.yuuhamu.researchlib.core.station.VanillaStationCraftGate;
+import com.yuuhamu.researchlib.core.compat.vanilla.VanillaStationCraftGate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
@@ -38,7 +38,8 @@ import java.util.Optional;
  * sensitive to exact bytecode/Mixin-version matching than the furnace fix. Disabled by default
  * ({@code enable_vanilla_campfire_lock=false}) until confirmed working via an actual build +
  * in-game test; the furnace-family lock does not depend on this class at all and is unaffected if
- * this one needs to be revisited.</p>
+ * this one needs to be revisited. {@code VanillaStationCraftGate} moved to
+ * {@code core.compat.vanilla} 2026-08-14 (design doc §12.7) — only the import changed here.</p>
  */
 @Mixin(CampfireBlockEntity.class)
 public abstract class CampfireBlockEntityMixin {

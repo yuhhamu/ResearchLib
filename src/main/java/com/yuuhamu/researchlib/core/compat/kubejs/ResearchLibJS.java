@@ -1,0 +1,82 @@
+package com.yuuhamu.researchlib.core.compat.kubejs;
+
+import com.yuuhamu.researchlib.core.progress.ResearchProgressStore;
+import com.yuuhamu.researchlib.core.progress.ResearchScopeResolver;
+import com.yuuhamu.researchlib.core.recipe.ResearchLockedRecipeSupport;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.UUID;
+
+/**
+ * {@code server_scripts}に{@code ResearchLib}というグローバル名で公開されるバインディング
+ * (design doc §12.9)。{@link ResearchLibKubeJSPlugin#registerBindings}が登録する。
+ *
+ * <p>これはKubeJS連携方式(design doc §12選定時のユーザー選択「②KubeJS連携」)の中核: AE2/Mekanism
+ * のような個別Mod対応を持たない、その他大勢のModのクラフト条件をModpack制作者が自前のKubeJSレシピ
+ * イベント(例: {@code ItemEvents.craft}相当や各Modのカスタムレシピ条件)から直接判定できるようにする
+ * 汎用的な足がかりであり、特定Modに依存しない。</p>
+ *
+ * <p>スクリプト側から緩い形式の文字列が渡されることを前提に、ID解析に失敗した場合は例外を投げず
+ * 「未追跡として扱う」(アンロック済み扱い/通貨0)側に倒す。</p>
+ */
+public final class ResearchLibJS {
+
+    public static final ResearchLibJS INSTANCE = new ResearchLibJS();
+
+    /** {@code player}がそのレシピをアンロック済みか(そもそも研究対象外のレシピなら常にtrue)。 */
+    public boolean isRecipeUnlocked(ServerPlayer player, String recipeId) {
+        ResourceLocation id = ResourceLocation.tryParse(recipeId);
+        if (id == null) {
+            return true;
+        }
+        UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
+        return ResearchLockedRecipeSupport.isRecipeUnlocked(player.serverLevel().getServer().overworld(), scopeKey, id);
+    }
+
+    /** 明示的なスコープキー(design doc §6.5)を指定してレシピのアンロック状態を調べる版。 */
+    public boolean isRecipeUnlockedForScope(ServerPlayer contextPlayer, String scopeKeyString, String recipeId) {
+        ResourceLocation id = ResourceLocation.tryParse(recipeId);
+        UUID scopeKey = parseUuid(scopeKeyString);
+        if (id == null || scopeKey == null) {
+            return true;
+        }
+        return ResearchLockedRecipeSupport.isRecipeUnlocked(contextPlayer.serverLevel().getServer().overworld(), scopeKey, id);
+    }
+
+    /** {@code player}のスコープが研究ノード自体をアンロック済みか(通貨経由/トリガー経由問わず)。 */
+    public boolean isNodeUnlocked(ServerPlayer player, String nodeId) {
+        ResourceLocation id = ResourceLocation.tryParse(nodeId);
+        if (id == null) {
+            return false;
+        }
+        UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
+        return ResearchProgressStore.isUnlocked(player.serverLevel().getServer().overworld(), scopeKey, id);
+    }
+
+    /** {@code player}のスコープが持つ{@code currencyId}の現在プール量(未追跡なら0)。 */
+    public long getCurrency(ServerPlayer player, String currencyId) {
+        ResourceLocation id = ResourceLocation.tryParse(currencyId);
+        if (id == null) {
+            return 0L;
+        }
+        UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
+        return ResearchProgressStore.get(player.serverLevel().getServer().overworld(), scopeKey).getCurrency(id);
+    }
+
+    /** {@code player}の解決済みスコープキー(design doc §6.5)を文字列で返す。スクリプト側で独自データをキー付けする用途向け。 */
+    public String getScopeKey(ServerPlayer player) {
+        return ResearchScopeResolver.get().resolveScopeKey(player).toString();
+    }
+
+    private static UUID parseUuid(String s) {
+        try {
+            return UUID.fromString(s);
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
+    }
+
+    private ResearchLibJS() {
+    }
+}

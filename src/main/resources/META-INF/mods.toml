@@ -39,6 +39,15 @@ description='''${mod_description}'''
     ordering="AFTER"
     side="BOTH"
 
+# 推奨(オプション)依存: KubeJS(モドパック制作者向けスクリプト連携、design doc §12.9)。未導入でも
+# 起動・動作に一切影響しない(ResearchLibKubeJSPluginはKubeJS自身のプラグイン検出でしかロードされない)。
+[[dependencies.${mod_id}]]
+    modId="kubejs"
+    mandatory=false
+    versionRange="[2001,)"
+    ordering="AFTER"
+    side="BOTH"
+
 # Mixin導入(design doc §12.5、2026-08-14): かまど系/焚き火のバニラ調理ロジックへのフック用。
 [[mixins]]
     config="research_lib.mixins.json"

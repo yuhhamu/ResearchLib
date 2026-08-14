@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <!--
+    Locally-authored POM for a self-hosted copy of rhino-forge (design doc §12.9, 2026-08-14).
+
+    dev.latvian.mods:rhino-forge:2001.2.2-build.17 is exactly what kubejs-forge:2001.6.5-build.26's
+    own published POM pins as a compile-scope transitive dependency, but it is no longer resolvable
+    from any Maven repository as of 2026-08-14 - not maven.saps.dev (the host KubeJS's own README
+    documents for this artifact; the whole rhino-forge artifact tree 404s there now), not
+    maven.architectury.dev, not maven.blamejared.com, not Maven Central, not maven.minecraftforge.net
+    (all confirmed via actual failed Gradle resolution + direct HTTP probing). Excluding/disabling
+    transitive resolution on the kubejs-forge dependency declaration does NOT avoid this: ForgeGradle's
+    own DeobfuscatingRepo/`:__obfuscated` configuration re-resolves the full POM-declared dependency
+    graph independently for its deobfuscation pipeline, ignoring Gradle-level exclude/transitive=false
+    settings on the outer dependency (confirmed empirically: architectury-forge, added the same way,
+    DID resolve fine once its real repository was added, while rhino-forge alone kept failing at the
+    exact same coordinate regardless of exclude/transitive=false).
+
+    The actual jar bytes here are an unmodified copy of the officially-released, one-patch-build-newer
+    "2001.2.2-build.18" (same MC-1.20.1 / KubeJS 2001-line release, legitimately distributed via
+    Modrinth's CDN: https://cdn.modrinth.com/data/sk9knFPE/versions/w5HiejeN/rhino-forge-2001.2.2-build.18.jar),
+    republished here under the exact "build.17" coordinate kubejs-forge's POM demands, since sequential
+    patch builds within the same release line are expected to be ABI-compatible and this dependency is
+    compileOnly-only (never bundled or loaded at runtime in this project, exactly like the JEI/KubeJS
+    optional-dependency policy documented in build.gradle - design doc §12.1/§12.3/§12.9).
+  -->
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>dev.latvian.mods</groupId>
+  <artifactId>rhino-forge</artifactId>
+  <version>2001.2.2-build.17</version>
+  <packaging>jar</packaging>
+</project>

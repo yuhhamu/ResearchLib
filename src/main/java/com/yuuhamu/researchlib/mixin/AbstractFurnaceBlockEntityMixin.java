@@ -1,6 +1,6 @@
 package com.yuuhamu.researchlib.mixin;
 
-import com.yuuhamu.researchlib.core.station.VanillaStationCraftGate;
+import com.yuuhamu.researchlib.core.compat.vanilla.VanillaStationCraftGate;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
@@ -26,7 +26,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * sites within {@code serverTick}) exactly when {@link VanillaStationCraftGate#isLocked} says the
  * recipe that would be produced is locked for this furnace's tracked placer scope; otherwise runs
  * unmodified. This is the high-confidence half of the furnace-family/campfire Mixin introduction —
- * see {@code CampfireBlockEntityMixin}'s Javadoc for the lower-confidence campfire counterpart.</p>
+ * see {@code CampfireBlockEntityMixin}'s Javadoc for the lower-confidence campfire counterpart.
+ * {@code VanillaStationCraftGate} moved to {@code core.compat.vanilla} 2026-08-14 (design doc
+ * §12.7, placer-scope tracking generalized for future mod compats) — only the import changed here.</p>
  */
 @Mixin(AbstractFurnaceBlockEntity.class)
 public abstract class AbstractFurnaceBlockEntityMixin {
