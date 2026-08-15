@@ -47,6 +47,7 @@ minecraft {
             property 'io.netty.tryReflectionSetAccessible', 'false'
             // Mixin導入(design doc §12.5、2026-08-14)
             arg '-mixin.config=research_lib.mixins.json'
+            arg '-mixin.config=research_lib_ae2.mixins.json'
             mods {
                 researchlib {
                     source sourceSets.main
@@ -61,6 +62,7 @@ minecraft {
             property 'io.netty.tryReflectionSetAccessible', 'false'
             // Mixin導入(design doc §12.5、2026-08-14)
             arg '-mixin.config=research_lib.mixins.json'
+            arg '-mixin.config=research_lib_ae2.mixins.json'
             // Root cause of the SERVER boot crash found via diagnostics_searchLog: vanilla's
             // DedicatedServer.showGui() tries to open the Swing server console (since no 'nogui' arg
             // was passed) and hits "java.awt.AWTError: Can't connect to X11 window server" in this
@@ -91,6 +93,10 @@ tasks.withType(JavaCompile).configureEach {
 
 repositories {
     mavenCentral()
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
     maven {
         // JEI (推奨/オプション依存、design doc §12.2-12.3)
         name = "JEI Maven"
@@ -128,6 +134,14 @@ dependencies {
     // (design doc §12.1と同じ「JEIは実行時完全オプション」の原則をビルド設定でも徹底する)。
     // API解決(コンパイル)にのみ必要で、動作確認はJEIを別途run/modsに配置したクライアント起動で行う。
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+
+    // AE2(Applied Energistics 2)も推奨/オプション依存(design doc §12.8 Phase 3)。JEI/KubeJSと同じ
+    // 理由(compileOnly-onlyの原則、runtimeOnlyにはしない)でcompileOnlyのみとする。これにより本Modの
+    // devrun CLIENT/SERVERテストにAE2本体がロードされることはなく、AE2自身が同梱するMixin
+    // (ae2.mixins.json等)由来のInvalidInjectionExceptionクラッシュ(known-issue 9e5d5a5b/500867c6、
+    // AE2依存Mod側にMixinが無くても発生する既知の問題)を最初から回避できる。実機動作確認は
+    // JEI同様、別途AE2本体を配置したクライアント起動で行う。
+    compileOnly fg.deobf("maven.modrinth:ae2:${ae2_version}")
 
     // KubeJSも必須依存ではなく推奨(オプション)依存(design doc §12.9、2026-08-14導入)。JEIと同じ理由
     // (compileOnly-onlyの原則、runtimeOnlyにはしない)でcompileOnlyのみとする。ResearchLibKubeJSPlugin

@@ -4,7 +4,12 @@ import com.yuuhamu.researchlib.core.data.ResearchDataManager;
 import com.yuuhamu.researchlib.core.data.ResearchNode;
 import com.yuuhamu.researchlib.core.unlock.ResearchUnlockEffect;
 import com.yuuhamu.researchlib.core.unlock.UnlockRecipeEffect;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeManager;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -53,6 +58,30 @@ public final class ResearchRecipeIndex {
 
     public static Map<ResourceLocation, ResourceLocation> asMap() {
         return recipeToNode;
+    }
+
+    /**
+     * The first gated recipe (§12.2, i.e. one referenced by some {@code unlock_recipe} effect) whose
+     * {@link Recipe#getResultItem} matches {@code item}, if any (design doc §12.8 Phase 3, AE2 ME
+     * crafting terminal/pattern terminal job gating). {@code recipeManager}/{@code registryAccess}
+     * are passed in rather than resolved internally so callers reuse whichever {@code ServerLevel}
+     * they already have (mirrors {@link ResearchLockedRecipeSupport#isRecipeUnlocked}'s own
+     * caller-supplies-the-level shape). Untracked recipes are never considered (§12.1's "only
+     * recipes wired into the research tree are gated" principle) - an item with no gated recipe at
+     * all yields an empty result, meaning "always allowed" to every caller of this method.
+     */
+    public static Optional<ResourceLocation> findGatedRecipeForResultItem(RecipeManager recipeManager, RegistryAccess registryAccess, Item item) {
+        for (ResourceLocation recipeId : recipeToNode.keySet()) {
+            Optional<? extends Recipe<?>> recipe = recipeManager.byKey(recipeId);
+            if (recipe.isEmpty()) {
+                continue;
+            }
+            ItemStack result = recipe.get().getResultItem(registryAccess);
+            if (!result.isEmpty() && result.is(item)) {
+                return Optional.of(recipeId);
+            }
+        }
+        return Optional.empty();
     }
 
     private ResearchRecipeIndex() {

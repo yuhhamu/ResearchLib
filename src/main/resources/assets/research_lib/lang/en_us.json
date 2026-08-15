@@ -27,5 +27,6 @@
   "research_lib.jei.go_to_research": "Go to research",
   "research_lib.tooltip.trigger_unlock": "Unlocks automatically by crafting/obtaining an item",
   "gui.research_lib.crank": "Crank",
-  "research_lib.bench.no_selection": "No research selected"
+  "research_lib.bench.no_selection": "No research selected",
+  "research_lib.ae2.locked": "This item is locked by ResearchLib - complete the related research first"
 }

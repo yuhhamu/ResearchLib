@@ -20,6 +20,7 @@ public final class ResearchLibServerConfig {
     private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_CAMPFIRE_LOCK;
     private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_STONECUTTER_LOCK;
     private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_SMITHING_TABLE_LOCK;
+    private static final ForgeConfigSpec.BooleanValue ENABLE_AE2_CRAFTING_TERMINAL_LOCK;
 
     private static final ForgeConfigSpec.DoubleValue SPEED_BONUS_BASE;
     private static final ForgeConfigSpec.DoubleValue SPEED_BONUS_PER_TIER;
@@ -87,6 +88,17 @@ public final class ResearchLibServerConfig {
                         + "ItemCombinerMenuが既に保持しているplayerフィールドを@Shadowで参照するため、石切台と"
                         + "同様にplacerスコープ追跡は不要。確度が高いため既定でtrue。")
                 .define("enable_vanilla_smithing_table_lock", true);
+
+        ENABLE_AE2_CRAFTING_TERMINAL_LOCK = builder
+                .comment("Mixin導入(design doc §12.8 Phase 3、2026-08-15)。AE2(Applied Energistics 2)のMEクラフト"
+                        + "ターミナル/パターン端末経由のオートクラフトジョブ投入(appeng.menu.me.crafting."
+                        + "CraftConfirmMenu#startJob)をゲートする。要求アイテムの結果と一致するゲート付き"
+                        + "レシピが見つかり、かつプレイヤーのスコープでそのレシピが未解禁の場合のみジョブ開始を"
+                        + "キャンセルする(ゲート対象外のアイテム・レシピと紐付かないパターンは常に許可、"
+                        + "fail open)。AE2がロードされていない環境ではこのMixin自体が"
+                        + "research_lib_ae2.mixins.json(required: false)によりロード時に安全にスキップされる。"
+                        + "既定でtrue。")
+                .define("enable_ae2_crafting_terminal_lock", true);
         builder.pop();
 
         builder.comment(
@@ -142,6 +154,10 @@ public final class ResearchLibServerConfig {
 
     public static boolean enableVanillaSmithingTableLock() {
         return ENABLE_VANILLA_SMITHING_TABLE_LOCK.get();
+    }
+
+    public static boolean enableAe2CraftingTerminalLock() {
+        return ENABLE_AE2_CRAFTING_TERMINAL_LOCK.get();
     }
 
     /** Copies current config values into {@link ModuleCoefficients}; call on config load/reload. */
