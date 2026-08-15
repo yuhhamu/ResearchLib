@@ -3,7 +3,9 @@ package com.yuuhamu.researchlib.core.progress;
 import com.yuuhamu.researchlib.core.data.ResearchDataManager;
 import com.yuuhamu.researchlib.core.data.ResearchNode;
 import com.yuuhamu.researchlib.core.data.ResolvedResearchGraph;
+import com.yuuhamu.researchlib.core.event.ResearchNodeSelectedEvent;
 import com.yuuhamu.researchlib.core.event.ResearchNodeUnlockedEvent;
+import com.yuuhamu.researchlib.core.event.ResearchQueueChangedEvent;
 import com.yuuhamu.researchlib.core.unlock.ResearchUnlockEffect;
 import com.yuuhamu.researchlib.core.tree.ResearchTreeState;
 import net.minecraft.resources.ResourceLocation;
@@ -49,11 +51,17 @@ public final class ResearchProgressStore {
                 progress.unlockedNodes().contains(id) || !ResearchTreeState.isNodeTreeEnabled(overworld, id));
     }
 
-    /** Sets the currently selected node (§6.4); does not itself validate prerequisites. */
+    /**
+     * Sets the currently selected node (§6.4); does not itself validate prerequisites. Fires
+     * {@link ResearchNodeSelectedEvent} (§15.5) - this is the "a player explicitly selected a node"
+     * path (accepted {@code SelectNodePacket}); the auto-advance-from-queue path fires the same
+     * event from {@link #advanceQueueToNextValidSelection}.
+     */
     public static void select(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId) {
         ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
         data.getOrCreate(scopeKey).setSelectedNode(nodeId);
         data.markDirty();
+        MinecraftForge.EVENT_BUS.post(new ResearchNodeSelectedEvent(overworld, scopeKey, nodeId));
     }
 
     public static void clearSelection(ServerLevel overworld, UUID scopeKey) {
@@ -62,22 +70,33 @@ public final class ResearchProgressStore {
         data.markDirty();
     }
 
+    /** Appends {@code nodeId} to the queue if not already present. Fires {@link ResearchQueueChangedEvent} (§15.5) only when the queue actually changed. */
     public static void enqueue(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId) {
         ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
-        List<ResourceLocation> queue = data.getOrCreate(scopeKey).queue();
+        ScopeProgress progress = data.getOrCreate(scopeKey);
+        List<ResourceLocation> queue = progress.queue();
         if (!queue.contains(nodeId)) {
             queue.add(nodeId);
+            data.markDirty();
+            MinecraftForge.EVENT_BUS.post(new ResearchQueueChangedEvent(overworld, scopeKey, queue));
         }
-        data.markDirty();
     }
 
+    /** Removes {@code nodeId} from the queue. Fires {@link ResearchQueueChangedEvent} (§15.5) only when the queue actually changed. */
     public static void removeFromQueue(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId) {
         ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
-        data.getOrCreate(scopeKey).queue().remove(nodeId);
-        data.markDirty();
+        ScopeProgress progress = data.getOrCreate(scopeKey);
+        List<ResourceLocation> queue = progress.queue();
+        if (queue.remove(nodeId)) {
+            data.markDirty();
+            MinecraftForge.EVENT_BUS.post(new ResearchQueueChangedEvent(overworld, scopeKey, queue));
+        }
     }
 
-    /** Reorders the queue; ignored (no-op) unless {@code newOrder} contains exactly the same elements. */
+    /**
+     * Reorders the queue; ignored (no-op) unless {@code newOrder} contains exactly the same
+     * elements. Fires {@link ResearchQueueChangedEvent} (§15.5) only when the reorder was applied.
+     */
     public static void reorderQueue(ServerLevel overworld, UUID scopeKey, List<ResourceLocation> newOrder) {
         ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
         ScopeProgress progress = data.getOrCreate(scopeKey);
@@ -86,6 +105,7 @@ public final class ResearchProgressStore {
             queue.clear();
             queue.addAll(newOrder);
             data.markDirty();
+            MinecraftForge.EVENT_BUS.post(new ResearchQueueChangedEvent(overworld, scopeKey, queue));
         }
     }
 
@@ -133,7 +153,7 @@ public final class ResearchProgressStore {
         progress.clearNodeProgress(nodeId);
         progress.unlockedNodes().add(nodeId);
         progress.setSelectedNode(null);
-        advanceQueueToNextValidSelection(progress);
+        advanceQueueToNextValidSelection(overworld, scopeKey, progress);
         data.markDirty();
 
         applyUnlockEffects(overworld, scopeKey, nodeId, node);
@@ -200,7 +220,7 @@ public final class ResearchProgressStore {
         progress.queue().remove(nodeId);
         if (progress.selectedNode().map(nodeId::equals).orElse(false)) {
             progress.setSelectedNode(null);
-            advanceQueueToNextValidSelection(progress);
+            advanceQueueToNextValidSelection(overworld, scopeKey, progress);
         }
         data.markDirty();
 
@@ -243,12 +263,19 @@ public final class ResearchProgressStore {
      * no longer present in the registry (design doc §6.11: datapack update deleted that node -
      * silently skip it here rather than selecting a now-nonexistent node; no logging, this is the
      * expected/unremarkable case per §6.11).
+     *
+     * <p>Fires {@link ResearchQueueChangedEvent} (§15.5) once per popped entry (whether skipped or
+     * actually selected - both are a "consumption" of the queue's front per §15.5's description),
+     * and {@link ResearchNodeSelectedEvent} when a popped entry is actually installed as the new
+     * selection.</p>
      */
-    private static void advanceQueueToNextValidSelection(ScopeProgress progress) {
+    private static void advanceQueueToNextValidSelection(ServerLevel overworld, UUID scopeKey, ScopeProgress progress) {
         while (!progress.queue().isEmpty()) {
             ResourceLocation next = progress.queue().remove(0);
+            MinecraftForge.EVENT_BUS.post(new ResearchQueueChangedEvent(overworld, scopeKey, progress.queue()));
             if (ResearchDataManager.nodes().containsKey(next)) {
                 progress.setSelectedNode(next);
+                MinecraftForge.EVENT_BUS.post(new ResearchNodeSelectedEvent(overworld, scopeKey, next));
                 return;
             }
         }

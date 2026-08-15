@@ -1,6 +1,9 @@
 package com.yuuhamu.researchlib.core.compat.kubejs;
 
+import com.yuuhamu.researchlib.core.event.ResearchNodeSelectedEvent;
 import com.yuuhamu.researchlib.core.event.ResearchNodeUnlockedEvent;
+import com.yuuhamu.researchlib.core.event.ResearchQueueChangedEvent;
+import com.yuuhamu.researchlib.core.event.ResearchTreeSelectionFinalizedEvent;
 import dev.latvian.mods.kubejs.KubeJSPlugin;
 import dev.latvian.mods.kubejs.script.BindingsEvent;
 import dev.latvian.mods.kubejs.script.ScriptType;
@@ -49,5 +52,32 @@ public class ResearchLibKubeJSPlugin extends KubeJSPlugin {
     @SubscribeEvent
     public void onNodeUnlocked(ResearchNodeUnlockedEvent event) {
         ResearchLibKubeJSEvents.NODE_UNLOCKED.post(ScriptType.SERVER, new NodeUnlockedEventJS(event));
+    }
+
+    /**
+     * {@link ResearchNodeSelectedEvent}を{@code ResearchLibEvents.nodeSelected}へ橋渡しする
+     * (§15.5, 2026-08-15新設)。
+     */
+    @SubscribeEvent
+    public void onNodeSelected(ResearchNodeSelectedEvent event) {
+        ResearchLibKubeJSEvents.NODE_SELECTED.post(ScriptType.SERVER, new NodeSelectedEventJS(event));
+    }
+
+    /**
+     * {@link ResearchQueueChangedEvent}を{@code ResearchLibEvents.queueChanged}へ橋渡しする
+     * (§15.5, 2026-08-15新設)。
+     */
+    @SubscribeEvent
+    public void onQueueChanged(ResearchQueueChangedEvent event) {
+        ResearchLibKubeJSEvents.QUEUE_CHANGED.post(ScriptType.SERVER, new QueueChangedEventJS(event));
+    }
+
+    /**
+     * {@link ResearchTreeSelectionFinalizedEvent}を{@code ResearchLibEvents.treeSelectionFinalized}
+     * へ橋渡しする(§15.5, 2026-08-15新設)。
+     */
+    @SubscribeEvent
+    public void onTreeSelectionFinalized(ResearchTreeSelectionFinalizedEvent event) {
+        ResearchLibKubeJSEvents.TREE_SELECTION_FINALIZED.post(ScriptType.SERVER, new TreeSelectionFinalizedEventJS(event));
     }
 }

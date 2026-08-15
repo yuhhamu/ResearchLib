@@ -19,6 +19,25 @@ public final class ResearchLibKubeJSEvents {
     /** {@code server_scripts}: {@code ResearchLibEvents.nodeUnlocked(event => { ... })} */
     public static final EventHandler NODE_UNLOCKED = GROUP.server("nodeUnlocked", () -> NodeUnlockedEventJS.class);
 
+    /**
+     * {@code server_scripts}: {@code ResearchLibEvents.nodeSelected(event => { ... })} (§15.5,
+     * 2026-08-15新設)
+     */
+    public static final EventHandler NODE_SELECTED = GROUP.server("nodeSelected", () -> NodeSelectedEventJS.class);
+
+    /**
+     * {@code server_scripts}: {@code ResearchLibEvents.queueChanged(event => { ... })} (§15.5,
+     * 2026-08-15新設)
+     */
+    public static final EventHandler QUEUE_CHANGED = GROUP.server("queueChanged", () -> QueueChangedEventJS.class);
+
+    /**
+     * {@code server_scripts}: {@code ResearchLibEvents.treeSelectionFinalized(event => { ... })}
+     * (§15.5, 2026-08-15新設)
+     */
+    public static final EventHandler TREE_SELECTION_FINALIZED =
+            GROUP.server("treeSelectionFinalized", () -> TreeSelectionFinalizedEventJS.class);
+
     /** {@link ResearchLibKubeJSPlugin#registerEvents()}から一度だけ呼ばれる。 */
     public static void register() {
         GROUP.register();
