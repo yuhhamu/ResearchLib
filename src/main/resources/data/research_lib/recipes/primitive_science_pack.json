@@ -1,0 +1,13 @@
+﻿{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:paper" },
+    { "tag": "forge:logs" },
+    { "tag": "forge:stone" }
+  ],
+  "result": {
+    "item": "research_lib:primitive_science_pack",
+    "count": 1
+  }
+}

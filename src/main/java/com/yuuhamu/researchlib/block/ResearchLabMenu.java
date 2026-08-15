@@ -9,15 +9,17 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.items.SlotItemHandler;
 
-/** Dynamic-slot-count container menu for the research lab (design doc §6.7). */
+/** Dynamic-slot-count container menu for the research lab (design doc ﾂｧ6.7). */
 public class ResearchLabMenu extends AbstractContainerMenu {
 
     private final ResearchLabBlockEntity blockEntity;
     private final int inputSlotCount;
     private final int moduleSlotCount;
+    private final int fuelSlotIndex;
 
     public ResearchLabMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buf) {
         this(containerId, playerInventory, resolveBlockEntity(playerInventory, buf));
@@ -38,6 +40,8 @@ public class ResearchLabMenu extends AbstractContainerMenu {
         for (int i = 0; i < moduleSlotCount; i++) {
             addSlot(new SlotItemHandler(blockEntity.moduleSlots(), i, x + i * 18, moduleRowY));
         }
+        addSlot(new SlotItemHandler(blockEntity.fuelSlot(), 0, x + moduleSlotCount * 18 + 22, moduleRowY));
+        this.fuelSlotIndex = inputSlotCount + moduleSlotCount;
 
         int invY = moduleRowY + 26;
         for (int row = 0; row < 3; row++) {
@@ -49,6 +53,7 @@ public class ResearchLabMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(playerInventory, col, 8 + col * 18, hotbarY));
         }
+        addDataSlots(blockEntity.energyData());
     }
 
     private static ResearchLabBlockEntity resolveBlockEntity(Inventory playerInventory, FriendlyByteBuf buf) {
@@ -66,10 +71,16 @@ public class ResearchLabMenu extends AbstractContainerMenu {
         if (slot != null && slot.hasItem()) {
             ItemStack stackInSlot = slot.getItem();
             result = stackInSlot.copy();
-            int containerSlots = inputSlotCount + moduleSlotCount;
+            int containerSlots = inputSlotCount + moduleSlotCount + 1;
             if (index < containerSlots) {
                 if (!moveItemStackTo(stackInSlot, containerSlots, slots.size(), true)) {
                     return ItemStack.EMPTY;
+                }
+            } else if (stackInSlot.getItem() == Items.REDSTONE) {
+                if (!moveItemStackTo(stackInSlot, fuelSlotIndex, fuelSlotIndex + 1, false)) {
+                    if (!moveItemStackTo(stackInSlot, 0, inputSlotCount, false)) {
+                        return ItemStack.EMPTY;
+                    }
                 }
             } else if (!moveItemStackTo(stackInSlot, 0, inputSlotCount, false)) {
                 return ItemStack.EMPTY;
@@ -90,6 +101,10 @@ public class ResearchLabMenu extends AbstractContainerMenu {
                 player,
                 ModBlocks.RESEARCH_LAB.get()
         );
+    }
+
+    public int fuelSlotIndex() {
+        return fuelSlotIndex;
     }
 
     public ResearchLabBlockEntity blockEntity() {

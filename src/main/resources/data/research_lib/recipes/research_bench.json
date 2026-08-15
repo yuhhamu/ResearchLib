@@ -1,0 +1,19 @@
+﻿{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": { "item": "minecraft:crafting_table" },
+    "B": { "tag": "minecraft:planks" },
+    "C": { "item": "minecraft:paper" },
+    "D": { "item": "minecraft:stick" }
+  },
+  "pattern": [
+    " CD",
+    "BAB",
+    "B B"
+  ],
+  "result": {
+    "item": "research_lib:research_bench",
+    "count": 1
+  }
+}

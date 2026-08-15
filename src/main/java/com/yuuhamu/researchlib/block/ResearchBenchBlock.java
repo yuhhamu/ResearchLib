@@ -24,15 +24,16 @@ import net.minecraftforge.network.NetworkHooks;
 import javax.annotation.Nullable;
 
 /**
- * The research bench block (design doc §6.12): a primitive, single-slot, tick-free, power-free
- * "manual" research station usable before a player has any power infrastructure at all - directly
- * inspired by AE2's Wooden Crank (right-click repeatedly to advance processing one unit at a
- * time). Deliberately a separate, simpler tool category from {@link ResearchLabBlock} rather than
- * a "weaker lab" (§6.12's third confirmed decision): no module slots, no dynamic per-conversion
- * slot layout, no energy capability. Carries its own {@code research_bench} id (§6.12) the same
- * way {@link ResearchLabBlock} carries a {@code research_lab_tier} id (§7.5) - so adding a new
- * bench variant bound to a different accepted currency (e.g. from a dependent mod, §7.6-style
- * extensibility) is "register one Block + add one JSON", no core code changes.
+ * The research bench block (design doc &sect;6.12): a primitive, single-slot, power-free "manual"
+ * research station usable before a player has any power infrastructure at all - directly inspired
+ * by AE2's Wooden Crank. Deliberately a separate, simpler tool category from
+ * {@link ResearchLabBlock} rather than a "weaker lab" (&sect;6.12's third confirmed decision): no
+ * module slots, no dynamic per-conversion slot layout, no energy capability.
+ *
+ * <p><b>Ticking (revised)</b>: unlike the original design ("no ticker, only reacts to a crank
+ * click"), the bench now ticks server-side ({@link ResearchBenchBlockEntity#serverTick}) so it can
+ * auto-process its slot while a player has the GUI open, and drive the periodic "crank timing
+ * challenge" QTE - see {@link ResearchBenchBlockEntity} for the full processing model.</p>
  */
 public class ResearchBenchBlock extends Block implements EntityBlock {
 
@@ -57,10 +58,12 @@ public class ResearchBenchBlock extends Block implements EntityBlock {
     @Override
     @SuppressWarnings("unchecked")
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        // No ticker: unlike the electric lab (§6.3, tick-driven), the bench only ever processes in
-        // direct response to a player's crank click (§6.12's "instant processing" decision), never
-        // on its own over time.
-        return null;
+        if (level.isClientSide) {
+            return null;
+        }
+        return type == ModBlockEntities.RESEARCH_BENCH.get()
+                ? (BlockEntityTicker<T>) (BlockEntityTicker<ResearchBenchBlockEntity>) ResearchBenchBlockEntity::serverTick
+                : null;
     }
 
     @Override

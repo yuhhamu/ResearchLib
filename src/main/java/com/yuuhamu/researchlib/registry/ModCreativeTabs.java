@@ -29,6 +29,11 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.EFFICIENCY_MODULE_1.get());
                         output.accept(ModItems.EFFICIENCY_MODULE_2.get());
                         output.accept(ModItems.EFFICIENCY_MODULE_3.get());
+                        output.accept(ModItems.PRIMITIVE_SCIENCE_PACK.get());
+                        output.accept(ModItems.PROCESSED_SCIENCE_PACK.get());
+                        output.accept(ModItems.METAL_SCIENCE_PACK.get());
+                        output.accept(ModItems.DIMENSIONAL_SCIENCE_PACK.get());
+                        output.accept(ModItems.NETHERITE_SCIENCE_PACK.get());
                     })
                     .build());
 

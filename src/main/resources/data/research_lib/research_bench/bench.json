@@ -1,4 +1,4 @@
-{
+﻿{
   "block": "research_lib:bench",
-  "accepted_conversion": "research_lib:basic_pack"
+  "accepted_conversion": "research_lib:primitive_pack"
 }

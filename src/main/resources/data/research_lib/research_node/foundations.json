@@ -1,10 +1,16 @@
-{
+﻿{
   "prerequisites": [],
   "cost": [
-    { "currency": "research_lib:mechanical", "amount": 50 }
+    { "currency": "research_lib:mechanical", "amount": 60 }
   ],
   "unlocks": [
     { "type": "research_lib:fire_event", "data": { "note": "foundations unlocked" } }
+  ],
+  "locks": [
+    { "type": "research_lib:recipe", "recipes": [
+      "minecraft:furnace", "minecraft:stone", "minecraft:glass",
+      "research_lib:processed_science_pack"
+    ] }
   ],
   "display": {
     "title": "research_lib.research.foundations.title",

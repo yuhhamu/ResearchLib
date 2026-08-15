@@ -1,0 +1,12 @@
+﻿{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:glass" },
+    { "item": "minecraft:charcoal" }
+  ],
+  "result": {
+    "item": "research_lib:processed_science_pack",
+    "count": 1
+  }
+}

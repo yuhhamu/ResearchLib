@@ -1,4 +1,4 @@
-{
+﻿{
   "prerequisites": ["research_lib:basic_metallurgy"],
   "cost": [
     { "currency": "research_lib:mechanical", "amount": 200 }
@@ -7,7 +7,8 @@
     { "type": "research_lib:recipe", "recipes": [
       "minecraft:diamond_pickaxe", "minecraft:diamond_axe", "minecraft:diamond_shovel",
       "minecraft:diamond_sword", "minecraft:diamond_hoe",
-      "minecraft:diamond_helmet", "minecraft:diamond_chestplate", "minecraft:diamond_leggings", "minecraft:diamond_boots"
+      "minecraft:diamond_helmet", "minecraft:diamond_chestplate", "minecraft:diamond_leggings", "minecraft:diamond_boots",
+      "research_lib:metal_science_pack"
     ] }
   ],
   "display": {

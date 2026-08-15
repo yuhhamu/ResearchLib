@@ -1,0 +1,6 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "research_lib:item/processed_science_pack"
+  }
+}

@@ -1,8 +1,10 @@
-{
+﻿{
   "block": "research_lib:lab",
   "module_slots": 2,
   "max_module_tier": 1,
   "base_power_usage_per_tick": 20,
   "power_capacity": 10000,
-  "max_input_science_pack_tier": 1
+  "max_input_science_pack_tier": 1,
+  "redstone_fe_per_tick": 20,
+  "redstone_burn_ticks": 200
 }

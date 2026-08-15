@@ -1,0 +1,13 @@
+﻿{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:iron_ingot" },
+    { "item": "minecraft:redstone" },
+    { "item": "minecraft:gold_nugget" }
+  ],
+  "result": {
+    "item": "research_lib:metal_science_pack",
+    "count": 1
+  }
+}

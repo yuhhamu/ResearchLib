@@ -12,7 +12,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.items.SlotItemHandler;
 
-/** Single-slot container menu for the research bench (design doc §6.12's "primitive" GUI). */
+/**
+ * Single-slot container menu for the research bench (design doc &sect;6.12's "primitive" GUI).
+ *
+ * <p>Also tracks GUI viewers for {@link ResearchBenchBlockEntity}'s auto-crank/QTE processing: the
+ * constructor registers the opening player as a viewer (server-side only - the menu is constructed
+ * on both sides, but only the server-side {@link ResearchBenchBlockEntity} instance's viewer set is
+ * authoritative), and {@link #removed(Player)} unregisters them when the GUI closes.</p>
+ */
 public class ResearchBenchMenu extends AbstractContainerMenu {
 
     private static final int SLOT_X = 80;
@@ -39,6 +46,10 @@ public class ResearchBenchMenu extends AbstractContainerMenu {
         int hotbarY = invY + 58;
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(playerInventory, col, 8 + col * 18, hotbarY));
+        }
+
+        if (!playerInventory.player.level().isClientSide()) {
+            blockEntity.addViewer(playerInventory.player.getUUID());
         }
     }
 
@@ -80,6 +91,14 @@ public class ResearchBenchMenu extends AbstractContainerMenu {
                 player,
                 ModBlocks.RESEARCH_BENCH.get()
         );
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        if (!player.level().isClientSide()) {
+            blockEntity.removeViewer(player.getUUID());
+        }
     }
 
     public ResearchBenchBlockEntity blockEntity() {

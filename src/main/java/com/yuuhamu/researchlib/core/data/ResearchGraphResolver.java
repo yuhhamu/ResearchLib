@@ -12,6 +12,7 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -29,6 +30,10 @@ import java.util.TreeSet;
  *       WARN-logged)</li>
  *   <li>§13.10 display icon fallback ({@code display.icon} not resolving to a registered item or
  *       block falls back to {@code minecraft:barrier}, WARN-logged)</li>
+ *   <li>ツリーパック依存関係検証 (added 2026-08-15): 各ノードの{@code prerequisites}/{@code cost}が
+ *       別の{@code research_tree}に所属する要素(別ツリーのノード、または{@code tree}を宣言した通貨)を
+ *       参照している場合、参照元ノードの所属ツリーの{@code research_tree}定義の{@code dependencies}に
+ *       参照先ツリーIDが含まれているかを確認する。含まれていなければWARN-logged(ロード自体は失敗させない)</li>
  * </ol>
  *
  * Processing order is the node ID's sorted ({@link ResourceLocation#compareTo}) string form
@@ -42,7 +47,8 @@ final class ResearchGraphResolver {
 
     private enum Color {WHITE, GRAY, BLACK}
 
-    static ResolvedResearchGraph resolve(Map<ResourceLocation, ResearchNode> nodes, Map<ResourceLocation, ResearchCurrency> currencies) {
+    static ResolvedResearchGraph resolve(Map<ResourceLocation, ResearchNode> nodes, Map<ResourceLocation, ResearchCurrency> currencies,
+                                          Map<ResourceLocation, ResearchTree> trees) {
         List<ResourceLocation> sortedIds = new ArrayList<>(nodes.keySet());
         Collections.sort(sortedIds);
 
@@ -98,7 +104,62 @@ final class ResearchGraphResolver {
             }
         }
 
+        validateTreeDependencies(sortedIds, nodes, currencies, trees, cyclic);
+
         return new ResolvedResearchGraph(Map.copyOf(effectivePrereqs), Map.copyOf(effectiveCost), Map.copyOf(effectiveIcon), Set.copyOf(cyclic));
+    }
+
+    /**
+     * ツリーパック依存関係検証 (added 2026-08-15)。各ノードについて、{@code prerequisites}が指す別
+     * ノードの所属ツリー({@code display.category})と、{@code cost}が指す{@code research_currency}の
+     * {@code tree}を調べ、それが参照元ノードの所属ツリーと異なる場合は、参照元ツリーの
+     * {@code research_tree}定義の{@code dependencies}にその参照先ツリーIDが宣言されているかを確認する。
+     * 宣言されていなければWARN-logged。{@code research_lib:recipe}等ノード/通貨以外を指すロック
+     * ターゲットはこの検証の対象外(ノード間参照とcurrency参照のみが対象)。
+     */
+    private static void validateTreeDependencies(List<ResourceLocation> sortedIds, Map<ResourceLocation, ResearchNode> nodes,
+                                                   Map<ResourceLocation, ResearchCurrency> currencies, Map<ResourceLocation, ResearchTree> trees,
+                                                   Set<ResourceLocation> cyclic) {
+        for (ResourceLocation id : sortedIds) {
+            if (cyclic.contains(id)) {
+                continue;
+            }
+            ResearchNode node = nodes.get(id);
+            ResourceLocation sourceTree = node.display().category();
+
+            for (ResourceLocation prereq : node.prerequisites()) {
+                ResearchNode prereqNode = nodes.get(prereq);
+                if (prereqNode == null || cyclic.contains(prereq)) {
+                    continue; // already reported as a dangling/cyclic reference above
+                }
+                checkCrossTreeReference(id, sourceTree, prereqNode.display().category(), prereq, trees);
+            }
+
+            for (ResearchNode.CostEntry entry : node.cost()) {
+                ResearchCurrency currency = currencies.get(entry.currency());
+                if (currency == null) {
+                    continue; // already reported as a dangling reference above
+                }
+                Optional<ResourceLocation> currencyTree = currency.tree();
+                if (currencyTree.isEmpty()) {
+                    continue; // global currency (no tree declared) - always referenceable
+                }
+                checkCrossTreeReference(id, sourceTree, currencyTree.get(), entry.currency(), trees);
+            }
+        }
+    }
+
+    private static void checkCrossTreeReference(ResourceLocation nodeId, ResourceLocation sourceTree, ResourceLocation targetTree,
+                                                  ResourceLocation referencedId, Map<ResourceLocation, ResearchTree> trees) {
+        if (targetTree.equals(sourceTree)) {
+            return;
+        }
+        ResearchTree sourceTreeDef = trees.get(sourceTree);
+        List<ResourceLocation> declaredDependencies = sourceTreeDef != null ? sourceTreeDef.dependencies() : List.of();
+        if (!declaredDependencies.contains(targetTree)) {
+            LOGGER.warn("research_lib: ノード {} がツリー {} の要素 {} を参照していますが、依存関係が宣言されていません"
+                    + "(ツリー {} の 'dependencies' に {} を追加してください)", nodeId, targetTree, referencedId, sourceTree, targetTree);
+        }
     }
 
     private static boolean isRegisteredItemOrBlock(ResourceLocation id) {

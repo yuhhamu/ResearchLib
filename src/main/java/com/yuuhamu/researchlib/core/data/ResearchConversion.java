@@ -9,16 +9,22 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
+import java.util.Optional;
+
 /**
  * data/&lt;namespace&gt;/research_conversion/&lt;id&gt;.json (design doc §6.2). One entry corresponds to
  * exactly one input slot on any research lab that accepts its {@link #tier()} (§6.7).
+ *
+ * <p>{@code tree} (ツリーパック概念, added 2026-08-15): この変換レシピが所属する{@code research_tree}の
+ * ID。省略時はグローバル(どのツリーからも依存関係宣言なしで参照可能)として扱う後方互換動作になる。</p>
  */
 public record ResearchConversion(
         Either<ResourceLocation, TagKey<Item>> input,
         ResourceLocation currency,
         long amount,
         int processingTicks,
-        int tier
+        int tier,
+        Optional<ResourceLocation> tree
 ) {
 
     private static final Codec<Either<ResourceLocation, TagKey<Item>>> INPUT_CODEC = Codec.STRING.comapFlatMap(
@@ -50,6 +56,7 @@ public record ResearchConversion(
             ResourceLocation.CODEC.fieldOf("currency").forGetter(ResearchConversion::currency),
             Codec.LONG.fieldOf("amount").forGetter(ResearchConversion::amount),
             Codec.INT.fieldOf("processing_ticks").forGetter(ResearchConversion::processingTicks),
-            Codec.INT.optionalFieldOf("tier", 1).forGetter(ResearchConversion::tier)
+            Codec.INT.optionalFieldOf("tier", 1).forGetter(ResearchConversion::tier),
+            ResourceLocation.CODEC.optionalFieldOf("tree").forGetter(ResearchConversion::tree)
     ).apply(instance, ResearchConversion::new));
 }

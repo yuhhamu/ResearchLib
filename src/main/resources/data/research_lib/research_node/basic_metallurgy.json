@@ -1,5 +1,5 @@
-{
-  "prerequisites": ["research_lib:foundations"],
+﻿{
+  "prerequisites": ["research_lib:basic_smelting"],
   "cost": [
     { "currency": "research_lib:mechanical", "amount": 100 }
   ],
@@ -16,6 +16,6 @@
     "description": "research_lib.research.basic_metallurgy.desc",
     "icon": "minecraft:iron_ingot",
     "category": "research_lib:vanilla_progress",
-    "sort_hint": 3
+    "sort_hint": 4
   }
 }

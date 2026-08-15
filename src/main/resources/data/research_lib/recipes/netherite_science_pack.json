@@ -1,0 +1,13 @@
+﻿{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:netherite_scrap" },
+    { "item": "minecraft:diamond" },
+    { "item": "minecraft:ancient_debris" }
+  ],
+  "result": {
+    "item": "research_lib:netherite_science_pack",
+    "count": 1
+  }
+}

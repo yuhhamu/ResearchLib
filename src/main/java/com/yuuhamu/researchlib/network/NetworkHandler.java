@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** 設計doc §6.9「クライアントへの同期」: custom S2C sync + C2S action packets. */
+/** 設訁Eoc §6.9「クライアントへの同期、E custom S2C sync + C2S action packets. */
 public final class NetworkHandler {
 
     private static final String PROTOCOL_VERSION = "1";
@@ -53,6 +53,8 @@ public final class NetworkHandler {
                 RequestSyncPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(id++, CrankBenchPacket.class, CrankBenchPacket::encode, CrankBenchPacket::decode,
                 CrankBenchPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER)); // §6.12
+        CHANNEL.registerMessage(id++, StartBenchQtePacket.class, StartBenchQtePacket::encode, StartBenchQtePacket::decode,
+                StartBenchQtePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT)); // §6.12 QTE
         CHANNEL.registerMessage(id, NodeUnlockToastPacket.class, NodeUnlockToastPacket::encode, NodeUnlockToastPacket::decode,
                 NodeUnlockToastPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT)); // §15.3
     }
@@ -80,6 +82,11 @@ public final class NetworkHandler {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new NodeUnlockToastPacket(nodeId));
     }
 
+    /** §6.12 QTE: notifies {@code player} that a new bench crank timing challenge window has started. */
+    public static void sendStartBenchQte(ServerPlayer player, long startGameTime, int displayTicks, int hitStartTick, int hitEndTick) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new StartBenchQtePacket(startGameTime, displayTicks, hitStartTick, hitEndTick));
+    }
+
     /** Broadcasts the tree definitions/layout to every online player; call after a data reload. */
     public static void broadcastTreeSync(MinecraftServer server) {
         CHANNEL.send(PacketDistributor.ALL.noArg(), buildTreeSyncPacket(server.overworld()));
@@ -99,9 +106,6 @@ public final class NetworkHandler {
         ResolvedResearchGraph graph = ResearchDataManager.graph();
         var layout = ResearchTreeLayout.compute(nodes, graph);
         List<TreeSyncPacket.NodeEntry> nodeEntries = nodes.entrySet().stream()
-                // §13.4: nodes belonging to a currently-disabled research tree are omitted from
-                // client sync entirely, same as cycle-excluded nodes just above - the client should
-                // never be shown a tree the world chose not to enable.
                 .filter(e -> !graph.isExcluded(e.getKey()) && ResearchTreeState.isNodeTreeEnabled(overworld, e.getKey()))
                 .map(e -> {
                     ResourceLocation id = e.getKey();

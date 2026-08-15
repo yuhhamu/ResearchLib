@@ -8,10 +8,18 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.function.Supplier;
 
 /**
- * C2S: one "crank turn" on the research bench GUI's crank button (design doc §6.12's confirmed
- * 即時処理方式). Carries no payload - the target bench is resolved from whichever
- * {@link ResearchBenchMenu} the sending player currently has open, exactly like every other
- * server-authoritative container action, rather than trusting a client-supplied position.
+ * C2S: one crank-button click on the research bench GUI. Carries no payload - the target bench is
+ * resolved from whichever {@link ResearchBenchMenu} the sending player currently has open, exactly
+ * like every other server-authoritative container action, rather than trusting a client-supplied
+ * position.
+ *
+ * <p><b>Revised meaning</b>: the bench no longer processes its slot on click (that now happens
+ * automatically every server tick while the GUI is open, see
+ * {@code ResearchBenchBlockEntity#tickServer}). A click is now purely a QTE ("crank timing
+ * challenge") hit-timing input, delegated to
+ * {@link com.yuuhamu.researchlib.block.ResearchBenchBlockEntity#attemptQteHit}: it does nothing
+ * unless a QTE window is currently active, and only counts as a "hit" (granting a temporary 1.5x
+ * auto-crank speed boost) if the click lands inside that window's hit zone.</p>
  */
 public record CrankBenchPacket() {
 
@@ -27,7 +35,7 @@ public record CrankBenchPacket() {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
             if (player != null && player.containerMenu instanceof ResearchBenchMenu benchMenu) {
-                benchMenu.blockEntity().crank(player.getServer().overworld());
+                benchMenu.blockEntity().attemptQteHit(player.getServer().overworld());
             }
         });
         ctx.get().setPacketHandled(true);

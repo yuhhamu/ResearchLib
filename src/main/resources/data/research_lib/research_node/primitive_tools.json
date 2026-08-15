@@ -1,0 +1,22 @@
+{
+  "prerequisites": ["research_lib:foundations"],
+  "cost": [
+    { "currency": "research_lib:mechanical", "amount": 40 }
+  ],
+  "locks": [
+    { "type": "research_lib:recipe", "recipes": [
+      "minecraft:crafting_table", "minecraft:torch",
+      "minecraft:wooden_pickaxe", "minecraft:wooden_axe", "minecraft:wooden_shovel",
+      "minecraft:wooden_sword", "minecraft:wooden_hoe",
+      "minecraft:stone_pickaxe", "minecraft:stone_axe", "minecraft:stone_shovel",
+      "minecraft:stone_sword", "minecraft:stone_hoe"
+    ] }
+  ],
+  "display": {
+    "title": "research_lib.research.primitive_tools.title",
+    "description": "research_lib.research.primitive_tools.desc",
+    "icon": "minecraft:stone_pickaxe",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 4
+  }
+}

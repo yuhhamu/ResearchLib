@@ -1,0 +1,8 @@
+﻿{
+  "input": "research_lib:processed_science_pack",
+  "currency": "research_lib:mechanical",
+  "amount": 10,
+  "processing_ticks": 200,
+  "tier": 2,
+  "tree": "research_lib:vanilla_progress"
+}

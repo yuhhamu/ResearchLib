@@ -1,0 +1,19 @@
+{
+  "prerequisites": ["research_lib:advanced_metallurgy", "research_lib:dimensional_theory"],
+  "cost": [
+    { "currency": "research_lib:mechanical", "amount": 220 }
+  ],
+  "locks": [
+    { "type": "research_lib:recipe", "recipes": [
+      "minecraft:quartz_block", "minecraft:chiseled_quartz_block", "minecraft:quartz_pillar",
+      "minecraft:bricks", "minecraft:iron_bars", "minecraft:stonecutter"
+    ] }
+  ],
+  "display": {
+    "title": "research_lib.research.architectural_engineering.title",
+    "description": "research_lib.research.architectural_engineering.desc",
+    "icon": "minecraft:quartz_block",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 1
+  }
+}

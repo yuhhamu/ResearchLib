@@ -1,0 +1,20 @@
+{
+  "prerequisites": ["research_lib:foundations"],
+  "cost": [
+    { "currency": "research_lib:mechanical", "amount": 90 }
+  ],
+  "locks": [
+    { "type": "research_lib:element", "items": ["minecraft:heart_of_the_sea"], "hide_from_jei": false },
+    { "type": "research_lib:recipe", "recipes": [
+      "minecraft:prismarine", "minecraft:prismarine_bricks", "minecraft:dark_prismarine",
+      "minecraft:sea_lantern", "minecraft:turtle_helmet"
+    ] }
+  ],
+  "display": {
+    "title": "research_lib.research.ocean_exploration.title",
+    "description": "research_lib.research.ocean_exploration.desc",
+    "icon": "minecraft:prismarine_shard",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 6
+  }
+}

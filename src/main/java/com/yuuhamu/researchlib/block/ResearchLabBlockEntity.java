@@ -24,7 +24,9 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,7 +47,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * The research lab block (design doc §6.3/§6.7/§7). Implementation note (not spec'd in the design
+ * The research lab block (design doc ﾂｧ6.3/ﾂｧ6.7/ﾂｧ7). Implementation note (not spec'd in the design
  * doc): a placed lab's research "scope" is resolved from whichever player placed it (see
  * {@link ResearchLabBlock#setPlacedBy}) and stored on the block entity; labs placed without a
  * tracked placer (e.g. via {@code /setblock}) stay idle until a player right-clicks them once
@@ -53,9 +55,9 @@ import java.util.stream.Collectors;
  */
 public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider {
 
-    /** Fallback used only if the placed block's own tier id is missing from loaded data (§7.5). */
+    /** Fallback used only if the placed block's own tier id is missing from loaded data (ﾂｧ7.5). */
     private static ResearchLabTier fallbackTier(ResourceLocation labTierId) {
-        return new ResearchLabTier(labTierId, 0, 1, 20L, 10000L, 1);
+        return new ResearchLabTier(labTierId, 0, 1, 20L, 10000L, 1, 20L, 200);
     }
 
     private final ResourceLocation labTierId;
@@ -65,6 +67,45 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
     private int[] slotProgress = new int[0];
     private final ItemStackHandler moduleSlots;
     private final EnergyStorage energyStorage;
+    private final ItemStackHandler fuelSlot = new ItemStackHandler(1) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return stack.getItem() == Items.REDSTONE;
+        }
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
+    private int fuelBurnTicksRemaining = 0;
+    private int clientEnergyStored = 0;
+    private int clientEnergyCapacity = 0;
+    private final ContainerData energyData = new ContainerData() {
+        @Override
+        public int get(int index) {
+            if (index == 0) {
+                return (int) Math.min(energyStorage.getEnergyStored(), Short.MAX_VALUE);
+            }
+            if (index == 1) {
+                return (int) Math.min(energyStorage.getMaxEnergyStored(), Short.MAX_VALUE);
+            }
+            return fuelBurnTicksRemaining;
+        }
+        @Override
+        public void set(int index, int value) {
+            if (index == 0) {
+                clientEnergyStored = value;
+            } else if (index == 1) {
+                clientEnergyCapacity = value;
+            } else {
+                fuelBurnTicksRemaining = value;
+            }
+        }
+        @Override
+        public int getCount() {
+            return 3;
+        }
+    };
 
     private final LazyOptional<IItemHandler> inputSlotsCap = LazyOptional.of(() -> inputSlots);
     // Not initialized inline: it captures energyStorage, which is only assigned in the constructor
@@ -93,7 +134,7 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         return tier != null ? tier : fallbackTier(labTierId);
     }
 
-    /** Recomputes the input slot layout from currently loaded {@code research_conversion} data (§6.7). */
+    /** Recomputes the input slot layout from currently loaded {@code research_conversion} data (ﾂｧ6.7). */
     public void rebuildInputSlots() {
         ResearchLabTier tier = labTier();
         List<ResourceLocation> ids = ResearchDataManager.conversions().entrySet().stream()
@@ -141,10 +182,34 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         return energyStorage;
     }
 
+    public ItemStackHandler fuelSlot() {
+        return fuelSlot;
+    }
+
+    public ContainerData energyData() {
+        return energyData;
+    }
+
+    public int fuelBurnTicksRemaining() {
+        return fuelBurnTicksRemaining;
+    }
+
+    public int fuelBurnTicksTotal() {
+        return labTier().redstoneBurnTicks();
+    }
+
+    public int clientEnergyStored() {
+        return clientEnergyStored;
+    }
+
+    public int clientEnergyCapacity() {
+        return clientEnergyCapacity;
+    }
+
     private record ModuleEffects(double speedMultiplier, double productivityBonus, double powerMultiplier) {
     }
 
-    /** Stacking formula from design doc §7.4. */
+    /** Stacking formula from design doc ﾂｧ7.4. */
     private ModuleEffects computeModuleEffects() {
         double speedBonus = 0;
         double speedPowerBonus = 0;
@@ -174,6 +239,29 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         return new ModuleEffects(speedMultiplier, productivityBonus, powerMultiplier);
     }
 
+    private void tickPowerGeneration() {
+        if (energyStorage.getEnergyStored() >= energyStorage.getMaxEnergyStored()) {
+            return;
+        }
+        if (fuelBurnTicksRemaining <= 0) {
+            ItemStack fuel = fuelSlot.getStackInSlot(0);
+            if (fuel.isEmpty()) {
+                return;
+            }
+            if (fuel.getItem() != Items.REDSTONE) {
+                return;
+            }
+            fuel.shrink(1);
+            fuelBurnTicksRemaining = Math.max(1, labTier().redstoneBurnTicks());
+            setChanged();
+        }
+        long rate = labTier().redstoneFePerTick();
+        int produced = (int) Math.min(rate, (long) Integer.MAX_VALUE);
+        energyStorage.receiveEnergy(produced, false);
+        fuelBurnTicksRemaining--;
+        setChanged();
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, ResearchLabBlockEntity be) {
         if (!level.isClientSide) {
             be.tickServer((ServerLevel) level);
@@ -181,6 +269,7 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
     }
 
     private void tickServer(ServerLevel level) {
+        tickPowerGeneration();
         if (scopeKey == null) {
             return;
         }
@@ -189,7 +278,7 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         ScopeProgress progress = ResearchProgressStore.get(overworld, scopeKey);
         Optional<ResourceLocation> selectedOpt = progress.selectedNode();
         if (selectedOpt.isEmpty()) {
-            return; // §6.3: idle without a selected node, no power drawn
+            return; // ﾂｧ6.3: idle without a selected node, no power drawn
         }
         ResearchNode node = ResearchDataManager.nodes().get(selectedOpt.get());
         if (node == null) {
@@ -207,13 +296,13 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
             }
         }
         if (!anyRelevant) {
-            return; // §6.3/§6.7: no relevant packs inserted, stay idle
+            return; // ﾂｧ6.3/ﾂｧ6.7: no relevant packs inserted, stay idle
         }
 
         ModuleEffects effects = computeModuleEffects();
         ResearchLabTier tier = labTier();
         long rawPower = Math.round(tier.basePowerUsagePerTick() * effects.powerMultiplier());
-        int powerDraw = (int) Math.min(rawPower, Integer.MAX_VALUE); // §7.4 safety clamp #2
+        int powerDraw = (int) Math.min(rawPower, Integer.MAX_VALUE); // ﾂｧ7.4 safety clamp #2
         if (energyStorage.getEnergyStored() < powerDraw) {
             return; // energy-starved this tick
         }
@@ -225,7 +314,7 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
                 continue;
             }
             ResearchConversion conversion = ResearchDataManager.conversions().get(conversionOrder.get(slot));
-            int effectiveTicks = Math.max(1, Math.round(conversion.processingTicks() / (float) effects.speedMultiplier())); // §7.4 clamp #1
+            int effectiveTicks = Math.max(1, Math.round(conversion.processingTicks() / (float) effects.speedMultiplier())); // ﾂｧ7.4 clamp #1
             slotProgress[slot]++;
             if (slotProgress[slot] >= effectiveTicks) {
                 slotProgress[slot] = 0;
@@ -285,6 +374,8 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         tag.put("input_slots", inputSlots.serializeNBT());
         tag.put("module_slots", moduleSlots.serializeNBT());
         tag.put("energy", energyStorage.serializeNBT());
+        tag.put("fuel_slot", fuelSlot.serializeNBT());
+        tag.putInt("fuel_burn_ticks", fuelBurnTicksRemaining);
         if (scopeKey != null) {
             tag.putUUID("scope_key", scopeKey);
         }
@@ -323,6 +414,10 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         if (tag.contains("energy")) {
             energyStorage.deserializeNBT(tag.get("energy"));
         }
+        if (tag.contains("fuel_slot")) {
+            fuelSlot.deserializeNBT(tag.getCompound("fuel_slot"));
+        }
+        fuelBurnTicksRemaining = tag.contains("fuel_burn_ticks") ? tag.getInt("fuel_burn_ticks") : 0;
         if (tag.contains("scope_key")) {
             this.scopeKey = tag.getUUID("scope_key");
         }
