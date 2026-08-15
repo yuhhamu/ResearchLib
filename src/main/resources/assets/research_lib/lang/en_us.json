@@ -29,5 +29,9 @@
   "gui.research_lib.crank": "Crank",
   "research_lib.bench.no_selection": "No research selected",
   "research_lib.ae2.locked": "This item is locked by ResearchLib - complete the related research first",
-  "research_lib.tree.main": "Main Research Tree"
+  "research_lib.tree.main": "Main Research Tree",
+  "research_lib.research.conditional_sample.ae2.title": "Conditional Sample (AE2)",
+  "research_lib.research.conditional_sample.ae2.desc": "§13.7 sample node: only loaded when AE2 is installed.",
+  "research_lib.research.conditional_sample.fallback.title": "Conditional Sample (Fallback)",
+  "research_lib.research.conditional_sample.fallback.desc": "§13.7 sample node: loaded when AE2 is not installed."
 }
