@@ -143,6 +143,12 @@ dependencies {
     // JEI同様、別途AE2本体を配置したクライアント起動で行う。
     compileOnly fg.deobf("maven.modrinth:ae2:${ae2_version}")
 
+    // Mekanism(design doc §12.8 Phase 4)も同じ理由(compileOnly-onlyの原則)でcompileOnlyのみとする。
+    // 本Modのdevrun CLIENT/SERVERテストにMekanism本体がロードされることはなく、Mekanism自身が同梱する
+    // Mixin由来のクラッシュを最初から回避できる。実機動作確認は別途Mekanism本体を配置したクライアント
+    // 起動で行う。
+    compileOnly fg.deobf("maven.modrinth:mekanism:${mekanism_version}")
+
     // KubeJSも必須依存ではなく推奨(オプション)依存(design doc §12.9、2026-08-14導入)。JEIと同じ理由
     // (compileOnly-onlyの原則、runtimeOnlyにはしない)でcompileOnlyのみとする。ResearchLibKubeJSPlugin
     // はKubeJS自身のkubejs.plugins.txt駆動プラグイン検出でしかロードされないため、KubeJS未導入環境
