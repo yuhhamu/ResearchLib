@@ -48,8 +48,10 @@ public final class NetworkHandler {
                 DequeueNodePacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(id++, ReorderQueuePacket.class, ReorderQueuePacket::encode, ReorderQueuePacket::decode,
                 ReorderQueuePacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(id, RequestSyncPacket.class, RequestSyncPacket::encode, RequestSyncPacket::decode,
+        CHANNEL.registerMessage(id++, RequestSyncPacket.class, RequestSyncPacket::encode, RequestSyncPacket::decode,
                 RequestSyncPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(id, CrankBenchPacket.class, CrankBenchPacket::encode, CrankBenchPacket::decode,
+                CrankBenchPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER)); // §6.12
     }
 
     public static void syncToPlayer(ServerPlayer player) {

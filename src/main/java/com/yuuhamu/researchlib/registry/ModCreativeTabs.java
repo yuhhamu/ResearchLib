@@ -19,6 +19,7 @@ public final class ModCreativeTabs {
                     .icon(() -> new ItemStack(ModItems.RESEARCH_LAB.get()))
                     .displayItems((params, output) -> {
                         output.accept(ModItems.RESEARCH_LAB.get());
+                        output.accept(ModItems.RESEARCH_BENCH.get());
                         output.accept(ModItems.SPEED_MODULE_1.get());
                         output.accept(ModItems.SPEED_MODULE_2.get());
                         output.accept(ModItems.SPEED_MODULE_3.get());

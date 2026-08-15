@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "research_lib:block/research_bench" }
+  }
+}

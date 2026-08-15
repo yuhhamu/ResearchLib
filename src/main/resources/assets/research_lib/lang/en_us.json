@@ -2,6 +2,8 @@
   "itemGroup.research_lib": "ResearchLib",
   "block.research_lib.research_lab": "Research Lab",
   "item.research_lib.research_lab": "Research Lab",
+  "block.research_lib.research_bench": "Research Bench",
+  "item.research_lib.research_bench": "Research Bench",
   "item.research_lib.speed_module_1": "Speed Module I",
   "item.research_lib.speed_module_2": "Speed Module II",
   "item.research_lib.speed_module_3": "Speed Module III",
@@ -23,5 +25,7 @@
   "research_lib.research.first_pickaxe.title": "A Sharper Tool",
   "research_lib.research.first_pickaxe.desc": "Unlocked automatically the first time you craft an iron pickaxe.",
   "research_lib.jei.go_to_research": "Go to research",
-  "research_lib.tooltip.trigger_unlock": "Unlocks automatically by crafting/obtaining an item"
+  "research_lib.tooltip.trigger_unlock": "Unlocks automatically by crafting/obtaining an item",
+  "gui.research_lib.crank": "Crank",
+  "research_lib.bench.no_selection": "No research selected"
 }

@@ -2,6 +2,8 @@
   "itemGroup.research_lib": "ResearchLib",
   "block.research_lib.research_lab": "研究所",
   "item.research_lib.research_lab": "研究所",
+  "block.research_lib.research_bench": "研究台",
+  "item.research_lib.research_bench": "研究台",
   "item.research_lib.speed_module_1": "生産速度モジュール I",
   "item.research_lib.speed_module_2": "生産速度モジュール II",
   "item.research_lib.speed_module_3": "生産速度モジュール III",
@@ -23,5 +25,7 @@
   "research_lib.research.first_pickaxe.title": "より鋭い道具",
   "research_lib.research.first_pickaxe.desc": "鉄のツルハシを初めてクラフトすると自動的に解除される。",
   "research_lib.jei.go_to_research": "研究へ",
-  "research_lib.tooltip.trigger_unlock": "アイテムのクラフト・入手で自動的に解除される"
+  "research_lib.tooltip.trigger_unlock": "アイテムのクラフト・入手で自動的に解除される",
+  "gui.research_lib.crank": "回す",
+  "research_lib.bench.no_selection": "研究が選択されていません"
 }

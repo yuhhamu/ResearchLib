@@ -13,6 +13,7 @@ public final class ClientSetup {
 
     public static void init(FMLClientSetupEvent event) {
         event.enqueueWork(() -> MenuScreens.register(ModMenuTypes.RESEARCH_LAB.get(), ResearchLabScreen::new));
+        event.enqueueWork(() -> MenuScreens.register(ModMenuTypes.RESEARCH_BENCH.get(), ResearchBenchScreen::new));
     }
 
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {

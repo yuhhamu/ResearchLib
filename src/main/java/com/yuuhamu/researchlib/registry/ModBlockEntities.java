@@ -1,6 +1,8 @@
 package com.yuuhamu.researchlib.registry;
 
 import com.yuuhamu.researchlib.ResearchLib;
+import com.yuuhamu.researchlib.block.ResearchBenchBlock;
+import com.yuuhamu.researchlib.block.ResearchBenchBlockEntity;
 import com.yuuhamu.researchlib.block.ResearchLabBlock;
 import com.yuuhamu.researchlib.block.ResearchLabBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -18,6 +20,14 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(
                     (pos, state) -> new ResearchLabBlockEntity(pos, state, ((ResearchLabBlock) state.getBlock()).labTierId()),
                     ModBlocks.RESEARCH_LAB.get()
+            ).build(null)
+    );
+
+    public static final RegistryObject<BlockEntityType<ResearchBenchBlockEntity>> RESEARCH_BENCH = BLOCK_ENTITIES.register(
+            "research_bench",
+            () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new ResearchBenchBlockEntity(pos, state, ((ResearchBenchBlock) state.getBlock()).benchId()),
+                    ModBlocks.RESEARCH_BENCH.get()
             ).build(null)
     );
 

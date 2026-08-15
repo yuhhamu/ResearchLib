@@ -1,6 +1,7 @@
 package com.yuuhamu.researchlib.registry;
 
 import com.yuuhamu.researchlib.ResearchLib;
+import com.yuuhamu.researchlib.block.ResearchBenchBlock;
 import com.yuuhamu.researchlib.block.ResearchLabBlock;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -21,6 +22,13 @@ public final class ModBlocks {
                     .strength(3.5f)
                     .requiresCorrectToolForDrops(),
                     new ResourceLocation(ResearchLib.MODID, "lab")));
+
+    // §6.12: the primitive, power-free "manual" research station usable before an electric lab.
+    public static final RegistryObject<Block> RESEARCH_BENCH = BLOCKS.register("research_bench",
+            () -> new ResearchBenchBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.5f),
+                    new ResourceLocation(ResearchLib.MODID, "bench")));
 
     private ModBlocks() {
     }

@@ -18,6 +18,9 @@ public final class ModItems {
     public static final RegistryObject<Item> RESEARCH_LAB = ITEMS.register("research_lab",
             () -> new BlockItem(ModBlocks.RESEARCH_LAB.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> RESEARCH_BENCH = ITEMS.register("research_bench",
+            () -> new BlockItem(ModBlocks.RESEARCH_BENCH.get(), new Item.Properties()));
+
     public static final RegistryObject<ResearchModuleItem> SPEED_MODULE_1 = registerModule("speed", 1);
     public static final RegistryObject<ResearchModuleItem> SPEED_MODULE_2 = registerModule("speed", 2);
     public static final RegistryObject<ResearchModuleItem> SPEED_MODULE_3 = registerModule("speed", 3);
