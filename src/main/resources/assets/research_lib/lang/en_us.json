@@ -39,6 +39,7 @@
   "research_lib.research.element_lock_sample.title": "Element Lock Sample",
   "research_lib.research.first_pickaxe.desc": "Unlocked automatically the first time you craft an iron pickaxe.",
   "research_lib.research.first_pickaxe.title": "A Sharper Tool",
+  "research_lib.toast.unlocked": "Research Complete!",
   "research_lib.tooltip.trigger_unlock": "Unlocks automatically by crafting/obtaining an item",
   "research_lib.tree.main": "Main Research Tree"
 }

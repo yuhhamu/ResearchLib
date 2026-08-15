@@ -39,6 +39,7 @@
   "research_lib.research.element_lock_sample.title": "要素ロックサンプル",
   "research_lib.research.first_pickaxe.desc": "鉄のツルハシを初めてクラフトすると自動的に解除される。",
   "research_lib.research.first_pickaxe.title": "より鋭い道具",
+  "research_lib.toast.unlocked": "研究完了！",
   "research_lib.tooltip.trigger_unlock": "アイテムのクラフト・入手で自動的に解除される",
   "research_lib.tree.main": "メイン研究ツリー"
 }

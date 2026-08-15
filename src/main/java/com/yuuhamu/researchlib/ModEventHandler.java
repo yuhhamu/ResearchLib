@@ -3,6 +3,7 @@ package com.yuuhamu.researchlib;
 import com.yuuhamu.researchlib.command.ResearchCommand;
 import com.yuuhamu.researchlib.config.ResearchLibServerConfig;
 import com.yuuhamu.researchlib.core.data.ResearchDataManager;
+import com.yuuhamu.researchlib.core.data.ResearchNode;
 import com.yuuhamu.researchlib.core.event.ResearchNodeUnlockedEvent;
 import com.yuuhamu.researchlib.core.lock.ResearchActionIndex;
 import com.yuuhamu.researchlib.core.lock.ResearchElementIndex;
@@ -42,7 +43,7 @@ public final class ModEventHandler {
         }
     }
 
-    /** §13.9/§15.2: registers {@code /research tree enable|disable|status}. */
+    /** §13.9/§15.2: registers {@code /research tree enable|disable|status} and {@code grant|revoke|reset|query}. */
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         ResearchCommand.register(event.getDispatcher());
@@ -83,6 +84,27 @@ public final class ModEventHandler {
         for (ServerPlayer player : overworld.getServer().getPlayerList().getPlayers()) {
             if (event.scopeKey().equals(ResearchScopeResolver.get().resolveScopeKey(player))) {
                 VanillaRecipeLockSync.syncPlayer(player);
+            }
+        }
+    }
+
+    /**
+     * §15.3: sends the one-shot unlock toast notification to every online player in the unlocking
+     * scope, unless the node opts out via {@code display.silent}. Deliberately a separate handler
+     * from {@link #onResearchNodeUnlocked} above - the notification is a display-only concern and
+     * must not be gated behind {@code enable_vanilla_crafting_table_lock} (an unrelated feature
+     * toggle for the recipe-book/crafting-grid integration).
+     */
+    @SubscribeEvent
+    public static void onResearchNodeUnlockedNotify(ResearchNodeUnlockedEvent event) {
+        ResearchNode node = ResearchDataManager.nodes().get(event.nodeId());
+        if (node == null || node.display().silent()) {
+            return;
+        }
+        ServerLevel overworld = event.level();
+        for (ServerPlayer player : overworld.getServer().getPlayerList().getPlayers()) {
+            if (event.scopeKey().equals(ResearchScopeResolver.get().resolveScopeKey(player))) {
+                NetworkHandler.sendNodeUnlockToast(player, event.nodeId());
             }
         }
     }

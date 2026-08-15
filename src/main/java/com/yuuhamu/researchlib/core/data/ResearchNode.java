@@ -17,7 +17,7 @@ import java.util.Optional;
 /**
  * data/&lt;namespace&gt;/research_node/&lt;id&gt;.json (design doc §6.2, trigger added §6.10,
  * {@code locks}/{@code reveals} added §14.2/§14.6 replacing the removed {@code
- * research_lib:unlock_recipe} unlock effect).
+ * research_lib:unlock_recipe} unlock effect, {@code display.silent} added §15.3).
  *
  * <p>{@code locks} declares every {@link LockTarget} this node manages the lock state of (design
  * doc §14.2). {@code reveals}, if present, is the subset of {@code locks} actually released when
@@ -78,19 +78,29 @@ public record ResearchNode(
         ).apply(instance, CostEntry::new));
     }
 
+    /**
+     * {@code silent} (§15.3, added 2026-08-15): when {@code true}, this node's unlock does not
+     * trigger the default toast notification + sound (design doc §15.3 decision) - progress is
+     * still recorded and every gating side effect still applies as normal, only the player-facing
+     * unlock notification is suppressed. Intended for intermediate/auxiliary nodes with low
+     * notification value, or when a modpack author has already wired up their own notification via
+     * {@code fire_event} (an existing {@code ResearchUnlockEffect}).
+     */
     public record DisplayInfo(
             String title,
             String description,
             ResourceLocation icon,
             ResourceLocation category,
-            int sortHint
+            int sortHint,
+            boolean silent
     ) {
         public static final Codec<DisplayInfo> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("title").forGetter(DisplayInfo::title),
                 Codec.STRING.optionalFieldOf("description", "").forGetter(DisplayInfo::description),
                 ResourceLocation.CODEC.fieldOf("icon").forGetter(DisplayInfo::icon),
                 ResourceLocation.CODEC.fieldOf("category").forGetter(DisplayInfo::category),
-                Codec.INT.optionalFieldOf("sort_hint", 0).forGetter(DisplayInfo::sortHint)
+                Codec.INT.optionalFieldOf("sort_hint", 0).forGetter(DisplayInfo::sortHint),
+                Codec.BOOL.optionalFieldOf("silent", false).forGetter(DisplayInfo::silent)
         ).apply(instance, DisplayInfo::new));
     }
 }

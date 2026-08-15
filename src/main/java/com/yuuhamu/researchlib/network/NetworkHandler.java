@@ -51,8 +51,10 @@ public final class NetworkHandler {
                 ReorderQueuePacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(id++, RequestSyncPacket.class, RequestSyncPacket::encode, RequestSyncPacket::decode,
                 RequestSyncPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(id, CrankBenchPacket.class, CrankBenchPacket::encode, CrankBenchPacket::decode,
+        CHANNEL.registerMessage(id++, CrankBenchPacket.class, CrankBenchPacket::encode, CrankBenchPacket::decode,
                 CrankBenchPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER)); // §6.12
+        CHANNEL.registerMessage(id, NodeUnlockToastPacket.class, NodeUnlockToastPacket::encode, NodeUnlockToastPacket::decode,
+                NodeUnlockToastPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT)); // §15.3
     }
 
     public static void syncToPlayer(ServerPlayer player) {
@@ -71,6 +73,11 @@ public final class NetworkHandler {
                 CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
             }
         }
+    }
+
+    /** §15.3: fires the one-shot unlock toast for {@code nodeId} on {@code player}'s client. */
+    public static void sendNodeUnlockToast(ServerPlayer player, ResourceLocation nodeId) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new NodeUnlockToastPacket(nodeId));
     }
 
     /** Broadcasts the tree definitions/layout to every online player; call after a data reload. */
