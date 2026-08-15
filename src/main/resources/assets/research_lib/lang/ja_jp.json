@@ -4,6 +4,7 @@
   "gui.research_lib.crank": "回す",
   "gui.research_lib.queue": "研究キュー",
   "gui.research_lib.research_tree": "研究ツリー",
+  "gui.research_lib.search_placeholder": "検索...",
   "item.research_lib.efficiency_module_1": "電力効率モジュール I",
   "item.research_lib.efficiency_module_2": "電力効率モジュール II",
   "item.research_lib.efficiency_module_3": "電力効率モジュール III",

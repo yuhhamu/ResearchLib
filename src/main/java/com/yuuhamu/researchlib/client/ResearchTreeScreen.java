@@ -8,6 +8,7 @@ import com.yuuhamu.researchlib.network.SelectNodePacket;
 import com.yuuhamu.researchlib.network.TreeSyncPacket;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -15,19 +16,29 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * The research tree GUI (design doc §6.4/§6.6/§6.8): Factorio-style node grid positioned by the
  * server-computed auto layout, click-to-select/queue, drag-to-pan. Node reordering in the queue
  * panel uses up/down buttons rather than full drag-and-drop as a scope simplification for this
  * first implementation pass (§6.4 calls for drag reordering; tracked as a follow-up polish item).
+ *
+ * <p>§15.4 (2026-08-15): a search box filters/highlights by node title/description substring
+ * match against whatever node set is currently synced to the client (i.e. the currently
+ * enabled tree(s)' nodes, per the existing §13.4 server-side sync filter) - performance at large
+ * node counts and IME focus handling are explicitly unverified per design doc §15.6.</p>
  */
 public class ResearchTreeScreen extends Screen {
 
     private static final int NODE_SIZE = 24;
     private static final int COLUMN_SPACING = 64;
     private static final int ROW_SPACING = 40;
+    private static final int SEARCH_BOX_WIDTH = 120;
+    private static final int SEARCH_BOX_HEIGHT = 16;
 
     private double panX = 40;
     private double panY = 40;
@@ -37,6 +48,9 @@ public class ResearchTreeScreen extends Screen {
 
     /** Non-null when opened via the JEI "研究へ" button (design doc §12.2) to pan/highlight a node. */
     private final ResourceLocation focusNodeId;
+
+    /** §15.4: the search box; non-null once {@link #init()} has run. */
+    private EditBox searchBox;
 
     public ResearchTreeScreen() {
         this(null);
@@ -61,11 +75,22 @@ public class ResearchTreeScreen extends Screen {
                 panY = height / 2.0 - NODE_SIZE / 2.0 - node.row() * ROW_SPACING;
             }
         }
+
+        // §15.4: search/filter box, top-left corner, always visible above the tree canvas.
+        String previousQuery = searchBox != null ? searchBox.getValue() : "";
+        searchBox = new EditBox(font, 10, 6, SEARCH_BOX_WIDTH, SEARCH_BOX_HEIGHT,
+                Component.translatable("gui.research_lib.search_placeholder"));
+        searchBox.setHint(Component.translatable("gui.research_lib.search_placeholder"));
+        searchBox.setMaxLength(64);
+        searchBox.setValue(previousQuery);
+        addRenderableWidget(searchBox);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
+
+        Set<ResourceLocation> matched = computeSearchMatches();
 
         for (TreeSyncPacket.NodeEntry node : ClientResearchTreeData.nodes()) {
             for (ResourceLocation prereq : node.prerequisites()) {
@@ -77,11 +102,35 @@ public class ResearchTreeScreen extends Screen {
         }
 
         for (TreeSyncPacket.NodeEntry node : ClientResearchTreeData.nodes()) {
-            drawNode(graphics, node, mouseX, mouseY);
+            boolean dimmed = matched != null && !matched.contains(node.id());
+            boolean searchHighlight = matched != null && matched.contains(node.id());
+            drawNode(graphics, node, mouseX, mouseY, dimmed, searchHighlight);
         }
 
         super.render(graphics, mouseX, mouseY, partialTick);
         renderQueuePanel(graphics);
+    }
+
+    /**
+     * §15.4: substring match (case-insensitive) against the node's localized title/description.
+     * Returns {@code null} when the search box is empty (meaning "no filter active" - every node
+     * renders normally), otherwise the set of matching node IDs (possibly empty).
+     */
+    private Set<ResourceLocation> computeSearchMatches() {
+        String query = searchBox == null ? "" : searchBox.getValue().trim();
+        if (query.isEmpty()) {
+            return null;
+        }
+        String needle = query.toLowerCase(Locale.ROOT);
+        Set<ResourceLocation> matched = new HashSet<>();
+        for (TreeSyncPacket.NodeEntry node : ClientResearchTreeData.nodes()) {
+            String title = Component.translatable(node.title()).getString().toLowerCase(Locale.ROOT);
+            String description = Component.translatable(node.description()).getString().toLowerCase(Locale.ROOT);
+            if (title.contains(needle) || description.contains(needle)) {
+                matched.add(node.id());
+            }
+        }
+        return matched;
     }
 
     private int nodeScreenX(TreeSyncPacket.NodeEntry node) {
@@ -131,7 +180,7 @@ public class ResearchTreeScreen extends Screen {
                 .min().orElse(0);
     }
 
-    private void drawNode(GuiGraphics graphics, TreeSyncPacket.NodeEntry node, int mouseX, int mouseY) {
+    private void drawNode(GuiGraphics graphics, TreeSyncPacket.NodeEntry node, int mouseX, int mouseY, boolean dimmed, boolean searchHighlight) {
         int x = nodeScreenX(node);
         int y = nodeScreenY(node);
         NodeState state = stateOf(node);
@@ -159,6 +208,15 @@ public class ResearchTreeScreen extends Screen {
             graphics.fill(x - 2, y - 2, x - 1, y + NODE_SIZE + 2, c);
             graphics.fill(x + NODE_SIZE + 1, y - 2, x + NODE_SIZE + 2, y + NODE_SIZE + 2, c);
         }
+        if (searchHighlight) {
+            // §15.4: a distinct cyan border for search-box matches (kept visually separate from the
+            // gold JEI-focus border above - both can be shown on the same node simultaneously).
+            int c = 0xFF00E5FF;
+            graphics.fill(x - 2, y - 2, x + NODE_SIZE + 2, y - 1, c);
+            graphics.fill(x - 2, y + NODE_SIZE + 1, x + NODE_SIZE + 2, y + NODE_SIZE + 2, c);
+            graphics.fill(x - 2, y - 2, x - 1, y + NODE_SIZE + 2, c);
+            graphics.fill(x + NODE_SIZE + 1, y - 2, x + NODE_SIZE + 2, y + NODE_SIZE + 2, c);
+        }
 
         Item item = BuiltInRegistries.ITEM.get(node.icon());
         graphics.renderItem(new ItemStack(item), x + 4, y + 4);
@@ -174,6 +232,13 @@ public class ResearchTreeScreen extends Screen {
                 int barColor = state == NodeState.SELECTED ? 0xFF80FF80 : 0xFF9FB8CC;
                 graphics.fill(x, y + NODE_SIZE - 2, x + barWidth, y + NODE_SIZE, barColor);
             }
+        }
+
+        if (dimmed) {
+            // §15.4: non-matching nodes are dimmed (not hidden - preserves prerequisite-line
+            // context per §15.4's decision) via a translucent overlay drawn on top of everything
+            // else for this node.
+            graphics.fill(x, y, x + NODE_SIZE, y + NODE_SIZE, 0xB0000000);
         }
 
         if (hovering) {
@@ -208,6 +273,12 @@ public class ResearchTreeScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        // §15.4: let the search box (and any other future child widget) claim clicks within its
+        // own bounds first - otherwise the node-hit-test/pan-drag logic below would swallow clicks
+        // meant for it, since this override doesn't delegate to super until the very end.
+        if (searchBox != null && searchBox.isMouseOver(mouseX, mouseY)) {
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
         for (TreeSyncPacket.NodeEntry node : ClientResearchTreeData.nodes()) {
             int x = nodeScreenX(node);
             int y = nodeScreenY(node);

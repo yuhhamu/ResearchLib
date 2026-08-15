@@ -4,6 +4,7 @@
   "gui.research_lib.crank": "Crank",
   "gui.research_lib.queue": "Queue",
   "gui.research_lib.research_tree": "Research Tree",
+  "gui.research_lib.search_placeholder": "Search...",
   "item.research_lib.efficiency_module_1": "Efficiency Module I",
   "item.research_lib.efficiency_module_2": "Efficiency Module II",
   "item.research_lib.efficiency_module_3": "Efficiency Module III",
