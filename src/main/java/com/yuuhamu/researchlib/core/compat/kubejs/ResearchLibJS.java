@@ -1,5 +1,6 @@
 package com.yuuhamu.researchlib.core.compat.kubejs;
 
+import com.yuuhamu.researchlib.core.lock.ActionLockSupport;
 import com.yuuhamu.researchlib.core.progress.ResearchProgressStore;
 import com.yuuhamu.researchlib.core.progress.ResearchScopeResolver;
 import com.yuuhamu.researchlib.core.progress.ScopeProgress;
@@ -84,6 +85,22 @@ public final class ResearchLibJS {
         UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
         ScopeProgress progress = ResearchProgressStore.get(player.serverLevel().getServer().overworld(), scopeKey);
         return progress.selectedNode().map(nodeId -> progress.getNodeCurrency(nodeId, cId)).orElse(0L);
+    }
+
+    /**
+     * {@code player}のスコープで{@code actionId}(design doc §14.4/§14.8のTier2)がロックされているか。
+     * どの研究ノードの{@code locks}にも一切宣言されていないaction idは常に{@code false}(未追跡=常に許可、
+     * §12.1の他のLockTargetと同じopt-in原則)。ID解析に失敗した場合も同じく{@code false}に倒す
+     * (このメソッドの利用文脈では「ロックされていない」が安全側のデフォルト)。実際にどのForgeイベントを
+     * キャンセルするかはModpack制作者自身のKubeJSスクリプト側の責務(§14.8のハイブリッド方式Tier2)。
+     */
+    public boolean isActionLocked(ServerPlayer player, String actionId) {
+        ResourceLocation id = ResourceLocation.tryParse(actionId);
+        if (id == null) {
+            return false;
+        }
+        UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
+        return ActionLockSupport.isActionLocked(player.serverLevel().getServer().overworld(), scopeKey, id);
     }
 
     /** {@code player}の解決済みスコープキー(design doc §6.5)を文字列で返す。スクリプト側で独自データをキー付けする用途向け。 */

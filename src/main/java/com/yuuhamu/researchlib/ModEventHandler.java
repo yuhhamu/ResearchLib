@@ -4,6 +4,7 @@ import com.yuuhamu.researchlib.command.ResearchCommand;
 import com.yuuhamu.researchlib.config.ResearchLibServerConfig;
 import com.yuuhamu.researchlib.core.data.ResearchDataManager;
 import com.yuuhamu.researchlib.core.event.ResearchNodeUnlockedEvent;
+import com.yuuhamu.researchlib.core.lock.ResearchActionIndex;
 import com.yuuhamu.researchlib.core.lock.ResearchElementIndex;
 import com.yuuhamu.researchlib.core.progress.ResearchScopeResolver;
 import com.yuuhamu.researchlib.core.recipe.ResearchRecipeIndex;
@@ -52,6 +53,7 @@ public final class ModEventHandler {
     public static void onDatapackSync(OnDatapackSyncEvent event) {
         ResearchRecipeIndex.rebuild();
         ResearchElementIndex.rebuild(); // §14.3: research_lib:element locks rebuilt alongside recipe locks
+        ResearchActionIndex.rebuild(); // §14.4: research_lib:action locks rebuilt alongside recipe/element locks
         ServerPlayer player = event.getPlayer();
         if (player != null) {
             NetworkHandler.syncToPlayer(player);

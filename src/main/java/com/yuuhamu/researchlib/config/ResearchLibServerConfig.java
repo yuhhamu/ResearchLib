@@ -22,6 +22,7 @@ public final class ResearchLibServerConfig {
     private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_SMITHING_TABLE_LOCK;
     private static final ForgeConfigSpec.BooleanValue ENABLE_AE2_CRAFTING_TERMINAL_LOCK;
     private static final ForgeConfigSpec.BooleanValue ENABLE_ELEMENT_LOCK;
+    private static final ForgeConfigSpec.BooleanValue ENABLE_ACTION_LOCK;
 
     private static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> FORCE_ENABLED_TREES;
     private static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> FORCE_DISABLED_TREES;
@@ -111,6 +112,16 @@ public final class ResearchLibServerConfig {
                         + "Mixin不要。falseにすると要素ロック機能自体を無効化する(research_lib:recipe等"
                         + "他のLockTarget typeには影響しない)。既定でtrue。")
                 .define("enable_element_lock", true);
+
+        ENABLE_ACTION_LOCK = builder
+                .comment("design doc §14.4/§14.8、2026-08-15。research_lib:actionのTier1(ネイティブ)5種"
+                        + "(nether_portal_creation/animal_breeding/crop_planting/crop_harvest/bonemeal_use)"
+                        + "をキャンセルする。5イベントいずれもjavap検証済みでMixin不要。ただし"
+                        + "nether_portal_creationのみ、対応するBlockEvent.PortalSpawnEventがプレイヤー情報を"
+                        + "一切持たないため、per_player_scope有効時やFTBチーム利用時はサーバー全体スコープで"
+                        + "近似判定される既知の制約がある(ActionLockEventHandlerのJavadoc参照)。KubeJS経由の"
+                        + "Tier2バインディング(ResearchLib.isActionLocked)には影響しない。既定でtrue。")
+                .define("enable_action_lock", true);
         builder.pop();
 
         builder.comment(
@@ -187,6 +198,10 @@ public final class ResearchLibServerConfig {
 
     public static boolean enableElementLock() {
         return ENABLE_ELEMENT_LOCK.get();
+    }
+
+    public static boolean enableActionLock() {
+        return ENABLE_ACTION_LOCK.get();
     }
 
     public static java.util.List<? extends String> forceEnabledTrees() {
