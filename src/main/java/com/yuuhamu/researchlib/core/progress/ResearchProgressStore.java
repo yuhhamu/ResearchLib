@@ -173,6 +173,72 @@ public final class ResearchProgressStore {
     }
 
     /**
+     * §15.2 admin {@code /research grant}: force-unlocks {@code nodeId} for {@code scopeKey}
+     * without consuming any currency cost. No-op (returns {@code false}) if the node doesn't
+     * exist, is cycle-excluded (§13.8), belongs to a currently-disabled tree (§13.4), or is
+     * already unlocked. Clears any partial progress on the node and, if it was the current
+     * selection, advances the queue - mirroring the normal unlock path
+     * ({@link #addCurrencyAndCheckUnlock}) - then fires the same {@code unlocks} effects and
+     * {@link ResearchNodeUnlockedEvent} a normal unlock would, so downstream side effects (item
+     * grants, {@code locks}/{@code reveals} gating via {@code core.lock}, vanilla recipe-book sync)
+     * apply exactly as they would through ordinary play.
+     */
+    public static boolean adminGrant(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId) {
+        ResearchNode node = ResearchDataManager.nodes().get(nodeId);
+        ResolvedResearchGraph graph = ResearchDataManager.graph();
+        if (node == null || graph.isExcluded(nodeId) || !ResearchTreeState.isNodeTreeEnabled(overworld, nodeId)) {
+            return false;
+        }
+        ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
+        ScopeProgress progress = data.getOrCreate(scopeKey);
+        if (progress.unlockedNodes().contains(nodeId)) {
+            return false;
+        }
+
+        progress.clearNodeProgress(nodeId);
+        progress.unlockedNodes().add(nodeId);
+        progress.queue().remove(nodeId);
+        if (progress.selectedNode().map(nodeId::equals).orElse(false)) {
+            progress.setSelectedNode(null);
+            advanceQueueToNextValidSelection(progress);
+        }
+        data.markDirty();
+
+        applyUnlockEffects(overworld, scopeKey, nodeId, node);
+        return true;
+    }
+
+    /**
+     * §15.2 admin {@code /research revoke}: removes {@code nodeId} from {@code scopeKey}'s
+     * unlocked set. Deliberately does <b>not</b> roll back {@code unlocks} effects (item grants,
+     * fired events, etc.) - reversing those isn't generally well-defined - so this only makes
+     * future gate checks (recipe/element/action locks, prerequisite checks) treat the node as
+     * locked again; it is not a full undo. No-op (returns {@code false}) if the node wasn't
+     * unlocked in the first place.
+     */
+    public static boolean adminRevoke(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId) {
+        ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
+        ScopeProgress progress = data.getOrCreate(scopeKey);
+        boolean removed = progress.unlockedNodes().remove(nodeId);
+        if (removed) {
+            data.markDirty();
+        }
+        return removed;
+    }
+
+    /**
+     * §15.2 admin {@code /research reset}: wipes every field of {@code scopeKey}'s progress
+     * (unlocked nodes, per-node currency progress, current selection, queue) back to a fresh
+     * scope's state. Irreversible by design (§15.2 決定: 確認なしで即実行、取り消し操作は無し) -
+     * the caller (the command) is responsible for warning the operator before/via the response.
+     */
+    public static void adminReset(ServerLevel overworld, UUID scopeKey) {
+        ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
+        data.getOrCreate(scopeKey).resetAll();
+        data.markDirty();
+    }
+
+    /**
      * Pops the queue into {@code selectedNode}, skipping over any entry that references a node ID
      * no longer present in the registry (design doc §6.11: datapack update deleted that node -
      * silently skip it here rather than selecting a now-nonexistent node; no logging, this is the

@@ -2,31 +2,50 @@ package com.yuuhamu.researchlib.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.yuuhamu.researchlib.config.ResearchLibServerConfig;
 import com.yuuhamu.researchlib.core.data.ResearchDataManager;
+import com.yuuhamu.researchlib.core.data.ResearchNode;
 import com.yuuhamu.researchlib.core.data.ResearchTree;
+import com.yuuhamu.researchlib.core.data.ResolvedResearchGraph;
+import com.yuuhamu.researchlib.core.progress.ResearchProgressStore;
+import com.yuuhamu.researchlib.core.progress.ResearchScopeResolver;
+import com.yuuhamu.researchlib.core.progress.ScopeProgress;
 import com.yuuhamu.researchlib.core.tree.ResearchTreeSelectionSavedData;
 import com.yuuhamu.researchlib.core.tree.ResearchTreeState;
+import com.yuuhamu.researchlib.network.NetworkHandler;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
- * {@code /research tree enable|disable|status} (design doc §13.9/§15.2). This is currently the
- * only implemented subtree of the eventual {@code /research} command family (§15.2) - the
- * progress-operation subcommands ({@code grant}/{@code revoke}/{@code reset}/{@code query}) remain
- * unimplemented (§16.1 item 7, task #24), since they weren't needed to close out §13.9's live
- * evaluation loop (this command is what actually calls {@link ResearchTreeSelectionSavedData
- * #setExplicit}, whose API §13.9/Phase 3.8 built in expecting exactly this consumer).
+ * {@code /research} root command family (design doc §15.2). Two subtrees:
  *
- * <p>Permission: op level 2 (§15.2), same as every other subcommand this design doc has
- * planned for {@code /research}.</p>
+ * <ul>
+ *     <li>{@code tree enable|disable|status} (§13.9) - implemented since Phase 3.10.</li>
+ *     <li>{@code grant|revoke|reset|query} (progress-operation subcommands, §15.2) - implemented
+ *     here (Phase 3.14). All four operate on {@link EntityArgument#players()} targets but resolve
+ *     each target down to its {@link ResearchScopeResolver}-resolved scope key before acting
+ *     (§6.5) - a mutating operation is applied at most once per distinct scope even if multiple
+ *     targets share one (e.g. an FTB Teams team), so team-scoped {@code unlocks} effects (item
+ *     grants, fired events) are never double-applied.</li>
+ * </ul>
+ *
+ * <p>Permission: op level 2 for every subcommand (§15.2), same as vanilla's {@code /gamerule}.</p>
  */
 public final class ResearchCommand {
 
@@ -43,7 +62,23 @@ public final class ResearchCommand {
                         .then(Commands.literal("status")
                                 .executes(ResearchCommand::statusAll)
                                 .then(Commands.argument("treeId", ResourceLocationArgument.id())
-                                        .executes(ResearchCommand::statusOne)))));
+                                        .executes(ResearchCommand::statusOne))))
+                .then(Commands.literal("grant")
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .then(Commands.argument("node", ResourceLocationArgument.id())
+                                        .executes(ResearchCommand::grant))))
+                .then(Commands.literal("revoke")
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .then(Commands.argument("node", ResourceLocationArgument.id())
+                                        .executes(ResearchCommand::revoke))))
+                .then(Commands.literal("reset")
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .executes(ResearchCommand::reset)))
+                .then(Commands.literal("query")
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .executes(ctx -> query(ctx, null))
+                                .then(Commands.argument("node", ResourceLocationArgument.id())
+                                        .executes(ctx -> query(ctx, ResourceLocationArgument.getId(ctx, "node")))))));
     }
 
     /**
@@ -117,6 +152,131 @@ public final class ResearchCommand {
             return "手動設定(/research tree enable|disable)";
         }
         return "既定値(research_tree定義のdefault_enabled)";
+    }
+
+    /** {@code /research grant <targets> <node>} (§15.2): force-unlock, no cost consumed. */
+    private static int grant(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
+        ResourceLocation nodeId = ResourceLocationArgument.getId(ctx, "node");
+        ServerLevel overworld = source.getServer().overworld();
+
+        if (!ResearchDataManager.nodes().containsKey(nodeId)) {
+            source.sendFailure(Component.literal("研究ノード " + nodeId + " は存在しません。"));
+            return 0;
+        }
+
+        int changed = 0;
+        for (UUID scopeKey : resolveDistinctScopes(targets)) {
+            if (ResearchProgressStore.adminGrant(overworld, scopeKey, nodeId)) {
+                changed++;
+            }
+            NetworkHandler.syncToScope(overworld, scopeKey);
+        }
+        int finalChanged = changed;
+        source.sendSuccess(() -> Component.literal(
+                "研究ノード " + nodeId + " を " + finalChanged + " 件のスコープに強制解禁しました"
+                        + "(コストは消費されていません。unlocks/locks解除効果はその場で適用されました)。"
+        ), true);
+        return changed;
+    }
+
+    /** {@code /research revoke <targets> <node>} (§15.2): does NOT roll back unlocks effects. */
+    private static int revoke(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
+        ResourceLocation nodeId = ResourceLocationArgument.getId(ctx, "node");
+        ServerLevel overworld = source.getServer().overworld();
+
+        int changed = 0;
+        for (UUID scopeKey : resolveDistinctScopes(targets)) {
+            if (ResearchProgressStore.adminRevoke(overworld, scopeKey, nodeId)) {
+                changed++;
+            }
+            NetworkHandler.syncToScope(overworld, scopeKey);
+        }
+        int finalChanged = changed;
+        source.sendSuccess(() -> Component.literal(
+                "研究ノード " + nodeId + " の解禁状態を " + finalChanged + " 件のスコープから取り消しました。"
+                        + "unlocks効果(アイテム付与・イベント発火等)の巻き戻しは行われないため、注意して使用してください。"
+        ), true);
+        return changed;
+    }
+
+    /** {@code /research reset <targets>} (§15.2): wipes all progress, no confirmation, irreversible. */
+    private static int reset(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
+        ServerLevel overworld = source.getServer().overworld();
+
+        Set<UUID> scopes = resolveDistinctScopes(targets);
+        for (UUID scopeKey : scopes) {
+            ResearchProgressStore.adminReset(overworld, scopeKey);
+            NetworkHandler.syncToScope(overworld, scopeKey);
+        }
+        int count = scopes.size();
+        source.sendSuccess(() -> Component.literal(
+                count + " 件のスコープの研究進捗を全消去しました。この操作は取り消せません。"
+        ), true);
+        return count;
+    }
+
+    /** {@code /research query <targets> [<node>]} (§15.2): read-only, one line per target player. */
+    private static int query(CommandContext<CommandSourceStack> ctx, ResourceLocation nodeFilter) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
+        ServerLevel overworld = source.getServer().overworld();
+
+        for (ServerPlayer player : targets) {
+            UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
+            ScopeProgress progress = ResearchProgressStore.get(overworld, scopeKey);
+            if (nodeFilter != null) {
+                source.sendSuccess(() -> queryNodeLine(player, nodeFilter, progress), false);
+            } else {
+                source.sendSuccess(() -> queryOverviewLine(player, progress), false);
+            }
+        }
+        return targets.size();
+    }
+
+    private static Component queryNodeLine(ServerPlayer player, ResourceLocation nodeId, ScopeProgress progress) {
+        ResearchNode node = ResearchDataManager.nodes().get(nodeId);
+        if (node == null) {
+            return Component.literal(player.getGameProfile().getName() + ": 研究ノード " + nodeId + " は存在しません。");
+        }
+        boolean unlocked = progress.unlockedNodes().contains(nodeId);
+        StringBuilder sb = new StringBuilder();
+        sb.append(player.getGameProfile().getName()).append(" / ").append(nodeId).append(": ")
+                .append(unlocked ? "解禁済み" : "未解禁");
+        if (!unlocked) {
+            ResolvedResearchGraph graph = ResearchDataManager.graph();
+            List<ResearchNode.CostEntry> cost = graph.costOf(nodeId);
+            if (!cost.isEmpty()) {
+                sb.append(" (");
+                sb.append(cost.stream()
+                        .map(c -> c.currency() + ": " + progress.getNodeCurrency(nodeId, c.currency()) + "/" + c.amount())
+                        .collect(Collectors.joining(", ")));
+                sb.append(")");
+            }
+        }
+        return Component.literal(sb.toString());
+    }
+
+    private static Component queryOverviewLine(ServerPlayer player, ScopeProgress progress) {
+        String selected = progress.selectedNode().map(ResourceLocation::toString).orElse("(なし)");
+        String queue = progress.queue().isEmpty() ? "(空)"
+                : progress.queue().stream().map(ResourceLocation::toString).collect(Collectors.joining(", "));
+        return Component.literal(player.getGameProfile().getName() + ": 解禁済み " + progress.unlockedNodes().size()
+                + "件 / 選択中: " + selected + " / キュー: " + queue);
+    }
+
+    /** Dedupes targets down to distinct §6.5 scope keys, preserving first-seen order for stable output. */
+    private static Set<UUID> resolveDistinctScopes(Collection<ServerPlayer> players) {
+        Set<UUID> scopes = new LinkedHashSet<>();
+        for (ServerPlayer player : players) {
+            scopes.add(ResearchScopeResolver.get().resolveScopeKey(player));
+        }
+        return scopes;
     }
 
     private ResearchCommand() {

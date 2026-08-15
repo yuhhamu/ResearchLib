@@ -82,6 +82,19 @@ public final class ScopeProgress {
         nodeProgress.remove(nodeId);
     }
 
+    /**
+     * §15.2 admin {@code /research reset}: wipes every field back to a fresh scope's state
+     * (unlocked nodes, per-node currency progress, current selection, queue). Does not itself
+     * mark the backing {@link ResearchProgressSavedData} dirty or trigger a client resync - the
+     * caller ({@link ResearchProgressStore#adminReset}) is responsible for that.
+     */
+    public void resetAll() {
+        nodeProgress.clear();
+        unlockedNodes.clear();
+        selectedNode = null;
+        queue.clear();
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
 
