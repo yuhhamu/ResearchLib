@@ -3,10 +3,12 @@ package com.yuuhamu.researchlib;
 import com.yuuhamu.researchlib.client.ClientSetup;
 import com.yuuhamu.researchlib.config.ResearchLibServerConfig;
 import com.yuuhamu.researchlib.core.compat.vanilla.VanillaStationBlocks;
+import com.yuuhamu.researchlib.core.lock.ModLockTargets;
 import com.yuuhamu.researchlib.core.module.ModModuleEffects;
 import com.yuuhamu.researchlib.core.progress.DefaultScopeResolver;
 import com.yuuhamu.researchlib.core.progress.ResearchScopeResolver;
 import com.yuuhamu.researchlib.core.trigger.ModTriggerConditions;
+import com.yuuhamu.researchlib.core.unlock.ModUnlockEffects;
 import com.yuuhamu.researchlib.network.NetworkHandler;
 import com.yuuhamu.researchlib.registry.ModBlockEntities;
 import com.yuuhamu.researchlib.registry.ModBlocks;
@@ -39,6 +41,8 @@ public class ResearchLib {
 
         ModModuleEffects.bootstrap();
         ModTriggerConditions.bootstrap(); // §6.10: force-registers craft_item/pickup_item before any data reload
+        ModLockTargets.bootstrap(); // §14.2: force-registers research_lib:recipe before any data reload
+        ModUnlockEffects.bootstrap(); // §14.6: force-registers research_lib:fire_event before any data reload
         // §12.7: registers the vanilla furnace-family/campfire predicate into TrackedMachineBlocks.
         // Future per-mod compat modules (Mekanism, etc.) add their own bootstrap() call here too.
         VanillaStationBlocks.bootstrap();

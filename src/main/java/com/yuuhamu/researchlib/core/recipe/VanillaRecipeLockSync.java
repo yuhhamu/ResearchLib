@@ -12,7 +12,6 @@ import net.minecraft.world.item.crafting.RecipeManager;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -28,9 +27,17 @@ import java.util.UUID;
  * bug report confirms do NOT respect this game rule (Mojang has not extended it beyond the
  * original crafting table).
  *
- * <p>{@link com.yuuhamu.researchlib.core.unlock.UnlockRecipeEffect} already calls
- * {@code ServerPlayer#awardRecipesByKey} for the specific recipes a node unlocks, for every
- * currently-online player in scope. This class covers the two gaps that alone leaves:</p>
+ * <p><b>§14.6 migration note:</b> the old {@code research_lib:unlock_recipe} unlock effect used to
+ * call {@code ServerPlayer#awardRecipesByKey} directly and unconditionally from its own {@code
+ * apply()}. Now that {@code research_lib:recipe} {@link com.yuuhamu.researchlib.core.lock.RecipeLockTarget}
+ * is a purely declarative {@code locks}/{@code reveals} entry (no {@code apply()} of its own), that
+ * job falls to {@code ModEventHandler#onResearchNodeUnlocked}, which re-syncs every online player in
+ * the unlocking scope via {@link #syncPlayer} whenever any node unlocks - independent of which lock
+ * targets it reveals. This is intentionally gated behind {@code enableVanillaCraftingTableLock()}
+ * (unlike the old unconditional call): {@code awardRecipesByKey} only matters for the vanilla
+ * crafting-table {@code doLimitedCrafting} gate and recipe-book UI (§12.1) - when that feature is
+ * off, nothing is actually locked in the crafting table regardless, so there is nothing for it to
+ * grant. This class covers the two gaps that alone leaves:</p>
  * <ol>
  *   <li>Every {@link CraftingRecipe} <em>not</em> gated by any research node (§12.2 — untracked
  *       recipes stay always-craftable by design) must be explicitly granted as a "baseline" so that
@@ -40,6 +47,11 @@ import java.util.UUID;
  *       {@code awardRecipesByKey} call, so it must be re-applied on login from the scope's already
  *       persisted {@link ScopeProgress#unlockedNodes()}.</li>
  * </ol>
+ *
+ * <p><b>§14.6 update:</b> a gated recipe may now have more than one revealer node ({@link
+ * ResearchRecipeIndex#revealersFor}, §14.2's partial-reveal semantics). The baseline re-sync below
+ * grants a gated recipe the moment <em>any</em> of its revealer nodes is unlocked for this scope,
+ * mirroring {@link ResearchLockedRecipeSupport#isRecipeUnlocked}'s OR-across-revealers logic.</p>
  *
  * <p>{@code awardRecipesByKey} is a no-op for recipes the player already knows, so calling
  * {@link #syncPlayer} is cheap and safe to call more than once (login, and again as a defensive
@@ -61,9 +73,12 @@ public final class VanillaRecipeLockSync {
             }
         }
 
-        for (Map.Entry<ResourceLocation, ResourceLocation> entry : ResearchRecipeIndex.asMap().entrySet()) {
-            if (progress.unlockedNodes().contains(entry.getValue())) {
-                toAward.add(entry.getKey());
+        for (ResourceLocation recipeId : ResearchRecipeIndex.gatedRecipeIds()) {
+            for (ResourceLocation revealerNodeId : ResearchRecipeIndex.revealersFor(recipeId)) {
+                if (progress.unlockedNodes().contains(revealerNodeId)) {
+                    toAward.add(recipeId);
+                    break;
+                }
             }
         }
 

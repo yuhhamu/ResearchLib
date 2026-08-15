@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 
-import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -39,16 +39,31 @@ import java.util.UUID;
  * {@code ResearchLabBlockEntity} does) should call {@link #isRecipeUnlocked} from their own
  * {@code slotsChanged}/result-slot logic to withhold the result while locked, mirroring how
  * {@code ResearchLabBlockEntity} is placer-scoped.</p>
+ *
+ * <p><b>§14.6 update:</b> a recipe's unlock status is no longer tied to a single node - {@link
+ * ResearchRecipeIndex#revealersFor} may return more than one node id (§14.2's partial-reveal
+ * semantics, e.g. two different nodes both able to grant the same recipe via alternate research
+ * paths). {@link #isRecipeUnlocked} now ORs across every revealer: the recipe counts as unlocked
+ * for a scope the moment <em>any</em> revealer node is unlocked for it.</p>
  */
 public final class ResearchLockedRecipeSupport {
 
     /**
      * True if {@code recipeId} is either not gated by any research node at all (§12.2 — untracked
-     * recipes are always craftable), or is gated and already unlocked for {@code scopeKey}.
+     * recipes are always craftable), or is gated and at least one revealer node (§14.2/§14.6) is
+     * already unlocked for {@code scopeKey}.
      */
     public static boolean isRecipeUnlocked(ServerLevel overworld, UUID scopeKey, ResourceLocation recipeId) {
-        Optional<ResourceLocation> nodeId = ResearchRecipeIndex.nodeForRecipe(recipeId);
-        return nodeId.isEmpty() || ResearchProgressStore.isUnlocked(overworld, scopeKey, nodeId.get());
+        if (!ResearchRecipeIndex.isGated(recipeId)) {
+            return true;
+        }
+        List<ResourceLocation> revealers = ResearchRecipeIndex.revealersFor(recipeId);
+        for (ResourceLocation nodeId : revealers) {
+            if (ResearchProgressStore.isUnlocked(overworld, scopeKey, nodeId)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
