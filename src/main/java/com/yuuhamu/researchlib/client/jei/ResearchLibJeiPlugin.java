@@ -1,15 +1,25 @@
 package com.yuuhamu.researchlib.client.jei;
 
 import com.yuuhamu.researchlib.ResearchLib;
+import com.yuuhamu.researchlib.core.lock.ResearchElementIndex;
 import com.yuuhamu.researchlib.core.recipe.ResearchRecipeIndex;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.recipe.category.extensions.IExtendableRecipeCategory;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
+import mezz.jei.api.runtime.IIngredientManager;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.level.block.Block;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * JEI integration (design doc §12.2-§12.3). JEI is a recommended/optional dependency
@@ -34,6 +44,20 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
  * (they use their own {@code IRecipeCategory}, out of scope for this class as written), and other
  * recipe types (furnace/smoking/etc.) are not yet decorated — left as a follow-up, not attempted here
  * to avoid guessing at categories this session had no need to touch.</p>
+ *
+ * <p><b>§14.3 addition (2026-08-15, verified against the same jar via {@code javap}):</b>
+ * {@link #onRuntimeAvailable} removes every item/block flagged {@code hide_from_jei} on a
+ * {@code research_lib:element} lock ({@link ResearchElementIndex#itemsHiddenFromJei()}/
+ * {@link ResearchElementIndex#blocksHiddenFromJei()}) from JEI's ingredient list via
+ * {@link IIngredientManager#removeIngredientsAtRuntime}. This is a static, one-shot removal at
+ * runtime-available time (not re-evaluated per unlock event) — consistent with the same
+ * not-per-player-live limitation {@link ResearchRecipeIndex#isGated} already has in this class (see
+ * class doc above): {@link ResearchElementIndex} is populated by the same server-side
+ * {@code OnDatapackSyncEvent} hook as {@link ResearchRecipeIndex}, so this only reflects live data on
+ * an integrated server (singleplayer) where client and server share one JVM's static state; a true
+ * dedicated-server client won't see this index populated at all. Blocks with no {@code BlockItem}
+ * form ({@link Block#asItem()} returning {@code Items.AIR}) are silently skipped (nothing to remove
+ * from an item-based ingredient list).</p>
  */
 @JeiPlugin
 public final class ResearchLibJeiPlugin implements IModPlugin {
@@ -57,7 +81,27 @@ public final class ResearchLibJeiPlugin implements IModPlugin {
 
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
-        // No further runtime wiring needed currently; registerVanillaCategoryExtensions above covers
-        // the button. Reserved for future use (e.g. programmatic recipe lookups via jeiRuntime).
+        IIngredientManager ingredientManager = jeiRuntime.getIngredientManager();
+
+        List<ItemStack> hiddenStacks = new ArrayList<>();
+        for (ResourceLocation itemId : ResearchElementIndex.itemsHiddenFromJei()) {
+            Item item = ForgeRegistries.ITEMS.getValue(itemId);
+            if (item != null && item != net.minecraft.world.item.Items.AIR) {
+                hiddenStacks.add(new ItemStack(item));
+            }
+        }
+        for (ResourceLocation blockId : ResearchElementIndex.blocksHiddenFromJei()) {
+            Block block = ForgeRegistries.BLOCKS.getValue(blockId);
+            if (block != null) {
+                Item blockItem = block.asItem();
+                if (blockItem != net.minecraft.world.item.Items.AIR) {
+                    hiddenStacks.add(new ItemStack(blockItem));
+                }
+            }
+        }
+
+        if (!hiddenStacks.isEmpty()) {
+            ingredientManager.removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, hiddenStacks);
+        }
     }
 }

@@ -21,6 +21,7 @@ public final class ResearchLibServerConfig {
     private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_STONECUTTER_LOCK;
     private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_SMITHING_TABLE_LOCK;
     private static final ForgeConfigSpec.BooleanValue ENABLE_AE2_CRAFTING_TERMINAL_LOCK;
+    private static final ForgeConfigSpec.BooleanValue ENABLE_ELEMENT_LOCK;
 
     private static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> FORCE_ENABLED_TREES;
     private static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> FORCE_DISABLED_TREES;
@@ -102,6 +103,14 @@ public final class ResearchLibServerConfig {
                         + "research_lib_ae2.mixins.json(required: false)によりロード時に安全にスキップされる。"
                         + "既定でtrue。")
                 .define("enable_ae2_crafting_terminal_lock", true);
+
+        ENABLE_ELEMENT_LOCK = builder
+                .comment("design doc §14.3、2026-08-15。research_lib:elementで宣言されたアイテムの拾得"
+                        + "(EntityItemPickupEvent)・使用(PlayerInteractEvent.RightClickItem)、ブロックの設置"
+                        + "(BlockEvent.EntityPlaceEvent)をキャンセルする。3イベントいずれもjavap検証済みで"
+                        + "Mixin不要。falseにすると要素ロック機能自体を無効化する(research_lib:recipe等"
+                        + "他のLockTarget typeには影響しない)。既定でtrue。")
+                .define("enable_element_lock", true);
         builder.pop();
 
         builder.comment(
@@ -174,6 +183,10 @@ public final class ResearchLibServerConfig {
 
     public static boolean enableAe2CraftingTerminalLock() {
         return ENABLE_AE2_CRAFTING_TERMINAL_LOCK.get();
+    }
+
+    public static boolean enableElementLock() {
+        return ENABLE_ELEMENT_LOCK.get();
     }
 
     public static java.util.List<? extends String> forceEnabledTrees() {

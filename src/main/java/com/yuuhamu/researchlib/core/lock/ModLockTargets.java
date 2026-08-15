@@ -14,6 +14,7 @@ public final class ModLockTargets {
 
     public static void bootstrap() {
         Objects.requireNonNull(RecipeLockTarget.TYPE);
+        Objects.requireNonNull(ElementLockTarget.TYPE);
     }
 
     private ModLockTargets() {
