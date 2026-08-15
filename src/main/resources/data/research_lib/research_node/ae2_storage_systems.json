@@ -1,0 +1,23 @@
+[
+  {
+    "conditions": [{ "type": "forge:mod_loaded", "modid": "ae2" }],
+    "prerequisites": ["research_lib:ae2_processor_fabrication", "research_lib:ae2_network_infrastructure"],
+    "cost": [
+      { "currency": "research_lib:mechanical", "amount": 250 }
+    ],
+    "locks": [
+      { "type": "research_lib:recipe", "recipes": [
+        "ae2:network/cells/item_cell_housing",
+        "ae2:network/cells/item_storage_cell_1k", "ae2:network/cells/item_storage_cell_4k", "ae2:network/cells/item_storage_cell_16k",
+        "ae2:network/blocks/storage_drive", "ae2:network/blocks/storage_chest", "ae2:network/blocks/cell_workbench"
+      ] }
+    ],
+    "display": {
+      "title": "research_lib.research.ae2_storage_systems.title",
+      "description": "research_lib.research.ae2_storage_systems.desc",
+      "icon": "ae2:drive",
+      "category": "research_lib:ae2_automation",
+      "sort_hint": 0
+    }
+  }
+]

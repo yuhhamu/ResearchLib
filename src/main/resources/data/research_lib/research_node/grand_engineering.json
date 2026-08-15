@@ -1,0 +1,16 @@
+{
+  "prerequisites": ["research_lib:netherite_processing", "research_lib:advanced_construction"],
+  "cost": [
+    { "currency": "research_lib:mechanical", "amount": 500 }
+  ],
+  "unlocks": [
+    { "type": "research_lib:fire_event", "data": { "note": "grand_engineering unlocked" } }
+  ],
+  "display": {
+    "title": "research_lib.research.grand_engineering.title",
+    "description": "research_lib.research.grand_engineering.desc",
+    "icon": "minecraft:nether_star",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 0
+  }
+}

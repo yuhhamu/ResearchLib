@@ -1,0 +1,8 @@
+[
+  {
+    "conditions": [{ "type": "forge:mod_loaded", "modid": "ae2" }],
+    "display_name": "research_lib.tree.ae2_automation",
+    "icon": "ae2:controller",
+    "default_enabled": true
+  }
+]

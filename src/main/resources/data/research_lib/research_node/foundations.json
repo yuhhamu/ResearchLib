@@ -1,0 +1,16 @@
+{
+  "prerequisites": [],
+  "cost": [
+    { "currency": "research_lib:mechanical", "amount": 50 }
+  ],
+  "unlocks": [
+    { "type": "research_lib:fire_event", "data": { "note": "foundations unlocked" } }
+  ],
+  "display": {
+    "title": "research_lib.research.foundations.title",
+    "description": "research_lib.research.foundations.desc",
+    "icon": "minecraft:book",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 0
+  }
+}

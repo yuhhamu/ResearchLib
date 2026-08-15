@@ -1,0 +1,24 @@
+[
+  {
+    "conditions": [{ "type": "forge:mod_loaded", "modid": "ae2" }],
+    "prerequisites": ["research_lib:ae2_pattern_automation"],
+    "cost": [
+      { "currency": "research_lib:mechanical", "amount": 400 }
+    ],
+    "locks": [
+      { "type": "research_lib:recipe", "recipes": [
+        "ae2:network/crafting/1k_cpu_crafting_storage", "ae2:network/crafting/4k_cpu_crafting_storage",
+        "ae2:network/crafting/16k_cpu_crafting_storage", "ae2:network/crafting/64k_cpu_crafting_storage",
+        "ae2:network/crafting/cpu_crafting_accelerator", "ae2:network/crafting/cpu_crafting_monitor",
+        "ae2:network/crafting/cpu_crafting_unit"
+      ] }
+    ],
+    "display": {
+      "title": "research_lib.research.ae2_crafting_cpu.title",
+      "description": "research_lib.research.ae2_crafting_cpu.desc",
+      "icon": "ae2:1k_crafting_storage",
+      "category": "research_lib:ae2_automation",
+      "sort_hint": 0
+    }
+  }
+]

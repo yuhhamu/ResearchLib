@@ -1,0 +1,16 @@
+{
+  "prerequisites": ["research_lib:foundations"],
+  "cost": [
+    { "currency": "research_lib:mechanical", "amount": 120 }
+  ],
+  "locks": [
+    { "type": "research_lib:action", "action": "research_lib:nether_portal_creation" }
+  ],
+  "display": {
+    "title": "research_lib.research.dimensional_theory.title",
+    "description": "research_lib.research.dimensional_theory.desc",
+    "icon": "minecraft:obsidian",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 2
+  }
+}
