@@ -1,5 +1,6 @@
 package com.yuuhamu.researchlib;
 
+import com.yuuhamu.researchlib.command.ResearchCommand;
 import com.yuuhamu.researchlib.config.ResearchLibServerConfig;
 import com.yuuhamu.researchlib.core.data.ResearchDataManager;
 import com.yuuhamu.researchlib.core.event.ResearchNodeUnlockedEvent;
@@ -12,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameRules;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.OnDatapackSyncEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -36,6 +38,12 @@ public final class ModEventHandler {
         if (ResearchLibServerConfig.enableVanillaCraftingTableLock()) {
             event.getServer().getGameRules().getRule(GameRules.RULE_LIMITED_CRAFTING).set(true, event.getServer());
         }
+    }
+
+    /** §13.9/§15.2: registers {@code /research tree enable|disable|status}. */
+    @SubscribeEvent
+    public static void onRegisterCommands(RegisterCommandsEvent event) {
+        ResearchCommand.register(event.getDispatcher());
     }
 
     /** Fires on player join and after {@code /reload}; covers §6.9 sync timings (1) and (2). */
