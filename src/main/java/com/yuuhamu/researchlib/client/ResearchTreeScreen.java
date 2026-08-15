@@ -117,6 +117,20 @@ public class ResearchTreeScreen extends Screen {
         return NodeState.REACHABLE;
     }
 
+    /**
+     * Cost-completion ratio for {@code node}, computed from that node's own progress only
+     * (§6.3/§6.8, 2026-08-14再改訂: never derived from any other node's progress). Returns 0 for a
+     * trigger node (no cost) or a node with no cost entries.
+     */
+    private double costRatio(TreeSyncPacket.NodeEntry node) {
+        if (node.cost().isEmpty()) {
+            return 0;
+        }
+        return node.cost().stream()
+                .mapToDouble(c -> c.amount() <= 0 ? 1.0 : Math.min(1.0, ClientResearchProgress.getNodeCurrency(node.id(), c.currency()) / (double) c.amount()))
+                .min().orElse(0);
+    }
+
     private void drawNode(GuiGraphics graphics, TreeSyncPacket.NodeEntry node, int mouseX, int mouseY) {
         int x = nodeScreenX(node);
         int y = nodeScreenY(node);
@@ -149,12 +163,17 @@ public class ResearchTreeScreen extends Screen {
         Item item = BuiltInRegistries.ITEM.get(node.icon());
         graphics.renderItem(new ItemStack(item), x + 4, y + 4);
 
-        if (state == NodeState.SELECTED && !node.cost().isEmpty()) {
-            double progressRatio = node.cost().stream()
-                    .mapToDouble(c -> c.amount() <= 0 ? 1.0 : Math.min(1.0, ClientResearchProgress.getCurrency(c.currency()) / (double) c.amount()))
-                    .min().orElse(0);
-            int barWidth = (int) (NODE_SIZE * progressRatio);
-            graphics.fill(x, y + NODE_SIZE - 2, x + barWidth, y + NODE_SIZE, 0xFF80FF80);
+        // §6.8 (2026-08-14再改訂): SELECTED shows a live-updating bar; REACHABLE shows a static bar
+        // only when that specific node itself has previously-selected, retained progress (§6.3 - a
+        // node that was never selected always reads 0 here, it can never "inherit" another node's
+        // progress). Both read exclusively from that node's own progress bucket.
+        if (!node.trigger() && !node.cost().isEmpty() && (state == NodeState.SELECTED || state == NodeState.REACHABLE)) {
+            double progressRatio = costRatio(node);
+            if (state == NodeState.SELECTED || progressRatio > 0) {
+                int barWidth = (int) (NODE_SIZE * progressRatio);
+                int barColor = state == NodeState.SELECTED ? 0xFF80FF80 : 0xFF9FB8CC;
+                graphics.fill(x, y + NODE_SIZE - 2, x + barWidth, y + NODE_SIZE, barColor);
+            }
         }
 
         if (hovering) {

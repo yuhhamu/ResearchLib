@@ -2,6 +2,7 @@ package com.yuuhamu.researchlib.core.progress;
 
 import com.yuuhamu.researchlib.core.data.ResearchDataManager;
 import com.yuuhamu.researchlib.core.data.ResearchNode;
+import com.yuuhamu.researchlib.core.data.ResolvedResearchGraph;
 import com.yuuhamu.researchlib.core.event.ResearchNodeUnlockedEvent;
 import com.yuuhamu.researchlib.core.unlock.ResearchUnlockEffect;
 import net.minecraft.resources.ResourceLocation;
@@ -28,13 +29,19 @@ public final class ResearchProgressStore {
         return get(overworld, scopeKey).unlockedNodes().contains(nodeId);
     }
 
+    /**
+     * Prerequisite check (§6.4 selection eligibility). Reads the {@link ResolvedResearchGraph}'s
+     * effective prerequisites (§13.2/§13.6/§13.8), not the raw {@link ResearchNode#prerequisites()}:
+     * a reference to a nonexistent or cycle-excluded node is already filtered out there, so an empty
+     * effective list here correctly falls out as vacuously satisfied.
+     */
     public static boolean prerequisitesMet(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId) {
-        ResearchNode node = ResearchDataManager.nodes().get(nodeId);
-        if (node == null) {
+        ResolvedResearchGraph graph = ResearchDataManager.graph();
+        if (!ResearchDataManager.nodes().containsKey(nodeId) || graph.isExcluded(nodeId)) {
             return false;
         }
         ScopeProgress progress = get(overworld, scopeKey);
-        return node.prerequisites().stream().allMatch(progress.unlockedNodes()::contains);
+        return graph.prerequisitesOf(nodeId).stream().allMatch(progress.unlockedNodes()::contains);
     }
 
     /** Sets the currently selected node (§6.4); does not itself validate prerequisites. */
@@ -78,36 +85,50 @@ public final class ResearchProgressStore {
     }
 
     /**
-     * Adds currency to the pool (overflow-clamped, §7.4), then auto-unlocks the selected node if
-     * its full cost is now met (§6.3), advancing the queue (§6.4) and firing unlock effects/events.
+     * Adds currency produced by the lab to the <b>currently selected node's own progress</b>
+     * (design doc §6.3, 2026-08-14再改訂), then auto-unlocks that node if its full cost is now met
+     * (§6.3), advancing the queue (§6.4) and firing unlock effects/events.
+     *
+     * <p><b>2026-08-14再改訂</b>: this used to add {@code amount} into a scope-wide shared currency
+     * pool and compare that pool's balance against the selected node's cost. That let progress
+     * banked while node A was selected silently count toward node B too, whenever both required the
+     * same currency - which contradicts Factorio's actual behavior (progress is tracked per
+     * technology and never transfers between technologies, confirmed against the official wiki, see
+     * design doc §6.3). Currency is now credited directly to {@code selectedNode}'s own progress
+     * bucket ({@link ScopeProgress#addNodeCurrency}), never to a shared pool. This is safe because
+     * the lab only ever produces currency relevant to whichever node is currently selected in the
+     * first place (§6.3's slot-relevance gate, unchanged), so there is no legitimate case where this
+     * method is called without a node to credit.
      */
     public static void addCurrencyAndCheckUnlock(ServerLevel overworld, UUID scopeKey, ResourceLocation currency, long amount) {
         ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
         ScopeProgress progress = data.getOrCreate(scopeKey);
-        progress.addCurrency(currency, amount);
-        data.markDirty();
 
         Optional<ResourceLocation> selected = progress.selectedNode();
         if (selected.isEmpty()) {
-            return;
+            return; // defensive: the lab gates production on a selection already being present
         }
         ResourceLocation nodeId = selected.get();
         ResearchNode node = ResearchDataManager.nodes().get(nodeId);
-        if (node == null) {
+        ResolvedResearchGraph graph = ResearchDataManager.graph();
+        if (node == null || graph.isExcluded(nodeId)) {
             return;
         }
-        boolean allMet = node.cost().stream().allMatch(entry -> progress.getCurrency(entry.currency()) >= entry.amount());
+
+        progress.addNodeCurrency(nodeId, currency, amount);
+        data.markDirty();
+
+        List<ResearchNode.CostEntry> effectiveCost = graph.costOf(nodeId);
+        boolean allMet = effectiveCost.stream()
+                .allMatch(entry -> progress.getNodeCurrency(nodeId, entry.currency()) >= entry.amount());
         if (!allMet) {
             return;
         }
 
-        node.cost().forEach(entry -> progress.spendCurrency(entry.currency(), entry.amount()));
+        progress.clearNodeProgress(nodeId);
         progress.unlockedNodes().add(nodeId);
         progress.setSelectedNode(null);
-        if (!progress.queue().isEmpty()) {
-            ResourceLocation next = progress.queue().remove(0);
-            progress.setSelectedNode(next);
-        }
+        advanceQueueToNextValidSelection(progress);
         data.markDirty();
 
         applyUnlockEffects(overworld, scopeKey, nodeId, node);
@@ -124,7 +145,8 @@ public final class ResearchProgressStore {
      */
     public static boolean unlockViaTrigger(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId) {
         ResearchNode node = ResearchDataManager.nodes().get(nodeId);
-        if (node == null || node.trigger().isEmpty()) {
+        ResolvedResearchGraph graph = ResearchDataManager.graph();
+        if (node == null || node.trigger().isEmpty() || graph.isExcluded(nodeId)) {
             return false;
         }
         ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
@@ -132,7 +154,7 @@ public final class ResearchProgressStore {
         if (progress.unlockedNodes().contains(nodeId)) {
             return false;
         }
-        if (!node.prerequisites().stream().allMatch(progress.unlockedNodes()::contains)) {
+        if (!graph.prerequisitesOf(nodeId).stream().allMatch(progress.unlockedNodes()::contains)) {
             return false;
         }
 
@@ -141,6 +163,22 @@ public final class ResearchProgressStore {
 
         applyUnlockEffects(overworld, scopeKey, nodeId, node);
         return true;
+    }
+
+    /**
+     * Pops the queue into {@code selectedNode}, skipping over any entry that references a node ID
+     * no longer present in the registry (design doc §6.11: datapack update deleted that node -
+     * silently skip it here rather than selecting a now-nonexistent node; no logging, this is the
+     * expected/unremarkable case per §6.11).
+     */
+    private static void advanceQueueToNextValidSelection(ScopeProgress progress) {
+        while (!progress.queue().isEmpty()) {
+            ResourceLocation next = progress.queue().remove(0);
+            if (ResearchDataManager.nodes().containsKey(next)) {
+                progress.setSelectedNode(next);
+                return;
+            }
+        }
     }
 
     private static void applyUnlockEffects(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId, ResearchNode node) {

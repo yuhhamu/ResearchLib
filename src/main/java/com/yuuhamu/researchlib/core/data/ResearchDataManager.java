@@ -18,6 +18,17 @@ public final class ResearchDataManager {
     public static final ResearchModuleReloadListener MODULES = new ResearchModuleReloadListener();
     public static final ResearchLabTierReloadListener LAB_TIERS = new ResearchLabTierReloadListener();
 
+    // §13.2/§13.6/§13.8/§13.10 "graph construction pass" cache. Computed lazily (rather than via a
+    // dedicated reload-listener hook) and memoized against the exact node/currency map instances it
+    // was built from: AbstractCodecReloadListener#apply() always installs a brand-new Map instance
+    // on every reload (`this.entries = Map.copyOf(parsed)`), so a simple reference-identity check is
+    // a correct and cheap staleness guard - equivalent in effect to "recomputed exactly once per
+    // reload generation" without needing to reason about vanilla's PreparableReloadListener
+    // apply-stage ordering/barrier plumbing.
+    private static volatile ResolvedResearchGraph graphCache = ResolvedResearchGraph.EMPTY;
+    private static volatile Map<ResourceLocation, ResearchNode> graphCacheNodesRef = null;
+    private static volatile Map<ResourceLocation, ResearchCurrency> graphCacheCurrenciesRef = null;
+
     public static void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(CURRENCIES);
         event.addListener(CONVERSIONS);
@@ -44,6 +55,23 @@ public final class ResearchDataManager {
 
     public static Map<ResourceLocation, ResearchLabTier> labTiers() {
         return LAB_TIERS.entries();
+    }
+
+    /**
+     * The resolved research graph (soft-dependency filtering, cycle exclusion, icon fallback -
+     * design doc §13.2/§13.6/§13.8/§13.10). Everything that reads {@code prerequisites}/{@code cost}
+     * /{@code display.icon} for the purpose of eligibility checks, cost checks, auto-layout, or GUI
+     * rendering should go through this rather than the raw {@link ResearchNode} fields.
+     */
+    public static synchronized ResolvedResearchGraph graph() {
+        Map<ResourceLocation, ResearchNode> currentNodes = nodes();
+        Map<ResourceLocation, ResearchCurrency> currentCurrencies = currencies();
+        if (currentNodes != graphCacheNodesRef || currentCurrencies != graphCacheCurrenciesRef) {
+            graphCache = ResearchGraphResolver.resolve(currentNodes, currentCurrencies);
+            graphCacheNodesRef = currentNodes;
+            graphCacheCurrenciesRef = currentCurrencies;
+        }
+        return graphCache;
     }
 
     private ResearchDataManager() {

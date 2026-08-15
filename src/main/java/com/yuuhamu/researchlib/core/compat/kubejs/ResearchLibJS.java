@@ -2,6 +2,7 @@ package com.yuuhamu.researchlib.core.compat.kubejs;
 
 import com.yuuhamu.researchlib.core.progress.ResearchProgressStore;
 import com.yuuhamu.researchlib.core.progress.ResearchScopeResolver;
+import com.yuuhamu.researchlib.core.progress.ScopeProgress;
 import com.yuuhamu.researchlib.core.recipe.ResearchLockedRecipeSupport;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -54,14 +55,35 @@ public final class ResearchLibJS {
         return ResearchProgressStore.isUnlocked(player.serverLevel().getServer().overworld(), scopeKey, id);
     }
 
-    /** {@code player}のスコープが持つ{@code currencyId}の現在プール量(未追跡なら0)。 */
-    public long getCurrency(ServerPlayer player, String currencyId) {
-        ResourceLocation id = ResourceLocation.tryParse(currencyId);
-        if (id == null) {
+    /**
+     * {@code player}のスコープが{@code nodeId}自身に投入済みの{@code currencyId}進捗(未追跡なら0)。
+     * <b>2026-08-14再改訂</b>: 旧{@code getCurrency(player, currencyId)}(スコープ共有プールの残高を
+     * 返す想定だったAPI)を撤廃し、ノード単位で問い合わせる形に置き換えた(design doc §6.3・§6.9 -
+     * Factorio同様、進捗は技術＝ノードごとに個別保持され、他のノードには一切流用されない)。
+     */
+    public long getNodeProgress(ServerPlayer player, String nodeId, String currencyId) {
+        ResourceLocation nId = ResourceLocation.tryParse(nodeId);
+        ResourceLocation cId = ResourceLocation.tryParse(currencyId);
+        if (nId == null || cId == null) {
             return 0L;
         }
         UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
-        return ResearchProgressStore.get(player.serverLevel().getServer().overworld(), scopeKey).getCurrency(id);
+        ScopeProgress progress = ResearchProgressStore.get(player.serverLevel().getServer().overworld(), scopeKey);
+        return progress.getNodeCurrency(nId, cId);
+    }
+
+    /**
+     * {@code player}が現在選択中の研究ノードにおける{@code currencyId}進捗(未選択なら0)。
+     * Factorioの「現在アクティブな研究の進捗」に相当する簡易版({@link #getNodeProgress}の糖衣)。
+     */
+    public long getCurrentResearchProgress(ServerPlayer player, String currencyId) {
+        ResourceLocation cId = ResourceLocation.tryParse(currencyId);
+        if (cId == null) {
+            return 0L;
+        }
+        UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
+        ScopeProgress progress = ResearchProgressStore.get(player.serverLevel().getServer().overworld(), scopeKey);
+        return progress.selectedNode().map(nodeId -> progress.getNodeCurrency(nodeId, cId)).orElse(0L);
     }
 
     /** {@code player}の解決済みスコープキー(design doc §6.5)を文字列で返す。スクリプト側で独自データをキー付けする用途向け。 */

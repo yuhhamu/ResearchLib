@@ -1,6 +1,7 @@
 package com.yuuhamu.researchlib.core.tree;
 
 import com.yuuhamu.researchlib.core.data.ResearchNode;
+import com.yuuhamu.researchlib.core.data.ResolvedResearchGraph;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
@@ -16,30 +17,46 @@ import java.util.TreeMap;
  * Self-implemented Sugiyama-style layered layout (design doc §6.6, implementation choice recorded
  * in §6.6/decision 2026-08-14): longest-path column assignment, then a barycenter heuristic for
  * row assignment within each column, computed independently per {@code display.category}.
+ *
+ * <p>Reads prerequisites exclusively through the supplied {@link ResolvedResearchGraph} (§13.2/
+ * §13.6/§13.8) rather than the raw {@link ResearchNode#prerequisites()} - soft-dependency filtering
+ * and cycle exclusion are handled once, centrally, by the graph construction pass; this class no
+ * longer duplicates that filtering itself (previously had its own ad-hoc
+ * {@code nodes.containsKey(prereq)} check and its own separate cycle guard, exactly the kind of
+ * "same filter written twice" inconsistency the design doc calls out avoiding, §13.6).
  */
 public final class ResearchTreeLayout {
 
     public record Position(int column, int row) {
     }
 
-    /** Computes layout positions for all nodes, grouped and computed independently per category. */
-    public static Map<ResourceLocation, Position> compute(Map<ResourceLocation, ResearchNode> nodes) {
+    /**
+     * Computes layout positions for all non-excluded nodes, grouped and computed independently per
+     * category. Nodes {@link ResolvedResearchGraph#isExcluded(ResourceLocation) excluded} from the
+     * graph (§13.8, prerequisite cycles) are skipped entirely - they failed to load.
+     */
+    public static Map<ResourceLocation, Position> compute(Map<ResourceLocation, ResearchNode> nodes, ResolvedResearchGraph graph) {
         Map<ResourceLocation, List<ResourceLocation>> byCategory = new HashMap<>();
         for (var entry : nodes.entrySet()) {
-            byCategory.computeIfAbsent(entry.getValue().display().category(), k -> new ArrayList<>()).add(entry.getKey());
+            ResourceLocation id = entry.getKey();
+            if (graph.isExcluded(id)) {
+                continue;
+            }
+            byCategory.computeIfAbsent(entry.getValue().display().category(), k -> new ArrayList<>()).add(id);
         }
 
         Map<ResourceLocation, Position> result = new HashMap<>();
         for (List<ResourceLocation> categoryNodes : byCategory.values()) {
-            result.putAll(computeForCategory(categoryNodes, nodes));
+            result.putAll(computeForCategory(categoryNodes, nodes, graph));
         }
         return result;
     }
 
-    private static Map<ResourceLocation, Position> computeForCategory(List<ResourceLocation> ids, Map<ResourceLocation, ResearchNode> nodes) {
+    private static Map<ResourceLocation, Position> computeForCategory(List<ResourceLocation> ids, Map<ResourceLocation, ResearchNode> nodes,
+                                                                        ResolvedResearchGraph graph) {
         Map<ResourceLocation, Integer> column = new HashMap<>();
         for (ResourceLocation id : ids) {
-            resolveColumn(id, nodes, column, new HashSet<>());
+            resolveColumn(id, graph, column, new HashSet<>());
         }
 
         Map<Integer, List<ResourceLocation>> byColumn = new TreeMap<>();
@@ -67,14 +84,14 @@ public final class ResearchTreeLayout {
                 Map<ResourceLocation, Double> barycenter = new HashMap<>();
                 for (ResourceLocation id : colNodes) {
                     List<Integer> neighbourRows = new ArrayList<>();
-                    for (ResourceLocation prereq : nodes.get(id).prerequisites()) {
+                    for (ResourceLocation prereq : graph.prerequisitesOf(id)) {
                         Integer r = row.get(prereq);
                         if (r != null) {
                             neighbourRows.add(r);
                         }
                     }
                     for (ResourceLocation otherId : ids) {
-                        if (nodes.get(otherId).prerequisites().contains(id)) {
+                        if (graph.prerequisitesOf(otherId).contains(id)) {
                             Integer r = row.get(otherId);
                             if (r != null) {
                                 neighbourRows.add(r);
@@ -103,24 +120,22 @@ public final class ResearchTreeLayout {
         return result;
     }
 
-    private static int resolveColumn(ResourceLocation id, Map<ResourceLocation, ResearchNode> nodes,
+    private static int resolveColumn(ResourceLocation id, ResolvedResearchGraph graph,
                                       Map<ResourceLocation, Integer> memo, Set<ResourceLocation> inProgress) {
         Integer cached = memo.get(id);
         if (cached != null) {
             return cached;
         }
         if (!inProgress.add(id)) {
-            memo.put(id, 0); // cycle guard: treat as root on malformed data
+            // Defensive only: the graph construction pass (§13.8) already excludes any node that
+            // participates in a prerequisite cycle, so effectivePrerequisites is a DAG by
+            // construction and this branch should be unreachable in practice.
+            memo.put(id, 0);
             return 0;
         }
-        ResearchNode node = nodes.get(id);
         int col = 0;
-        if (node != null) {
-            for (ResourceLocation prereq : node.prerequisites()) {
-                if (nodes.containsKey(prereq)) {
-                    col = Math.max(col, resolveColumn(prereq, nodes, memo, inProgress) + 1);
-                }
-            }
+        for (ResourceLocation prereq : graph.prerequisitesOf(id)) {
+            col = Math.max(col, resolveColumn(prereq, graph, memo, inProgress) + 1);
         }
         inProgress.remove(id);
         memo.put(id, col);

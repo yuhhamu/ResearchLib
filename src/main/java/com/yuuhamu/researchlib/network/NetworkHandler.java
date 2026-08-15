@@ -3,6 +3,7 @@ package com.yuuhamu.researchlib.network;
 import com.yuuhamu.researchlib.ResearchLib;
 import com.yuuhamu.researchlib.core.data.ResearchDataManager;
 import com.yuuhamu.researchlib.core.data.ResearchNode;
+import com.yuuhamu.researchlib.core.data.ResolvedResearchGraph;
 import com.yuuhamu.researchlib.core.progress.ResearchProgressStore;
 import com.yuuhamu.researchlib.core.progress.ResearchScopeResolver;
 import com.yuuhamu.researchlib.core.progress.ScopeProgress;
@@ -74,19 +75,32 @@ public final class NetworkHandler {
         CHANNEL.send(PacketDistributor.ALL.noArg(), buildTreeSyncPacket());
     }
 
+    /**
+     * Builds the S2C tree sync payload from the {@link ResolvedResearchGraph} (§13.2/§13.6/§13.8/
+     * §13.10) rather than the raw node map directly: nodes excluded for a prerequisite cycle (§13.8)
+     * are omitted entirely (clients must never be told about a node that failed to load), and each
+     * entry's {@code prerequisites}/{@code cost}/{@code icon} are the graph's soft-dependency-resolved,
+     * fallback-applied values - so the client-side tree view, cost display, and icon rendering are
+     * automatically consistent with what the server actually enforces, without duplicating any of
+     * that filtering logic on the client.
+     */
     private static TreeSyncPacket buildTreeSyncPacket() {
         var nodes = ResearchDataManager.nodes();
-        var layout = ResearchTreeLayout.compute(nodes);
-        List<TreeSyncPacket.NodeEntry> nodeEntries = nodes.entrySet().stream().map(e -> {
-            ResourceLocation id = e.getKey();
-            ResearchNode node = e.getValue();
-            ResearchTreeLayout.Position pos = layout.getOrDefault(id, new ResearchTreeLayout.Position(0, 0));
-            List<TreeSyncPacket.CostEntry> cost = node.cost().stream()
-                    .map(c -> new TreeSyncPacket.CostEntry(c.currency(), c.amount()))
-                    .toList();
-            return new TreeSyncPacket.NodeEntry(id, node.prerequisites(), cost, node.trigger().isPresent(), node.display().title(),
-                    node.display().description(), node.display().icon(), node.display().category(), pos.column(), pos.row());
-        }).toList();
+        ResolvedResearchGraph graph = ResearchDataManager.graph();
+        var layout = ResearchTreeLayout.compute(nodes, graph);
+        List<TreeSyncPacket.NodeEntry> nodeEntries = nodes.entrySet().stream()
+                .filter(e -> !graph.isExcluded(e.getKey()))
+                .map(e -> {
+                    ResourceLocation id = e.getKey();
+                    ResearchNode node = e.getValue();
+                    ResearchTreeLayout.Position pos = layout.getOrDefault(id, new ResearchTreeLayout.Position(0, 0));
+                    List<TreeSyncPacket.CostEntry> cost = graph.costOf(id).stream()
+                            .map(c -> new TreeSyncPacket.CostEntry(c.currency(), c.amount()))
+                            .toList();
+                    ResourceLocation icon = graph.iconOf(id, node.display().icon());
+                    return new TreeSyncPacket.NodeEntry(id, graph.prerequisitesOf(id), cost, node.trigger().isPresent(), node.display().title(),
+                            node.display().description(), icon, node.display().category(), pos.column(), pos.row());
+                }).toList();
         List<TreeSyncPacket.CurrencyEntry> currencyEntries = ResearchDataManager.currencies().entrySet().stream()
                 .map(e -> new TreeSyncPacket.CurrencyEntry(e.getKey(), e.getValue().displayName(), e.getValue().icon()))
                 .toList();
