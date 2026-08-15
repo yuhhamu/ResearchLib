@@ -22,6 +22,9 @@ public final class ResearchLibServerConfig {
     private static final ForgeConfigSpec.BooleanValue ENABLE_VANILLA_SMITHING_TABLE_LOCK;
     private static final ForgeConfigSpec.BooleanValue ENABLE_AE2_CRAFTING_TERMINAL_LOCK;
 
+    private static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> FORCE_ENABLED_TREES;
+    private static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> FORCE_DISABLED_TREES;
+
     private static final ForgeConfigSpec.DoubleValue SPEED_BONUS_BASE;
     private static final ForgeConfigSpec.DoubleValue SPEED_BONUS_PER_TIER;
     private static final ForgeConfigSpec.DoubleValue SPEED_POWER_BONUS_BASE;
@@ -102,6 +105,19 @@ public final class ResearchLibServerConfig {
         builder.pop();
 
         builder.comment(
+                "研究ツリーの強制ON/OFF(design doc §13.1/§13.4/§13.9)。ワールド作成画面での選択(未実装)や"
+                        + "/research treeコマンド(未実装)による明示設定より優先される。IDはresearch_treeのIDと"
+                        + "一致するResourceLocation文字列(例: 'research_lib:main')。"
+        ).push("tree_selection");
+        FORCE_ENABLED_TREES = builder
+                .comment("ここに列挙したツリーIDは常に有効になる(force_disabled_treesの方が優先)。")
+                .defineList("force_enabled_trees", java.util.List.of(), o -> o instanceof String);
+        FORCE_DISABLED_TREES = builder
+                .comment("ここに列挙したツリーIDは常に無効になる(他の全設定に優先)。")
+                .defineList("force_disabled_trees", java.util.List.of(), o -> o instanceof String);
+        builder.pop();
+
+        builder.comment(
                 "モジュール係数(design doc §7.4)。バランス上の上限は設けない。数値そのものへの安全上限は設けず、"
                         + "計算結果側(tick数floor/エネルギーAPIのint範囲/通貨プールのlong範囲)でクランプする。"
         ).push("module_coefficients");
@@ -158,6 +174,14 @@ public final class ResearchLibServerConfig {
 
     public static boolean enableAe2CraftingTerminalLock() {
         return ENABLE_AE2_CRAFTING_TERMINAL_LOCK.get();
+    }
+
+    public static java.util.List<? extends String> forceEnabledTrees() {
+        return FORCE_ENABLED_TREES.get();
+    }
+
+    public static java.util.List<? extends String> forceDisabledTrees() {
+        return FORCE_DISABLED_TREES.get();
     }
 
     /** Copies current config values into {@link ModuleCoefficients}; call on config load/reload. */

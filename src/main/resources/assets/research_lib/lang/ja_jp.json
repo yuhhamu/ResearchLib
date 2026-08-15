@@ -28,5 +28,6 @@
   "research_lib.tooltip.trigger_unlock": "アイテムのクラフト・入手で自動的に解除される",
   "gui.research_lib.crank": "回す",
   "research_lib.bench.no_selection": "研究が選択されていません",
-  "research_lib.ae2.locked": "この項目はResearchLibによりロックされています。関連する研究を完了してください"
+  "research_lib.ae2.locked": "この項目はResearchLibによりロックされています。関連する研究を完了してください",
+  "research_lib.tree.main": "メイン研究ツリー"
 }

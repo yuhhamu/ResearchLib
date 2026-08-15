@@ -9,6 +9,7 @@ import com.yuuhamu.researchlib.core.progress.ResearchScopeResolver;
 import com.yuuhamu.researchlib.core.progress.ScopeProgress;
 import com.yuuhamu.researchlib.core.recipe.ResearchRecipeIndex;
 import com.yuuhamu.researchlib.core.tree.ResearchTreeLayout;
+import com.yuuhamu.researchlib.core.tree.ResearchTreeState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -59,7 +60,7 @@ public final class NetworkHandler {
         UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
         ScopeProgress progress = ResearchProgressStore.get(overworld, scopeKey);
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), SyncProgressPacket.of(progress));
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), buildTreeSyncPacket());
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), buildTreeSyncPacket(overworld));
     }
 
     public static void syncToScope(ServerLevel overworld, UUID scopeKey) {
@@ -74,7 +75,7 @@ public final class NetworkHandler {
 
     /** Broadcasts the tree definitions/layout to every online player; call after a data reload. */
     public static void broadcastTreeSync(MinecraftServer server) {
-        CHANNEL.send(PacketDistributor.ALL.noArg(), buildTreeSyncPacket());
+        CHANNEL.send(PacketDistributor.ALL.noArg(), buildTreeSyncPacket(server.overworld()));
     }
 
     /**
@@ -86,12 +87,15 @@ public final class NetworkHandler {
      * automatically consistent with what the server actually enforces, without duplicating any of
      * that filtering logic on the client.
      */
-    private static TreeSyncPacket buildTreeSyncPacket() {
+    private static TreeSyncPacket buildTreeSyncPacket(ServerLevel overworld) {
         var nodes = ResearchDataManager.nodes();
         ResolvedResearchGraph graph = ResearchDataManager.graph();
         var layout = ResearchTreeLayout.compute(nodes, graph);
         List<TreeSyncPacket.NodeEntry> nodeEntries = nodes.entrySet().stream()
-                .filter(e -> !graph.isExcluded(e.getKey()))
+                // §13.4: nodes belonging to a currently-disabled research tree are omitted from
+                // client sync entirely, same as cycle-excluded nodes just above - the client should
+                // never be shown a tree the world chose not to enable.
+                .filter(e -> !graph.isExcluded(e.getKey()) && ResearchTreeState.isNodeTreeEnabled(overworld, e.getKey()))
                 .map(e -> {
                     ResourceLocation id = e.getKey();
                     ResearchNode node = e.getValue();

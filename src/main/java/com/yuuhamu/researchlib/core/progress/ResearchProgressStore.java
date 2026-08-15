@@ -5,6 +5,7 @@ import com.yuuhamu.researchlib.core.data.ResearchNode;
 import com.yuuhamu.researchlib.core.data.ResolvedResearchGraph;
 import com.yuuhamu.researchlib.core.event.ResearchNodeUnlockedEvent;
 import com.yuuhamu.researchlib.core.unlock.ResearchUnlockEffect;
+import com.yuuhamu.researchlib.core.tree.ResearchTreeState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.common.MinecraftForge;
@@ -37,11 +38,15 @@ public final class ResearchProgressStore {
      */
     public static boolean prerequisitesMet(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId) {
         ResolvedResearchGraph graph = ResearchDataManager.graph();
-        if (!ResearchDataManager.nodes().containsKey(nodeId) || graph.isExcluded(nodeId)) {
+        if (!ResearchDataManager.nodes().containsKey(nodeId) || graph.isExcluded(nodeId)
+                || !ResearchTreeState.isNodeTreeEnabled(overworld, nodeId)) {
             return false;
         }
         ScopeProgress progress = get(overworld, scopeKey);
-        return graph.prerequisitesOf(nodeId).stream().allMatch(progress.unlockedNodes()::contains);
+        // §13.4: a prerequisite belonging to a currently-disabled tree is treated exactly like a
+        // reference to a nonexistent node (§13.2) - vacuously satisfied, not a permanent block.
+        return graph.prerequisitesOf(nodeId).stream().allMatch(id ->
+                progress.unlockedNodes().contains(id) || !ResearchTreeState.isNodeTreeEnabled(overworld, id));
     }
 
     /** Sets the currently selected node (§6.4); does not itself validate prerequisites. */
@@ -111,7 +116,7 @@ public final class ResearchProgressStore {
         ResourceLocation nodeId = selected.get();
         ResearchNode node = ResearchDataManager.nodes().get(nodeId);
         ResolvedResearchGraph graph = ResearchDataManager.graph();
-        if (node == null || graph.isExcluded(nodeId)) {
+        if (node == null || graph.isExcluded(nodeId) || !ResearchTreeState.isNodeTreeEnabled(overworld, nodeId)) {
             return;
         }
 
@@ -146,7 +151,8 @@ public final class ResearchProgressStore {
     public static boolean unlockViaTrigger(ServerLevel overworld, UUID scopeKey, ResourceLocation nodeId) {
         ResearchNode node = ResearchDataManager.nodes().get(nodeId);
         ResolvedResearchGraph graph = ResearchDataManager.graph();
-        if (node == null || node.trigger().isEmpty() || graph.isExcluded(nodeId)) {
+        if (node == null || node.trigger().isEmpty() || graph.isExcluded(nodeId)
+                || !ResearchTreeState.isNodeTreeEnabled(overworld, nodeId)) {
             return false;
         }
         ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
@@ -154,7 +160,8 @@ public final class ResearchProgressStore {
         if (progress.unlockedNodes().contains(nodeId)) {
             return false;
         }
-        if (!graph.prerequisitesOf(nodeId).stream().allMatch(progress.unlockedNodes()::contains)) {
+        if (!graph.prerequisitesOf(nodeId).stream().allMatch(id ->
+                progress.unlockedNodes().contains(id) || !ResearchTreeState.isNodeTreeEnabled(overworld, id))) {
             return false;
         }
 

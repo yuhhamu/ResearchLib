@@ -18,6 +18,7 @@ public final class ResearchDataManager {
     public static final ResearchModuleReloadListener MODULES = new ResearchModuleReloadListener();
     public static final ResearchLabTierReloadListener LAB_TIERS = new ResearchLabTierReloadListener();
     public static final ResearchBenchReloadListener BENCHES = new ResearchBenchReloadListener(); // §6.12
+    public static final ResearchTreeReloadListener TREES = new ResearchTreeReloadListener(); // §13.3
 
     // §13.2/§13.6/§13.8/§13.10 "graph construction pass" cache. Computed lazily (rather than via a
     // dedicated reload-listener hook) and memoized against the exact node/currency map instances it
@@ -37,6 +38,7 @@ public final class ResearchDataManager {
         event.addListener(MODULES);
         event.addListener(LAB_TIERS);
         event.addListener(BENCHES);
+        event.addListener(TREES);
     }
 
     public static Map<ResourceLocation, ResearchCurrency> currencies() {
@@ -61,6 +63,10 @@ public final class ResearchDataManager {
 
     public static Map<ResourceLocation, ResearchBench> benches() {
         return BENCHES.entries();
+    }
+
+    public static Map<ResourceLocation, ResearchTree> trees() {
+        return TREES.entries();
     }
 
     /**
