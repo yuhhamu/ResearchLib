@@ -37,8 +37,8 @@ import java.util.Optional;
  */
 public final class ClientBrewingLockView {
 
-    /** {@code (ingredient, base_potion)}; empty {@code basePotion} = "any base potion" (§24.2.1). */
-    public record BrewMatch(ResourceLocation ingredient, Optional<ResourceLocation> basePotion) {
+    /** {@code (ingredient, base_potion, result_potion)}; empty = "any" (§24.2.1, result since §98). */
+    public record BrewMatch(ResourceLocation ingredient, Optional<ResourceLocation> basePotion, Optional<ResourceLocation> resultPotion) {
     }
 
     private static volatile Map<BrewMatch, List<ResourceLocation>> revealers = Map.of();
@@ -50,7 +50,7 @@ public final class ClientBrewingLockView {
                 if (reveal.kind() != TreeSyncPacket.RevealKind.BREWING) {
                     continue;
                 }
-                BrewMatch match = new BrewMatch(reveal.id(), reveal.basePotion());
+                BrewMatch match = new BrewMatch(reveal.id(), reveal.basePotion(), reveal.resultPotion());
                 next.computeIfAbsent(match, key -> new ArrayList<>()).add(node.id());
             }
         }
@@ -72,16 +72,16 @@ public final class ClientBrewingLockView {
     }
 
     /** Whether research gates this combination at all (false = brewing it is never research-dependent). */
-    public static boolean isGated(ResourceLocation ingredientId, Optional<ResourceLocation> basePotionId) {
-        return matchOf(ingredientId, basePotionId) != null;
+    public static boolean isGated(ResourceLocation ingredientId, Optional<ResourceLocation> basePotionId, Optional<ResourceLocation> resultPotionId) {
+        return matchOf(ingredientId, basePotionId, resultPotionId) != null;
     }
 
     /**
      * Whether this combination is gated and no revealer node is unlocked yet - i.e. whether the
      * brewing stand would currently refuse to even start (§73.14's {@code isBrewable} gate).
      */
-    public static boolean isLocked(ResourceLocation ingredientId, Optional<ResourceLocation> basePotionId) {
-        BrewMatch match = matchOf(ingredientId, basePotionId);
+    public static boolean isLocked(ResourceLocation ingredientId, Optional<ResourceLocation> basePotionId, Optional<ResourceLocation> resultPotionId) {
+        BrewMatch match = matchOf(ingredientId, basePotionId, resultPotionId);
         if (match == null) {
             return false;
         }
@@ -98,8 +98,8 @@ public final class ClientBrewingLockView {
      * {@link ClientRecipeLockView#blockingNodeFor}: prefer a still-locked revealer whose own
      * prerequisites are already met, otherwise the first still-locked revealer.
      */
-    public static ResourceLocation blockingNodeFor(ResourceLocation ingredientId, Optional<ResourceLocation> basePotionId) {
-        BrewMatch match = matchOf(ingredientId, basePotionId);
+    public static ResourceLocation blockingNodeFor(ResourceLocation ingredientId, Optional<ResourceLocation> basePotionId, Optional<ResourceLocation> resultPotionId) {
+        BrewMatch match = matchOf(ingredientId, basePotionId, resultPotionId);
         if (match == null) {
             return null;
         }
@@ -119,8 +119,8 @@ public final class ClientBrewingLockView {
     }
 
     /** The display title (translation key) of {@link #blockingNodeFor}'s node, or {@code null}. */
-    public static String blockingNodeTitle(ResourceLocation ingredientId, Optional<ResourceLocation> basePotionId) {
-        ResourceLocation nodeId = blockingNodeFor(ingredientId, basePotionId);
+    public static String blockingNodeTitle(ResourceLocation ingredientId, Optional<ResourceLocation> basePotionId, Optional<ResourceLocation> resultPotionId) {
+        ResourceLocation nodeId = blockingNodeFor(ingredientId, basePotionId, resultPotionId);
         if (nodeId == null) {
             return null;
         }
@@ -132,18 +132,24 @@ public final class ClientBrewingLockView {
      * The gated key this bottle+ingredient pair falls under, specific key first then the "any base
      * potion" key - mirroring {@code BrewingLockSupport#isBrewLocked}. {@code null} = not gated.
      */
-    private static BrewMatch matchOf(ResourceLocation ingredientId, Optional<ResourceLocation> basePotionId) {
+    private static BrewMatch matchOf(ResourceLocation ingredientId, Optional<ResourceLocation> basePotionId, Optional<ResourceLocation> resultPotionId) {
         if (ingredientId == null) {
             return null;
         }
-        if (basePotionId != null && basePotionId.isPresent()) {
-            BrewMatch specific = new BrewMatch(ingredientId, basePotionId);
-            if (revealers.containsKey(specific)) {
-                return specific;
+        // §98: specific keys first, then "any" - the four shapes BrewingLockSupport#isBrewLocked checks.
+        List<Optional<ResourceLocation>> bases = basePotionId != null && basePotionId.isPresent()
+                ? List.of(basePotionId, Optional.empty()) : List.of(Optional.empty());
+        List<Optional<ResourceLocation>> results = resultPotionId != null && resultPotionId.isPresent()
+                ? List.of(resultPotionId, Optional.empty()) : List.of(Optional.empty());
+        for (Optional<ResourceLocation> base : bases) {
+            for (Optional<ResourceLocation> result : results) {
+                BrewMatch key = new BrewMatch(ingredientId, base, result);
+                if (revealers.containsKey(key)) {
+                    return key;
+                }
             }
         }
-        BrewMatch generic = new BrewMatch(ingredientId, Optional.empty());
-        return revealers.containsKey(generic) ? generic : null;
+        return null;
     }
 
     private ClientBrewingLockView() {

@@ -52,34 +52,13 @@ public final class LockStatusQuery {
 
         List<LockStatusSyncPacket.BrewingEntry> brewing = new ArrayList<>();
         for (ResearchBrewingIndex.Match match : ResearchBrewingIndex.gatedMatches()) {
-            boolean locked = BrewingLockSupport.isBrewLocked(overworld, scopeKey, match.ingredient(), match.basePotion());
+            boolean locked = BrewingLockSupport.isKeyLocked(overworld, scopeKey, match);
             List<ResourceLocation> revealers = ResearchBrewingIndex.revealersFor(match);
-            brewing.add(new LockStatusSyncPacket.BrewingEntry(match.ingredient(), match.basePotion(), findResultPotion(match), !locked, revealers));
+            brewing.add(new LockStatusSyncPacket.BrewingEntry(match.ingredient(), match.basePotion(), match.resultPotion(), !locked, revealers));
         }
         brewing.sort((a, b) -> a.ingredient().compareTo(b.ingredient()));
 
         return new LockStatusSyncPacket(recipes, items, blocks, actions, brewing);
-    }
-
-    /**
-     * {@code result_potion} is display-only metadata (never part of the {@link ResearchBrewingIndex.Match}
-     * key, see its Javadoc) - not tracked per-match by the index, so this best-effort re-scans the
-     * loaded nodes' {@code locks}/{@code reveals} for a {@link BrewingLockTarget} whose (ingredient,
-     * base_potion) matches, purely to surface its {@code result_potion} for display. Returns empty if
-     * none declared one (acceptable - purely cosmetic, never affects the lock/unlock judgement above).
-     */
-    private static java.util.Optional<ResourceLocation> findResultPotion(ResearchBrewingIndex.Match match) {
-        for (com.yuhhamu.researchlib.core.data.ResearchNode node : com.yuhhamu.researchlib.core.data.ResearchDataManager.nodes().values()) {
-            for (LockTarget lock : node.locks()) {
-                if (lock instanceof BrewingLockTarget brewingLock
-                        && brewingLock.ingredient().equals(match.ingredient())
-                        && brewingLock.basePotion().equals(match.basePotion())
-                        && brewingLock.resultPotion().isPresent()) {
-                    return brewingLock.resultPotion();
-                }
-            }
-        }
-        return java.util.Optional.empty();
     }
 
     private static List<ResourceLocation> sorted(java.util.Set<ResourceLocation> ids) {

@@ -5,6 +5,16 @@ import com.yuhhamu.researchlib.core.progress.ResearchProgressStore;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import org.slf4j.Logger;
+import com.yuhhamu.researchlib.core.compat.whoputitthere.WhoPutItTherePlacerLookup;
+import com.yuhhamu.researchlib.core.progress.DefaultScopeResolver;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.server.ServerLifecycleHooks;
+import java.util.List;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -65,16 +75,94 @@ public final class BrewingLockSupport {
         }
     }
 
-    public static boolean isBrewLocked(ServerLevel overworld, UUID scopeKey, ResourceLocation ingredientId, Optional<ResourceLocation> basePotionId) {
-        if (isMatchLocked(overworld, scopeKey, new ResearchBrewingIndex.Match(ingredientId, basePotionId))) {
-            return true;
+    /**
+     * §98: is this (ingredient, bottle potion, output potion) brew locked for {@code scopeKey}?
+     * Checks the four keys a lock can be written as - each of base / result given or "any".
+     */
+    public static boolean isBrewLocked(ServerLevel overworld, UUID scopeKey, ResourceLocation ingredientId,
+                                       Optional<ResourceLocation> basePotionId, Optional<ResourceLocation> resultPotionId) {
+        for (Optional<ResourceLocation> base : basePotionId.isPresent() ? List.of(basePotionId, Optional.<ResourceLocation>empty()) : List.of(basePotionId)) {
+            for (Optional<ResourceLocation> result : resultPotionId.isPresent() ? List.of(resultPotionId, Optional.<ResourceLocation>empty()) : List.of(resultPotionId)) {
+                if (isMatchLocked(overworld, scopeKey, new ResearchBrewingIndex.Match(ingredientId, base, result))) {
+                    return true;
+                }
+            }
         }
-        if (basePotionId.isEmpty()) {
-            // Already checked the "any base potion" key above, no need to check it twice.
+        return false;
+    }
+
+    /** §98: one gated key as declared (the lock-status screen lists keys, not brews). */
+    public static boolean isKeyLocked(ServerLevel overworld, UUID scopeKey, ResearchBrewingIndex.Match match) {
+        return isMatchLocked(overworld, scopeKey, match);
+    }
+
+    // ---- §98 (2026-12-04): whose research a brewing stand uses --------------------------------
+
+    private record StandContext(ServerLevel level, BlockPos pos) {
+    }
+
+    /** Set by {@code BrewingStandBlockEntityMixin} around {@code serverTick}, read by both gates. */
+    private static final ThreadLocal<StandContext> CURRENT_STAND = new ThreadLocal<>();
+
+    public static void enterStand(net.minecraft.world.level.Level level, BlockPos pos) {
+        if (level instanceof ServerLevel serverLevel) {
+            CURRENT_STAND.set(new StandContext(serverLevel, pos));
+        }
+    }
+
+    public static void exitStand() {
+        CURRENT_STAND.remove();
+    }
+
+    /**
+     * §98: would the brewing stand currently ticking (see {@link #enterStand}) be refused for these
+     * slots? The stand uses the research of the player who placed it (WhoPutItThere), like furnaces
+     * ({@code MachineCraftGate}); unknown placer, or no stand context, means the server-wide progress.
+     * Every bottle is checked with its real output ({@link BrewingRecipeRegistry#getOutput}, which
+     * covers vanilla and modded brewing recipes); one locked bottle stops the whole stand.
+     */
+    public static boolean isStandLocked(List<ItemStack> items) {
+        if (items.size() <= INGREDIENT_SLOT || ResearchBrewingIndex.gatedMatches().isEmpty()) {
             return false;
         }
-        return isMatchLocked(overworld, scopeKey, new ResearchBrewingIndex.Match(ingredientId, Optional.empty()));
+        ItemStack ingredient = items.get(INGREDIENT_SLOT);
+        if (ingredient.isEmpty()) {
+            return false;
+        }
+        ResourceLocation ingredientId = ForgeRegistries.ITEMS.getKey(ingredient.getItem());
+        if (ingredientId == null || !ResearchBrewingIndex.isGatedIngredient(ingredientId)) {
+            return false;
+        }
+        StandContext stand = CURRENT_STAND.get();
+        MinecraftServer server = stand != null ? stand.level().getServer() : ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            return false; // fail open (§12.1)
+        }
+        UUID scopeKey = DefaultScopeResolver.SERVER_WIDE_KEY;
+        if (stand != null) {
+            scopeKey = WhoPutItTherePlacerLookup.placerScopeOf(stand.level(), stand.pos()).orElse(DefaultScopeResolver.SERVER_WIDE_KEY);
+        }
+        ServerLevel overworld = server.overworld();
+        for (int slot = 0; slot < BOTTLE_SLOT_COUNT && slot < items.size(); slot++) {
+            ItemStack bottle = items.get(slot);
+            if (bottle.isEmpty()) {
+                continue;
+            }
+            ItemStack output = BrewingRecipeRegistry.getOutput(bottle, ingredient);
+            if (output.isEmpty()) {
+                continue; // this bottle would not brew anyway
+            }
+            Optional<ResourceLocation> base = Optional.ofNullable(ForgeRegistries.POTIONS.getKey(PotionUtils.getPotion(bottle)));
+            Optional<ResourceLocation> result = Optional.ofNullable(ForgeRegistries.POTIONS.getKey(PotionUtils.getPotion(output)));
+            if (isBrewLocked(overworld, scopeKey, ingredientId, base, result)) {
+                return true;
+            }
+        }
+        return false;
     }
+
+    private static final int INGREDIENT_SLOT = 3;
+    private static final int BOTTLE_SLOT_COUNT = 3;
 
     private static boolean isMatchLocked(ServerLevel overworld, UUID scopeKey, ResearchBrewingIndex.Match match) {
         if (!ResearchBrewingIndex.isGated(match)) {

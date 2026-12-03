@@ -79,7 +79,7 @@ public final class ResearchLibServerConfig {
                 .define("enable_vanilla_smithing_table_lock", true);
 
         ENABLE_AE2_CRAFTING_TERMINAL_LOCK = builder
-                .comment("Lock AE2 autocrafting requests made from a crafting terminal. Only the requested item is checked: a locked intermediate can still be crafted as part of an unlocked final item, and requests from Pattern Providers or Export Buses with a crafting card are not checked. To block a whole chain, lock the final item's recipe too. Has no effect without AE2.")
+                .comment("Recipe locks in AE2: autocrafting jobs (every recipe in the plan, from terminals and automation), the Crafting Terminal grid, the Inscriber, the Charger, the Entropy Manipulator and in-world transforms. Has no effect without AE2.")
                 .define("enable_ae2_crafting_terminal_lock", true);
 
         ENABLE_ELEMENT_LOCK = builder
@@ -91,7 +91,7 @@ public final class ResearchLibServerConfig {
                 .define("enable_action_lock", true);
 
         ENABLE_BREWING_LOCK = builder
-                .comment("Brewing locks (research_lib:brewing). The brewing event has no player or position, so this always uses the server-wide progress, even with FTB Teams or per_player_scope.")
+                .comment("Brewing locks (research_lib:brewing). A brewing stand uses the research of the player who placed it.")
                 .define("enable_brewing_lock", true);
         builder.pop();
 

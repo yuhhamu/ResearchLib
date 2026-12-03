@@ -353,8 +353,11 @@ public final class NetworkHandler {
             } else if (lock instanceof ActionLockTarget actionLock) {
                 result.add(new TreeSyncPacket.RevealEntry(TreeSyncPacket.RevealKind.ACTION, actionLock.action(), Optional.empty(), Optional.empty()));
             } else if (lock instanceof BrewingLockTarget brewingLock) {
-                result.add(new TreeSyncPacket.RevealEntry(TreeSyncPacket.RevealKind.BREWING, brewingLock.ingredient(),
-                        brewingLock.basePotion(), brewingLock.resultPotion()));
+                // §98: one entry per item the ingredient selector stands for.
+                for (ResourceLocation ingredientId : brewingLock.ingredients()) {
+                    result.add(new TreeSyncPacket.RevealEntry(TreeSyncPacket.RevealKind.BREWING, ingredientId,
+                            brewingLock.basePotion(), brewingLock.resultPotion()));
+                }
             }
             // Any future third-party LockTarget type (design doc §14.2: dependent mods may register
             // their own via LockTargets#register) is simply not represented in the unlock list -

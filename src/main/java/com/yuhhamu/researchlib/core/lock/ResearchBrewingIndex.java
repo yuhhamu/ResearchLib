@@ -26,15 +26,11 @@ import java.util.TreeMap;
 public final class ResearchBrewingIndex {
 
     /**
-     * {@code basePotion} empty means "any/no specific base potion required" (see {@link
-     * BrewingLockTarget}'s Javadoc). {@code result_potion} is deliberately excluded here - it is
-     * display-only metadata and must never affect whether two locks are considered "the same"
-     * gate.
+     * {@code basePotion} / {@code resultPotion} empty means "any". §98 (2026-12-04): the result
+     * potion is part of the key now (it was display-only before), and {@code ingredient} is one
+     * concrete item id - a selector lock ({@code #tag}, {@code @mod}, regex) adds one key per item.
      */
-    public record Match(ResourceLocation ingredient, Optional<ResourceLocation> basePotion) {
-        static Match of(BrewingLockTarget target) {
-            return new Match(target.ingredient(), target.basePotion());
-        }
+    public record Match(ResourceLocation ingredient, Optional<ResourceLocation> basePotion, Optional<ResourceLocation> resultPotion) {
     }
 
     private static volatile Set<Match> gatedMatches = Set.of();
@@ -72,13 +68,15 @@ public final class ResearchBrewingIndex {
 
             for (LockTarget lock : node.locks()) {
                 if (lock instanceof BrewingLockTarget brewingLock) {
-                    nextGated.add(Match.of(brewingLock));
+                    nextGated.addAll(matchesOf(brewingLock));
                 }
             }
 
             for (LockTarget reveal : node.effectiveReveals()) {
                 if (reveal instanceof BrewingLockTarget brewingLock) {
-                    nextRevealers.computeIfAbsent(Match.of(brewingLock), id -> new ArrayList<>()).add(nodeId);
+                    for (Match match : matchesOf(brewingLock)) {
+                        nextRevealers.computeIfAbsent(match, id -> new ArrayList<>()).add(nodeId);
+                    }
                 }
             }
         }
@@ -95,6 +93,15 @@ public final class ResearchBrewingIndex {
             frozen.put(entry.getKey(), List.copyOf(entry.getValue()));
         }
         matchRevealers = Map.copyOf(frozen);
+    }
+
+    /** §98: one key per item the lock's ingredient selector stands for. */
+    public static List<Match> matchesOf(BrewingLockTarget lock) {
+        List<Match> out = new ArrayList<>();
+        for (ResourceLocation ingredient : lock.ingredients()) {
+            out.add(new Match(ingredient, lock.basePotion(), lock.resultPotion()));
+        }
+        return out;
     }
 
     /** §28.4: every gated (ingredient, base_potion) match (lock-status debug tool enumeration). */

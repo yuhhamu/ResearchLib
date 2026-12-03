@@ -35,7 +35,7 @@ ResearchLib is a **library**. It does **not** come with a research tree. The tre
 - **In-game editor**: operators can edit datapack nodes from the Research Tree screen. Changes are saved to a datapack in the world. Nodes made in a KubeJS script are edited in the script.
 - **World creation**: choose which trees are enabled when you create a world. Change it later with `/research tree`.
 - **Who shares progress**: the whole server (default), each player (config), or each FTB Teams team.
-- **AE2**: autocrafting requests are blocked for locked recipes.
+- **AE2**: autocrafting jobs are refused if any recipe in the plan is locked, whether a player or a machine asked. The Crafting Terminal, Inscriber, Charger, Entropy Manipulator and in-water crafting follow the locks too.
 - **Admin commands**: `/research grant`, `revoke`, `reset`, `query`, `tree`, `locks` (permission level 2).
 
 ## Writing a tree
@@ -145,11 +145,8 @@ Install it on **both the server and the client**.
 
 ## Known Limitations
 
-- Furnaces, blast furnaces and smokers use the research of the player who placed them. If no placer is known (village furnaces, or blocks placed before this mod was installed), locked recipes can't be made in them. Break the block and place it again.
-- Brewing locks always use the server-wide progress, because Minecraft does not tell which player is brewing.
-- AE2: only the requested item is checked. A locked intermediate can still be made as part of an unlocked final item. Requests from Pattern Providers are not checked.
+- Furnaces, blast furnaces, smokers, brewing stands and AE2 machines use the research of the player who placed them. If no placer is known (village furnaces, or blocks placed before this mod was installed), the server-wide progress is used. Items thrown into water for AE2 crafting use the research of the player who threw them.
 - JEI 16 and later are not supported.
-- The default key J is also used by JourneyMap. If both are installed, change one of them in Controls.
 
 ## Reporting Issues
 
@@ -204,7 +201,7 @@ ResearchLib は**ライブラリ**で、研究ツリーは**同梱していま�
 - **ゲーム内エディタ**: OP は研究ツリー画面からデータパックのノードを編集できます。変更はワールド内のデータパックに保存されます。KubeJS で作ったノードはスクリプト側で編集します。
 - **ワールド作成時の選択**: 有効にするツリーをワールド作成画面で選べます。後から `/research tree` で変えられます。
 - **進捗の共有単位**: サーバー全体(既定)、プレイヤーごと(設定)、FTB Teams のチームごと。
-- **AE2**: ロック中のレシピはオートクラフトの要求を止めます。
+- **AE2**: 自動クラフトの計画にロック中のレシピが1つでも含まれていれば、プレイヤーの要求でも機械からの要求でも開始しません。クラフト端末・インスクライバー・チャージャー・エントロピー操作器・水中クラフトもロックに従います。
 - **管理者コマンド**: `/research grant`・`revoke`・`reset`・`query`・`tree`・`locks`(権限レベル2)。
 
 ## ツリーの書き方
@@ -314,11 +311,8 @@ ResearchLibEvents.fireEvent('beds_done', event => {
 
 ## 既知の制限
 
-- かまど・溶鉱炉・燻製器は、設置したプレイヤーの研究状況で判定します。設置者が分からないもの(村のかまどや、このMODを入れる前に置いたもの)では、ロック中のレシピは作れません。壊して置き直してください。
-- 醸造のロックは、常にサーバー全体の進捗で判定します。Minecraft が「誰が醸造しているか」を渡さないためです。
-- AE2: 判定するのは要求したアイテムだけです。ロック中の中間素材でも、解禁済みの最終成果物の材料としてなら作れてしまいます。Pattern Provider からの要求は判定しません。
+- かまど・溶鉱炉・燻製器・醸造台・AE2 の機械は、設置したプレイヤーの研究状況で判定します。設置者が分からないもの(村のかまどや、このMODを入れる前に置いたもの)は、サーバー全体の進捗で判定します。AE2 の水中クラフトに投げ込んだアイテムは、投げたプレイヤーの研究状況で判定します。
 - JEI 16 以降には対応していません。
-- 既定のキー J は JourneyMap と重なります。両方入れる場合は、操作設定でどちらかを変えてください。
 
 ## 不具合の報告
 

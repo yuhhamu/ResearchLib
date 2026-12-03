@@ -352,13 +352,13 @@ public final class VanillaActionLocks {
         }
     }
 
-    /** Remembers who threw piglin currency, so {@code PiglinAiMixin} can refuse it per player. */
+    /**
+     * Remembers who threw an item: {@code PiglinAiMixin} refuses piglin currency per player, and
+     * §98 AE2 in-world transforms ({@code AE2Machines}) use the thrower's research.
+     */
     @SubscribeEvent
     public static void onToss(ItemTossEvent event) {
-        ItemEntity item = event.getEntity();
-        if (enabled(PIGLIN_BARTERING) && item.getItem().isPiglinCurrency()) {
-            item.getPersistentData().putUUID(THROWER_KEY, event.getPlayer().getUUID());
-        }
+        event.getEntity().getPersistentData().putUUID(THROWER_KEY, event.getPlayer().getUUID());
     }
 
     // ------------------------------------------------------------------ drops / pickup

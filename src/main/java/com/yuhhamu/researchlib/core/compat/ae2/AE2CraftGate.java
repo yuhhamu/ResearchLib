@@ -1,65 +1,116 @@
 package com.yuhhamu.researchlib.core.compat.ae2;
 
+import appeng.api.crafting.IPatternDetails;
+import appeng.api.networking.IGridNode;
+import appeng.api.networking.crafting.ICraftingPlan;
+import appeng.api.networking.security.IActionHost;
+import appeng.api.networking.security.IActionSource;
+import appeng.api.stacks.GenericStack;
+import appeng.crafting.pattern.AECraftingPattern;
+import appeng.crafting.pattern.AESmithingTablePattern;
+import appeng.crafting.pattern.AEStonecuttingPattern;
+import appeng.parts.AEBasePart;
+import com.yuhhamu.researchlib.core.compat.whoputitthere.WhoPutItTherePlacerLookup;
+import com.yuhhamu.researchlib.core.progress.DefaultScopeResolver;
+import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
 import com.yuhhamu.researchlib.core.recipe.ResearchLockedRecipeSupport;
 import com.yuhhamu.researchlib.core.recipe.ResearchRecipeIndex;
-import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
+import com.yuhhamu.researchlib.mixin.AECraftingPatternAccessor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The craft-gating decision consulted from {@code CraftConfirmMenuMixin} (design doc §12.8 Phase 3,
- * 2026-08-15). Unlike the vanilla-station gates (§12.5/§12.6), AE2's ME crafting terminal / pattern
- * terminal never crafts through a {@link net.minecraft.world.item.crafting.Recipe} lookup on a
- * per-request basis the way a vanilla menu's result slot does - it plans and submits a
- * {@code ICraftingPlan} keyed by the requested {@code AEKey} (an item/fluid identity, not a recipe
- * id). This gate therefore works backwards from "what item is being requested" to "is there a
- * research-gated recipe that produces this item, and if so is it unlocked" via
- * {@link ResearchRecipeIndex#findGatedRecipeForResultItem} - deliberately scoped to just the
- * immediately requested item (not a full walk of the plan's intermediate sub-crafts, which would
- * require reaching into {@code ICraftingPlan}'s internal structure); this mirrors the same
- * single-recipe-lookup scope every other craft gate in this project uses (crafting table, furnace
- * family, stonecutter, smithing table all only ever gate the one recipe directly being invoked).
+ * AE2 craft gating (design doc §12.8 Phase 3; rewritten in §98, 2026-12-04).
  *
- * <h3>§81 (2026-10-31) 既知の制約 - 意図的に塞いでいない穴</h3>
+ * <p>§98: the whole crafting plan is checked, not just the requested item, and for every source -
+ * the terminal ({@code CraftConfirmMenu}) and automation (crafting cards, interfaces, level
+ * emitters, other mods' requesters) all go through {@code CraftingService#submitJob}
+ * ({@code AE2CraftingServiceMixin}). A plan with a locked recipe anywhere in it is refused as a whole
+ * (user decision). Patterns with a recipe are checked by that recipe: crafting, stonecutting and
+ * smithing patterns. Processing patterns have no recipe - the machine they feed is gated by its own
+ * gate (furnaces, the Inscriber and Charger, ...).</p>
  *
- * <p>以下は「仕様上の限界」として明記するもので、バグ報告として再度上がってこないように
- * ここと {@code config} のコメント({@code enable_ae2_crafting_terminal_lock})の両方に残す。
- * 直さない理由は共通して「塞ごうとするとスコープが大きすぎる」こと -
- * {@code ICraftingPlan} の内部構造に深く依存することになり、かつ AE2ネットワーク全体の自動化を
- * 無言で停止させうる。</p>
- *
- * <ol>
- *   <li><b>中間生成物のロックは回避できる.</b> {@link #isLocked} は<b>最終的に要求されたアイテム</b>
- *       のゲート付きレシピしか見ない。中間生成物だけがゲートされていて最終成果物はゲートされて
- *       いない場合、最終成果物を要求すればロックされた中間生成物も含めて丸ごと自動生産される。
- *       厳密に塞ぎたいなら、最終成果物側にも {@code research_lib:recipe} ロックを宣言すること。</li>
- *   <li><b>Pattern Provider / crafting card 付き Export Bus からの自動要求はまったくゲートされない.</b>
- *       このゲートは {@code CraftConfirmMenu#startJob}(= プレイヤーが端末で「開始」を押す経路)
- *       にだけ掛かっている。ネットワーク内部から発行される要求はそのメニューを通らないため、
- *       一度パターンを設定してしまえば研究状態に関係なく動き続ける。</li>
- * </ol>
+ * <p>Whose research: a player request uses that player's scope; an automated request uses the
+ * owner AE2 recorded for the requesting node (the player who placed it), else the WhoPutItThere
+ * placer of its block, else the server-wide progress - the same rule as furnaces.</p>
  */
 public final class AE2CraftGate {
 
-    /**
-     * True if crafting {@code item} via AE2 autocrafting should be blocked for {@code player} right
-     * now: a gated recipe producing {@code item} exists and is not yet unlocked for the player's
-     * scope. An item with no gated recipe at all (the overwhelming majority of AE2-craftable items,
-     * §12.1's opt-in principle) always returns {@code false} here - fail open.
-     */
-    public static boolean isLocked(ServerLevel overworld, ServerPlayer player, Item item) {
-        Optional<ResourceLocation> recipeId = ResearchRecipeIndex.findGatedRecipeForResultItem(
-                overworld.getRecipeManager(), overworld.registryAccess(), item);
-        if (recipeId.isEmpty()) {
+    /** The first locked pattern's output in {@code plan} for {@code scopeKey}, or empty if the plan may run. */
+    public static Optional<GenericStack> lockedOutput(ICraftingPlan plan, ServerLevel level, UUID scopeKey) {
+        if (ResearchRecipeIndex.gatedRecipeIds().isEmpty()) {
+            return Optional.empty();
+        }
+        ServerLevel overworld = level.getServer().overworld();
+        for (IPatternDetails pattern : plan.patternTimes().keySet()) {
+            ResourceLocation recipeId = recipeIdOf(pattern);
+            if (recipeId != null && ResearchRecipeIndex.isGated(recipeId)
+                    && !ResearchLockedRecipeSupport.isRecipeUnlocked(overworld, scopeKey, recipeId)) {
+                return Optional.ofNullable(pattern.getPrimaryOutput());
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The recipe a pattern crafts with, or {@code null} (processing patterns, other mods' patterns). */
+    static ResourceLocation recipeIdOf(IPatternDetails pattern) {
+        if (pattern instanceof AECraftingPattern crafting) {
+            Recipe<?> recipe = ((AECraftingPatternAccessor) (Object) crafting).researchlib$getRecipe();
+            return recipe == null ? null : recipe.getId();
+        }
+        if (pattern instanceof AEStonecuttingPattern stonecutting) {
+            return stonecutting.getRecipeId();
+        }
+        if (pattern instanceof AESmithingTablePattern smithing) {
+            return smithing.getRecipeId();
+        }
+        return null;
+    }
+
+    /** Whose research an AE2 action uses (see the class doc). */
+    public static UUID scopeOf(IActionSource source) {
+        Optional<Player> player = source.player();
+        if (player.isPresent()) {
+            return ResearchScopeResolver.get().resolveScopeKeyForPlayer(player.get().getUUID());
+        }
+        Optional<IActionHost> host = source.machine();
+        if (host.isPresent()) {
+            return scopeOfNode(host.get().getActionableNode());
+        }
+        return DefaultScopeResolver.SERVER_WIDE_KEY;
+    }
+
+    /** The node's AE2 owner, else its block's WhoPutItThere placer, else the server-wide scope. */
+    public static UUID scopeOfNode(IGridNode node) {
+        if (node == null) {
+            return DefaultScopeResolver.SERVER_WIDE_KEY;
+        }
+        UUID owner = node.getOwningPlayerProfileId();
+        if (owner != null) {
+            return ResearchScopeResolver.get().resolveScopeKeyForPlayer(owner);
+        }
+        Object nodeOwner = node.getOwner();
+        BlockEntity blockEntity = nodeOwner instanceof BlockEntity be ? be
+                : nodeOwner instanceof AEBasePart part ? part.getBlockEntity() : null;
+        if (blockEntity != null && blockEntity.getLevel() instanceof ServerLevel serverLevel) {
+            return WhoPutItTherePlacerLookup.placerScopeOf(serverLevel, blockEntity.getBlockPos())
+                    .orElse(DefaultScopeResolver.SERVER_WIDE_KEY);
+        }
+        return DefaultScopeResolver.SERVER_WIDE_KEY;
+    }
+
+    /** Whether {@code recipeId} is locked for {@code scopeKey} (fast exit for ungated recipes). */
+    public static boolean isRecipeLocked(ServerLevel level, UUID scopeKey, ResourceLocation recipeId) {
+        if (recipeId == null || !ResearchRecipeIndex.isGated(recipeId)) {
             return false;
         }
-        UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
-        return !ResearchLockedRecipeSupport.isRecipeUnlocked(overworld, scopeKey, recipeId.get());
+        return !ResearchLockedRecipeSupport.isRecipeUnlocked(level.getServer().overworld(), scopeKey, recipeId);
     }
 
     private AE2CraftGate() {

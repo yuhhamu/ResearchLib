@@ -83,6 +83,9 @@ minecraft {
 mixin {
     add sourceSets.main, "research_lib.refmap.json"
     config "research_lib.mixins.json"
+    // §98 (2026-12-04): AE2 用の設定も jar の MixinConfigs に載せる。以前は runClient/runServer の
+    // 引数でしか読み込まれず、配布 jar では AE2 の Mixin が一度も適用されていなかった(実機で判明)。
+    config "research_lib_ae2.mixins.json"
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }

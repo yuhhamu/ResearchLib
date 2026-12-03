@@ -76,7 +76,7 @@ public final class LockedBrewingCategoryDecorator implements IRecipeCategoryDeco
     private static final int KEY_CACHE_LIMIT = 4096;
 
     /** §81: 1カードが表す「賦活材料 x ベースポーション」の組み合わせ。 */
-    private record BrewKeys(List<ResourceLocation> ingredients, List<Optional<ResourceLocation>> basePotions) {
+    private record BrewKeys(List<ResourceLocation> ingredients, List<Optional<ResourceLocation>> basePotions, Optional<ResourceLocation> resultPotion) {
     }
 
     private static BrewKeys keysOf(IJeiBrewingRecipe recipe) {
@@ -87,7 +87,7 @@ public final class LockedBrewingCategoryDecorator implements IRecipeCategoryDeco
         if (KEY_CACHE.size() >= KEY_CACHE_LIMIT) {
             KEY_CACHE.clear();
         }
-        BrewKeys keys = new BrewKeys(ingredientIds(recipe), basePotionIds(recipe));
+        BrewKeys keys = new BrewKeys(ingredientIds(recipe), basePotionIds(recipe), resultPotionId(recipe));
         KEY_CACHE.put(recipe, keys);
         return keys;
     }
@@ -131,7 +131,7 @@ public final class LockedBrewingCategoryDecorator implements IRecipeCategoryDeco
         BrewKeys keys = keysOf(recipe);
         for (ResourceLocation ingredientId : keys.ingredients()) {
             for (Optional<ResourceLocation> basePotionId : keys.basePotions()) {
-                if (ClientBrewingLockView.isLocked(ingredientId, basePotionId)) {
+                if (ClientBrewingLockView.isLocked(ingredientId, basePotionId, keys.resultPotion())) {
                     return true;
                 }
             }
@@ -154,10 +154,10 @@ public final class LockedBrewingCategoryDecorator implements IRecipeCategoryDeco
         BrewKeys keys = keysOf(recipe);
         for (ResourceLocation ingredientId : keys.ingredients()) {
             for (Optional<ResourceLocation> basePotionId : keys.basePotions()) {
-                if (!ClientBrewingLockView.isLocked(ingredientId, basePotionId)) {
+                if (!ClientBrewingLockView.isLocked(ingredientId, basePotionId, keys.resultPotion())) {
                     continue;
                 }
-                ResourceLocation nodeId = ClientBrewingLockView.blockingNodeFor(ingredientId, basePotionId);
+                ResourceLocation nodeId = ClientBrewingLockView.blockingNodeFor(ingredientId, basePotionId, keys.resultPotion());
                 if (nodeId != null) {
                     return nodeId;
                 }
@@ -196,4 +196,12 @@ public final class LockedBrewingCategoryDecorator implements IRecipeCategoryDeco
         return List.copyOf(ids);
     }
 
+    /** §98: the potion this card makes (a lock with result_potion only matches that output). */
+    private static Optional<ResourceLocation> resultPotionId(IJeiBrewingRecipe recipe) {
+        ItemStack output = recipe.getPotionOutput();
+        if (output.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(ForgeRegistries.POTIONS.getKey(PotionUtils.getPotion(output)));
+    }
 }

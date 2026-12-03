@@ -16,6 +16,8 @@
 - In-game editor for operators, tree selection at world creation, and `/research` admin commands.
 - KubeJS `ResearchLibEvents.fireEvent('name', event => ...)` runs a script when a research completes; the editor can set the event names.
 - Optional support for JEI, FTB Teams, KubeJS and AE2.
+- Brewing locks use the research of the player who placed the brewing stand, can name the result potion, and take item selectors (`#tag`, `@mod`).
+- AE2: autocrafting jobs are refused if any recipe in the plan is locked, for terminal and automated requests alike. The Crafting Terminal, Inscriber, Charger, Entropy Manipulator and in-water crafting follow the locks too.
 - ProbeJS (6.x / 7.x) typings: autocompletion for selectors, recipe filters, action ids, packs, trees and nodes in `ResearchLibEvents.define`, with method descriptions.
 - Requires [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere).
 - No research tree is included. Add one with a datapack, KubeJS or another mod.
@@ -29,6 +31,8 @@
 - レシピ(作業台・かまど類・石切台・鍛冶台・醸造台)、機械のレシピの種類、アイテムとブロック、組み込みの41種類の行動のロック。
 - OP 向けのゲーム内エディタ、ワールド作成時のツリー選択、管理者コマンド `/research`。
 - KubeJS の `ResearchLibEvents.fireEvent('名前', event => ...)` で、研究完了時にスクリプトを動かせます。イベント名はエディタで設定できます。
+- 醸造のロックは醸造台を設置したプレイヤーの研究で判定し、結果のポーションも指定でき、材料に `#タグ`・`@MOD` も使えます。
+- AE2: 自動クラフトの計画にロック中のレシピが1つでもあれば、端末からでも自動要求でも開始しません。クラフト端末・インスクライバー・チャージャー・エントロピー操作器・水中クラフトもロックに従います。
 - ProbeJS(6.x / 7.x)の型定義: `ResearchLibEvents.define` で指定・レシピフィルタ・行動ID・パック・ツリー・ノードが補完され、メソッドの説明も表示されます。
 - JEI・FTB Teams・KubeJS・AE2 との任意連携。
 - 前提MOD: [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere)。

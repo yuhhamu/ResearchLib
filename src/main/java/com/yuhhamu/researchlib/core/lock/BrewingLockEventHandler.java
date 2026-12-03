@@ -15,7 +15,8 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.server.ServerLifecycleHooks;
 import net.minecraftforge.registries.ForgeRegistries;
 
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Native implementation of {@code research_lib:brewing} (design doc §24.2.1), confirmed via
@@ -32,7 +33,9 @@ import java.util.Optional;
  * its only field is the {@code stacks} item list (confirmed via {@code javap}: the event's
  * constructor takes only a {@code NonNullList<ItemStack>}, and {@code
  * ForgeEventFactory#onPotionAttemptBrew} which constructs/posts it is likewise only ever called
- * with that list, never a level or position). This rules out both a per-player scope (no {@code
+ * with that list, never a level or position). [§98 (2026-12-04): superseded - the stand's position now
+ * comes from the serverTick context set by BrewingStandBlockEntityMixin, and the stand uses its
+ * placer's research; the text below is the original reasoning.] This rules out both a per-player scope (no {@code
  * Player} to resolve from, unlike {@link ElementLockEventHandler}/most of {@link
  * ActionLockEventHandler}) and a block-placer scope via WhoPutItThere (§66; formerly ResearchLib's
  * own {@code MachineScopeRegistry}) - that lookup is keyed by {@code BlockPos}, but nothing in this
@@ -56,39 +59,15 @@ public final class BrewingLockEventHandler {
         if (!ResearchLibServerConfig.enableBrewingLock()) {
             return;
         }
-        ItemStack ingredientStack = event.getItem(INGREDIENT_SLOT);
-        if (ingredientStack.isEmpty()) {
-            return;
+        List<ItemStack> items = new ArrayList<>(event.getLength());
+        for (int i = 0; i < event.getLength(); i++) {
+            items.add(event.getItem(i));
         }
-        ResourceLocation ingredientId = ForgeRegistries.ITEMS.getKey(ingredientStack.getItem());
-        if (ingredientId == null) {
-            return;
-        }
-
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server == null) {
-            // Fail open (§12.1's established principle): no server context yet, nothing to gate against.
-            return;
-        }
-        ServerLevel overworld = server.overworld();
-
-        // §24.2.1: OR-across-bottle-slots - any one of the three potion bottles matching this
-        // lock's ingredient(+base_potion) is enough to cancel the whole brew attempt.
-        for (int slot = 0; slot < BOTTLE_SLOT_COUNT; slot++) {
-            ItemStack bottleStack = event.getItem(slot);
-            if (bottleStack.isEmpty()) {
-                continue;
-            }
-            Potion potion = PotionUtils.getPotion(bottleStack);
-            Optional<ResourceLocation> basePotion = Optional.ofNullable(ForgeRegistries.POTIONS.getKey(potion));
-            if (BrewingLockSupport.isBrewLocked(overworld, DefaultScopeResolver.SERVER_WIDE_KEY, ingredientId, basePotion)) {
-                // §81 (2026-10-31): ここに到達したということは Mixin の isBrewable ゲートが
-                // 止められなかった(= 燃料と400tickを既に消費した)ということ。Mixin が一度も
-                // 動いていない環境なら一度だけ WARN を出す。詳細は warnIfBrewableGateMissing。
-                BrewingLockSupport.warnIfBrewableGateMissing();
-                event.setCanceled(true);
-                return;
-            }
+        // §98: same decision as the isBrewable gate (placer scope via the serverTick context).
+        if (BrewingLockSupport.isStandLocked(items)) {
+            // §81: reaching this point means the isBrewable gate did not stop the stand first.
+            BrewingLockSupport.warnIfBrewableGateMissing();
+            event.setCanceled(true);
         }
     }
 

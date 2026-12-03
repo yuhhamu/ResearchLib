@@ -4,8 +4,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.yuhhamu.researchlib.ResearchLib;
 import com.yuhhamu.researchlib.core.data.StrictOptionalFieldCodec;
+import com.yuhhamu.researchlib.core.spec.ItemSpec;
+import com.yuhhamu.researchlib.core.spec.SpecResolver;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -22,12 +25,16 @@ import java.util.Optional;
  * when present, this lock only matches a bottle slot (indices 0-2) whose current potion ({@code
  * PotionUtils#getPotion}) equals it; when absent, this lock matches on {@code ingredient} alone
  * regardless of what potion is already in the bottle (e.g. gating "any use of ghast tears in
- * brewing" broadly, not just the awkward-potion base case). {@code result_potion} (optional) is
- * purely display/tooltip metadata (the potion this combination is expected to produce) and never
- * participates in matching - see {@link ResearchBrewingIndex.Match}, which deliberately excludes
- * it.</p>
+ * brewing" broadly, not just the awkward-potion base case). {@code result_potion} (optional) - when
+ * present, the lock only matches a brew whose output is that potion.</p>
+ *
+ * <p>§98 (2026-12-04): {@code ingredient} is an item selector like every other §96 item field
+ * ({@code minecraft:ghast_tear}, {@code #forge:dusts/glowstone}, {@code @create}, {@code /regex/});
+ * {@link #ingredients()} resolves it. {@code result_potion} now takes part in matching (it used
+ * to be display-only, which made the 3-argument {@code lockBrewing(ingredient, input, output)} lock
+ * every output of that ingredient + input pair).</p>
  */
-public record BrewingLockTarget(ResourceLocation ingredient, Optional<ResourceLocation> basePotion, Optional<ResourceLocation> resultPotion) implements LockTarget {
+public record BrewingLockTarget(ItemSpec ingredient, Optional<ResourceLocation> basePotion, Optional<ResourceLocation> resultPotion) implements LockTarget {
 
     /**
      * §81 (2026-10-31): {@code base_potion}/{@code result_potion} を §52 の
@@ -38,13 +45,18 @@ public record BrewingLockTarget(ResourceLocation ingredient, Optional<ResourceLo
      * 壊れたデータは既定値に化けるのではなくノードごとエラーで落とすのが §52 の規律。
      */
     public static final Codec<BrewingLockTarget> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ResourceLocation.CODEC.fieldOf("ingredient").forGetter(BrewingLockTarget::ingredient),
+            ElementLockTarget.SPEC_CODEC.fieldOf("ingredient").forGetter(BrewingLockTarget::ingredient),
             StrictOptionalFieldCodec.of(ResourceLocation.CODEC, "base_potion").forGetter(BrewingLockTarget::basePotion),
             StrictOptionalFieldCodec.of(ResourceLocation.CODEC, "result_potion").forGetter(BrewingLockTarget::resultPotion)
     ).apply(instance, BrewingLockTarget::new));
 
     public static final LockTargetType<BrewingLockTarget> TYPE =
             LockTargets.register(new ResourceLocation(ResearchLib.MODID, "brewing"), CODEC);
+
+    /** §98: the item ids {@link #ingredient} stands for right now. */
+    public List<ResourceLocation> ingredients() {
+        return SpecResolver.items(List.of(ingredient));
+    }
 
     @Override
     public LockTargetType<?> type() {

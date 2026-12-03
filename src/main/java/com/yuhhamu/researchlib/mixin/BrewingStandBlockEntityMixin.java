@@ -2,24 +2,17 @@ package com.yuhhamu.researchlib.mixin;
 
 import com.yuhhamu.researchlib.config.ResearchLibServerConfig;
 import com.yuhhamu.researchlib.core.lock.BrewingLockSupport;
-import com.yuhhamu.researchlib.core.lock.ResearchBrewingIndex;
-import com.yuhhamu.researchlib.core.progress.DefaultScopeResolver;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import java.util.Optional;
 
 /**
  * §73.14 (2026-09-12): makes a {@code research_lib:brewing} lock <b>visible</b>, on top of the
@@ -48,16 +41,24 @@ import java.util.Optional;
  * confirmed with {@code javap -p} against the pinned Forge 47.4.6 official-mapped jar:
  * {@code private static boolean isBrewable(NonNullList<ItemStack>)}.</p>
  *
- * <p>Scope: the same server-wide approximation the event handler documents - {@code isBrewable} is
- * static and carries no player, and while a {@code BlockPos} would be reachable from the block
- * entity, the gate must agree with the event handler's decision or the two would disagree on the
- * same brew.</p>
+ * <p>Scope, §98 (2026-12-04): {@code serverTick} is wrapped so both gates know which stand is
+ * ticking ({@link BrewingLockSupport#enterStand}); the stand then uses its placer's research, like
+ * furnaces. {@code isBrewable} and the {@code PotionBrewEvent} handler share
+ * {@link BrewingLockSupport#isStandLocked}, so they always agree.</p>
  */
 @Mixin(BrewingStandBlockEntity.class)
 public abstract class BrewingStandBlockEntityMixin {
 
-    private static final int RESEARCHLIB_INGREDIENT_SLOT = 3;
-    private static final int RESEARCHLIB_BOTTLE_SLOT_COUNT = 3;
+    /** §98: tell the gates which stand is ticking (placer scope). */
+    @Inject(method = "serverTick", at = @At("HEAD"))
+    private static void researchlib$enterStand(Level level, BlockPos pos, BlockState state, BrewingStandBlockEntity stand, CallbackInfo ci) {
+        BrewingLockSupport.enterStand(level, pos);
+    }
+
+    @Inject(method = "serverTick", at = @At("RETURN"))
+    private static void researchlib$exitStand(Level level, BlockPos pos, BlockState state, BrewingStandBlockEntity stand, CallbackInfo ci) {
+        BrewingLockSupport.exitStand();
+    }
 
     @Inject(
             method = "isBrewable(Lnet/minecraft/core/NonNullList;)Z",
@@ -65,52 +66,14 @@ public abstract class BrewingStandBlockEntityMixin {
             cancellable = true
     )
     private static void researchlib$gateIsBrewable(NonNullList<ItemStack> items, CallbackInfoReturnable<Boolean> cir) {
-        // §81 (2026-10-31): Mixin が適用されたことの記録。BrewingLockEventHandler は
-        // PotionBrewEvent.Pre のキャンセルが doBrew 到達後であることを知っているので、この
-        // フラグが立っていなければ「Mixin が効いていない環境」と判断して一度だけ WARN を出す。
+        // §81: records that the mixin applied (see BrewingLockSupport#warnIfBrewableGateMissing).
         BrewingLockSupport.markBrewableGateActive();
         if (!ResearchLibServerConfig.enableBrewingLock()) {
             return;
         }
-        // §81: ホットパスの早期リターン。isBrewable は醸造台ごとに毎tick呼ばれるため、以前は
-        // 材料スロットが空でなければ必ずボトル3本分の PotionUtils#getPotion(NBT読み＋
-        // レジストリ解決)が走っていた。研究ノードが醸造ロックを1件も宣言していない(=大半の
-        // modpack)なら、ここで即座に抜ける。
-        if (ResearchBrewingIndex.gatedMatches().isEmpty()) {
-            return;
-        }
-        if (items.size() <= RESEARCHLIB_INGREDIENT_SLOT) {
-            return;
-        }
-        ItemStack ingredientStack = items.get(RESEARCHLIB_INGREDIENT_SLOT);
-        if (ingredientStack.isEmpty()) {
-            return;
-        }
-        ResourceLocation ingredientId = ForgeRegistries.ITEMS.getKey(ingredientStack.getItem());
-        if (ingredientId == null) {
-            return;
-        }
-        // §81: 材料IDがゲート対象集合に入っていなければ、ボトルのポーションを一切読まずに抜ける。
-        if (!ResearchBrewingIndex.isGatedIngredient(ingredientId)) {
-            return;
-        }
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server == null) {
-            // Fail open (§12.1): no server context, nothing to gate against.
-            return;
-        }
-        ServerLevel overworld = server.overworld();
-        for (int slot = 0; slot < RESEARCHLIB_BOTTLE_SLOT_COUNT && slot < items.size(); slot++) {
-            ItemStack bottleStack = items.get(slot);
-            if (bottleStack.isEmpty()) {
-                continue;
-            }
-            Potion potion = PotionUtils.getPotion(bottleStack);
-            Optional<ResourceLocation> basePotion = Optional.ofNullable(ForgeRegistries.POTIONS.getKey(potion));
-            if (BrewingLockSupport.isBrewLocked(overworld, DefaultScopeResolver.SERVER_WIDE_KEY, ingredientId, basePotion)) {
-                cir.setReturnValue(false);
-                return;
-            }
+        // §81 hot-path early returns live in isStandLocked (no gated brewing lock / ingredient not gated).
+        if (BrewingLockSupport.isStandLocked(items)) {
+            cir.setReturnValue(false);
         }
     }
 }

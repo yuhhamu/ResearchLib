@@ -5,7 +5,13 @@
   "compatibilityLevel": "JAVA_17",
   "remap": false,
   "mixins": [
-    "CraftConfirmMenuMixin"
+    "AE2CraftingServiceMixin",
+    "AECraftingPatternAccessor",
+    "AE2CraftingTermMenuMixin",
+    "AE2InscriberMixin",
+    "AE2ChargerMixin",
+    "AE2EntropyManipulatorMixin",
+    "AE2TransformLogicMixin"
   ],
   "client": [],
   "server": [],
