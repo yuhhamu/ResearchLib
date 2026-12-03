@@ -183,6 +183,13 @@ dependencies {
     // 探すため、下記の3要素形が正しい。この形でfg.deobf()も含め解決・コンパイル成功を確認済み。
     compileOnly fg.deobf("blank:whoputitthere:0.1.0")
 
+    // ProbeJS(任意、design doc §97、2026-12-03): 型定義(補完)のためだけにcompileOnly。1.20.1は
+    // Modrinthが7.x(moe.wolfgirl.probejs)、CurseForgeが6.x(com.probejs)とAPIが別系統なので両方に
+    // 対してコンパイルする(core.compat.probejsが導入中の系統だけを選んで使う)。jarはlibs/に置く。
+    // 同じnameだとGradleが新しい版の1つに寄せてしまうため、版をnameに含めて別物として解決させる。
+    compileOnly fg.deobf("blank:probejs-7.0.0:forge")
+    compileOnly fg.deobf("blank:probejs-6.0.1:forge")
+
     // Mixin導入(design doc §12.5、2026-08-14): refmap生成用アノテーションプロセッサ。Mixin本体は
     // Forge本体が既にランタイムに含んでいるため、ここではAP(コンパイル時)のみを追加する。
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'

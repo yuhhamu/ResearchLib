@@ -1,5 +1,6 @@
 package com.yuhhamu.researchlib.core.compat.kubejs;
 
+import dev.latvian.mods.kubejs.typings.Info;
 import com.google.gson.JsonElement;
 import com.yuhhamu.researchlib.core.event.ResearchNodeFireEventEffectEvent;
 import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
@@ -26,6 +27,7 @@ import java.util.List;
  * <p>名前は {@code data} の {@code "event"}(文字列)、または {@code data} そのものが文字列ならその値。
  * 名前を付けずに {@code ResearchLibEvents.fireEvent(event => ...)} と書くと、すべての fire_event を受け取る。</p>
  */
+@Info("A research_lib:fire_event unlock effect ran. ResearchLibEvents.fireEvent('name', event => ...) gets one name; without a name, every event.")
 public class FireEventEventJS extends EventJS {
 
     private final ResearchNodeFireEventEffectEvent event;
@@ -62,36 +64,43 @@ public class FireEventEventJS extends EventJS {
 
     /** The event name (see {@link #nameOf}), or {@code null} when it has none. */
     @Nullable
+    @Info("The event name, or null when it has none.")
     public String getName() {
         return name;
     }
 
     /** ID of the research node that was unlocked. */
+    @Info("Id of the research node that was unlocked.")
     public String getNodeId() {
         return event.nodeId().toString();
     }
 
     /** The scope that unlocked it (team / server-wide / player UUID, design doc §6.5). */
+    @Info("The scope that unlocked it: a team, the whole server or a player UUID.")
     public String getScopeKey() {
         return event.scopeKey().toString();
     }
 
     /** The {@code data} of the effect as a plain JS value (object, array, string, number), or {@code null}. */
     @Nullable
+    @Info("The effect's data as a plain JS value, or null.")
     public Object getData() {
         JsonElement data = event.data();
         return data == null || data.isJsonNull() ? null : JsonIO.toObject(data);
     }
 
+    @Info("The level the research was unlocked in.")
     public ServerLevel getLevel() {
         return event.level();
     }
 
+    @Info("The server.")
     public MinecraftServer getServer() {
         return event.level().getServer();
     }
 
     /** Online players that share the unlocking scope (everyone online when progress is server-wide). */
+    @Info("Online players in the unlocking scope (everyone online when progress is server-wide).")
     public List<ServerPlayer> getPlayers() {
         List<ServerPlayer> out = new ArrayList<>();
         for (ServerPlayer player : getServer().getPlayerList().getPlayers()) {

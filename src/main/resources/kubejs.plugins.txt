@@ -2,3 +2,6 @@
 # この行はKubeJS自身のプラグイン検出コードからしか読まれない。KubeJS未導入時はこのファイル自体が
 # 読まれることはなく、ResearchLibKubeJSPluginクラスもJVMにロードされない。
 com.yuhhamu.researchlib.core.compat.kubejs.ResearchLibKubeJSPlugin
+
+# §97: ProbeJS typings (only with ProbeJS installed; picks the 6.x or 7.x API itself)
+com.yuhhamu.researchlib.core.compat.probejs.ProbeJSCompatPlugin probejs

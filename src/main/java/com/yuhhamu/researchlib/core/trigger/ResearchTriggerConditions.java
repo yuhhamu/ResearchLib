@@ -35,6 +35,11 @@ public final class ResearchTriggerConditions {
             TriggerConditionType::codec
     );
 
+    /** Every registered type id (§97: ProbeJS typings). */
+    public static java.util.Set<ResourceLocation> typeIds() {
+        return java.util.Set.copyOf(TYPES.keySet());
+    }
+
     public static <T extends ResearchTriggerCondition> TriggerConditionType<T> register(ResourceLocation id, Codec<T> codec) {
         TriggerConditionType<T> type = new TriggerConditionType<>(id, codec);
         TriggerConditionType<?> existing = TYPES.putIfAbsent(id, type);

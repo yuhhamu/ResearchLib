@@ -36,6 +36,11 @@ public final class ResearchUnlockEffects {
             UnlockEffectType::codec
     );
 
+    /** Every registered type id (§97: ProbeJS typings). */
+    public static java.util.Set<ResourceLocation> typeIds() {
+        return java.util.Set.copyOf(TYPES.keySet());
+    }
+
     public static <T extends ResearchUnlockEffect> UnlockEffectType<T> register(ResourceLocation id, Codec<T> codec) {
         UnlockEffectType<T> type = new UnlockEffectType<>(id, codec);
         UnlockEffectType<?> existing = TYPES.putIfAbsent(id, type);

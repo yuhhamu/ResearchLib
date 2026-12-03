@@ -1,5 +1,6 @@
 package com.yuhhamu.researchlib.core.compat.kubejs;
 
+import dev.latvian.mods.kubejs.typings.Info;
 import com.yuhhamu.researchlib.core.lock.ActionLockSupport;
 import com.yuhhamu.researchlib.core.progress.ResearchProgressStore;
 import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
@@ -22,11 +23,13 @@ import java.util.UUID;
  * <p>スクリプト側から緩い形式の文字列が渡されることを前提に、ID解析に失敗した場合は例外を投げず
  * 「未追跡として扱う」(アンロック済み扱い/通貨0)側に倒す。</p>
  */
+@Info("ResearchLib queries for server scripts. Bad ids count as not tracked (unlocked / 0).")
 public final class ResearchLibJS {
 
     public static final ResearchLibJS INSTANCE = new ResearchLibJS();
 
     /** {@code player}がそのレシピをアンロック済みか(そもそも研究対象外のレシピなら常にtrue)。 */
+    @Info("Whether the player's scope has unlocked this recipe. Recipes no research locks are always unlocked.")
     public boolean isRecipeUnlocked(ServerPlayer player, String recipeId) {
         ResourceLocation id = ResourceLocation.tryParse(recipeId);
         if (id == null) {
@@ -37,6 +40,7 @@ public final class ResearchLibJS {
     }
 
     /** 明示的なスコープキー(design doc §6.5)を指定してレシピのアンロック状態を調べる版。 */
+    @Info("isRecipeUnlocked for an explicit scope key.")
     public boolean isRecipeUnlockedForScope(ServerPlayer contextPlayer, String scopeKeyString, String recipeId) {
         ResourceLocation id = ResourceLocation.tryParse(recipeId);
         UUID scopeKey = parseUuid(scopeKeyString);
@@ -47,6 +51,7 @@ public final class ResearchLibJS {
     }
 
     /** {@code player}のスコープが研究ノード自体をアンロック済みか(通貨経由/トリガー経由問わず)。 */
+    @Info("Whether the player's scope has unlocked this node.")
     public boolean isNodeUnlocked(ServerPlayer player, String nodeId) {
         ResourceLocation id = ResourceLocation.tryParse(nodeId);
         if (id == null) {
@@ -62,6 +67,7 @@ public final class ResearchLibJS {
      * 返す想定だったAPI)を撤廃し、ノード単位で問い合わせる形に置き換えた(design doc §6.3・§6.9 -
      * Factorio同様、進捗は技術＝ノードごとに個別保持され、他のノードには一切流用されない)。
      */
+    @Info("Progress of this currency put into this node by the player's scope (0 if none).")
     public long getNodeProgress(ServerPlayer player, String nodeId, String currencyId) {
         ResourceLocation nId = ResourceLocation.tryParse(nodeId);
         ResourceLocation cId = ResourceLocation.tryParse(currencyId);
@@ -77,6 +83,7 @@ public final class ResearchLibJS {
      * {@code player}が現在選択中の研究ノードにおける{@code currencyId}進捗(未選択なら0)。
      * Factorioの「現在アクティブな研究の進捗」に相当する簡易版({@link #getNodeProgress}の糖衣)。
      */
+    @Info("Progress of this currency in the player's current research (0 if none).")
     public long getCurrentResearchProgress(ServerPlayer player, String currencyId) {
         ResourceLocation cId = ResourceLocation.tryParse(currencyId);
         if (cId == null) {
@@ -94,6 +101,7 @@ public final class ResearchLibJS {
      * (このメソッドの利用文脈では「ロックされていない」が安全側のデフォルト)。実際にどのForgeイベントを
      * キャンセルするかはModpack制作者自身のKubeJSスクリプト側の責務(§14.8のハイブリッド方式Tier2)。
      */
+    @Info("Whether this action is locked for the player's scope. Actions no research locks are never locked.")
     public boolean isActionLocked(ServerPlayer player, String actionId) {
         ResourceLocation id = ResourceLocation.tryParse(actionId);
         if (id == null) {
@@ -104,6 +112,7 @@ public final class ResearchLibJS {
     }
 
     /** {@code player}の解決済みスコープキー(design doc §6.5)を文字列で返す。スクリプト側で独自データをキー付けする用途向け。 */
+    @Info("The player's scope key, e.g. to key your own data.")
     public String getScopeKey(ServerPlayer player) {
         return ResearchScopeResolver.get().resolveScopeKey(player).toString();
     }

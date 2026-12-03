@@ -5,7 +5,7 @@ Factorio 型の研究(テクノロジーツリー+サイエンスパック)を M
 
 - mod_id: `research_lib` / package: `com.yuhhamu.researchlib` / License: MIT
 - 必須依存: [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere)(`libs/whoputitthere-0.1.0.jar` を compileOnly で参照)
-- 任意連携: JEI 15.x、FTB Teams 2001.x、KubeJS 2001.x、AE2 15.x
+- 任意連携: JEI 15.x、FTB Teams 2001.x、KubeJS 2001.x、AE2 15.x、ProbeJS 6.x/7.x(補完のみ)
 - 設計書: Claude Project「MCMod開発」の `claude/ResearchLib-design.md`
 
 ## 書式
@@ -13,6 +13,8 @@ Factorio 型の研究(テクノロジーツリー+サイエンスパック)を M
 研究ツリーとノードは KubeJS(`ResearchLibEvents.define`)かデータパックの JSON で書く。JSON の形は
 `core/spec/NodeFormat` が公開形式 ⇔ 内部形式(コーデックが読む形)を変換する。レシピ・アイテムの指定は
 KubeJS と同じ(`core/spec/RecipeFilter`・`ItemSpec`)。詳しくは `CURSEFORGE.md` の「Writing a tree」と設計書 §96。
+ProbeJS 用の型定義は `core/compat/probejs`(設計書 §97)。コンパイルには `libs/probejs-7.0.0-forge.jar` と
+`libs/probejs-6.0.1-forge.jar` が必要(GPLv3 のため git には入れない。Modrinth / CurseForge から取得して置く)。
 
 ## フォルダ
 

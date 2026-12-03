@@ -25,6 +25,7 @@ ResearchLib is a **library**. It does **not** come with a research tree. The tre
 ### For pack makers
 
 - **KubeJS or datapacks**: write trees in a KubeJS server script, or as JSON files in a datapack. Both use the same names, and recipes, items and blocks are picked the KubeJS way (see below).
+- **ProbeJS**: with [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs) (6.x or 7.x), VS Code suggests item and block selectors, recipe filter keys, action ids, packs, trees and nodes in `ResearchLibEvents.define`, with a short description for each method. Run `/probejs dump` with a world open.
 - **What a node needs**: prerequisites, a science pack cost, or a trigger (craft, pick up, mine, kill, place, smelt, or enter a dimension). Nodes can have levels, including infinite research.
 - **What a node can lock**:
   - recipes in the crafting table, furnaces, stonecutter, smithing table and brewing stand, and recipes of machines from other mods
@@ -131,6 +132,7 @@ Trees: `.name()` `.icon()` `.enabled(false)` `.dependencies(ids)` / `name` `icon
   - [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) (15.x) — optional
   - [FTB Teams](https://www.curseforge.com/minecraft/mc-mods/ftb-teams-forge) (2001.x) — optional
   - [KubeJS](https://www.curseforge.com/minecraft/mc-mods/kubejs) (2001.x) — optional
+  - [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs) (6.x or 7.x) — optional, script autocompletion
   - [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) (15.x) — optional
 
 Install it on **both the server and the client**.
@@ -192,6 +194,7 @@ ResearchLib は**ライブラリ**で、研究ツリーは**同梱していま�
 ### パック制作者向け
 
 - **KubeJS でもデータパックでも**: ツリーは KubeJS のサーバースクリプトでも、データパックの JSON でも書けます。どちらも同じ名前で書け、レシピ・アイテム・ブロックの指定は KubeJS と同じ書き方です(下記)。
+- **ProbeJS**: [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs)(6.x または 7.x)を入れると、VS Code で `ResearchLibEvents.define` のアイテム・ブロックの指定、レシピフィルタの項目、行動ID、パック、ツリー、ノードが候補に出て、各メソッドの短い説明も表示されます。ワールドを開いて `/probejs dump` を実行してください。
 - **研究に必要なもの**: 前提、サイエンスパックのコスト、またはトリガー(作る・拾う・掘る・倒す・置く・製錬する・ディメンションに入る)。レベル制や無限研究も作れます。
 - **ロックできるもの**:
   - 作業台・かまど類・石切台・鍛冶台・醸造台のレシピと、他MODの機械のレシピ
@@ -298,6 +301,7 @@ ResearchLibEvents.fireEvent('beds_done', event => {
   - [JEI](https://www.curseforge.com/minecraft/mc-mods/jei)(15.x、任意)
   - [FTB Teams](https://www.curseforge.com/minecraft/mc-mods/ftb-teams-forge)(2001.x、任意)
   - [KubeJS](https://www.curseforge.com/minecraft/mc-mods/kubejs)(2001.x、任意)
+  - [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs)(6.x / 7.x、任意。スクリプトの補完)
   - [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2)(15.x、任意)
 
 **サーバーとクライアントの両方**に入れてください。

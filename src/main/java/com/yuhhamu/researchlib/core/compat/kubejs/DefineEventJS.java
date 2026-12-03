@@ -1,5 +1,6 @@
 package com.yuhhamu.researchlib.core.compat.kubejs;
 
+import dev.latvian.mods.kubejs.typings.Info;
 import com.google.gson.JsonElement;
 import com.yuhhamu.researchlib.core.spec.ScriptDefinitions;
 import dev.latvian.mods.kubejs.event.EventJS;
@@ -27,6 +28,7 @@ import java.util.Set;
  * })
  * }</pre>
  */
+@Info("Defines research trees and nodes from a server script. Runs on every data reload.")
 public class DefineEventJS extends EventJS {
 
     private final Map<ResourceLocation, NodeBuilderJS> nodes = new LinkedHashMap<>();
@@ -35,6 +37,7 @@ public class DefineEventJS extends EventJS {
     private final Set<ResourceLocation> removedTrees = new LinkedHashSet<>();
 
     /** Starts (or continues) a research tree. A tree with the id of a datapack tree replaces it. */
+    @Info("Starts or continues a research tree. A tree with the id of a datapack tree replaces it.")
     public TreeBuilderJS tree(String id) {
         ResourceLocation rl = new ResourceLocation(id);
         removedTrees.remove(rl);
@@ -42,6 +45,7 @@ public class DefineEventJS extends EventJS {
     }
 
     /** Starts (or continues) a research node. A node with the id of a datapack node replaces it. */
+    @Info("Starts or continues a research node. A node with the id of a datapack node replaces it.")
     public NodeBuilderJS node(String id) {
         ResourceLocation rl = new ResourceLocation(id);
         removedNodes.remove(rl);
@@ -49,6 +53,7 @@ public class DefineEventJS extends EventJS {
     }
 
     /** Removes a node defined by a datapack (or earlier in a script). */
+    @Info("Removes a node defined by a datapack or earlier in a script.")
     public void remove(String nodeId) {
         ResourceLocation rl = new ResourceLocation(nodeId);
         nodes.remove(rl);
@@ -56,6 +61,7 @@ public class DefineEventJS extends EventJS {
     }
 
     /** Removes a tree defined by a datapack (or earlier in a script). */
+    @Info("Removes a tree defined by a datapack or earlier in a script.")
     public void removeTree(String treeId) {
         ResourceLocation rl = new ResourceLocation(treeId);
         trees.remove(rl);
