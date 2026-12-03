@@ -244,8 +244,13 @@ public record SaveEditorDataPacket(List<EditorSyncPacket.NodeEntry> upserts, Lis
         PackRepository repo = server.getPackRepository();
         repo.reload();
         List<String> selected = new ArrayList<>(new LinkedHashSet<>(repo.getSelectedIds()));
+        // §95: the editor pack always goes last (= highest priority). It used to be appended only when it
+        // was not selected yet, so a world datapack enabled after it that defines the same node kept
+        // winning and an edit "saved" fine but never took effect (seen in-game: a fire_event added in the
+        // editor did not fire because the node's own datapack sat above research_lib_editor).
+        selected.removeIf(id -> id.contains(EDITOR_PACK_ID));
         for (String id : repo.getAvailableIds()) {
-            if (id.contains(EDITOR_PACK_ID) && !selected.contains(id)) {
+            if (id.contains(EDITOR_PACK_ID)) {
                 selected.add(id);
             }
         }

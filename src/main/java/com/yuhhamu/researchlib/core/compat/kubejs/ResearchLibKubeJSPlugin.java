@@ -1,5 +1,6 @@
 package com.yuhhamu.researchlib.core.compat.kubejs;
 
+import com.yuhhamu.researchlib.core.event.ResearchNodeFireEventEffectEvent;
 import com.yuhhamu.researchlib.core.event.ResearchNodeSelectedEvent;
 import com.yuhhamu.researchlib.core.event.ResearchNodeUnlockedEvent;
 import com.yuhhamu.researchlib.core.event.ResearchQueueChangedEvent;
@@ -52,6 +53,19 @@ public class ResearchLibKubeJSPlugin extends KubeJSPlugin {
     @SubscribeEvent
     public void onNodeUnlocked(ResearchNodeUnlockedEvent event) {
         ResearchLibKubeJSEvents.NODE_UNLOCKED.post(ScriptType.SERVER, new NodeUnlockedEventJS(event));
+    }
+
+    /**
+     * {@link ResearchNodeFireEventEffectEvent}(解禁効果 {@code research_lib:fire_event})を
+     * {@code ResearchLibEvents.fireEvent} へ橋渡しする(§95)。名前付きのリスナーと名前無しのリスナーの両方に届く。
+     */
+    @SubscribeEvent
+    public void onFireEvent(ResearchNodeFireEventEffectEvent event) {
+        if (!ResearchLibKubeJSEvents.FIRE_EVENT.hasListeners()) {
+            return;
+        }
+        String name = FireEventEventJS.nameOf(event.data());
+        ResearchLibKubeJSEvents.FIRE_EVENT.post(ScriptType.SERVER, name, new FireEventEventJS(event, name));
     }
 
     /**

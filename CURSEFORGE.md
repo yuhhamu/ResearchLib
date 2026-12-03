@@ -31,11 +31,19 @@ ResearchLib is a **library**. It does **not** come with a research tree. The tre
   - every recipe of a machine type from another mod (`research_lib:recipe_type`)
   - items and blocks
   - 41 built-in actions, such as entering the Nether, breeding, villager trading, taming, elytra flight and enchanting
-- **What a node can give**: attribute bonuses, or a fired event that other mods and scripts can react to.
-- **In-game editor**: operators can edit nodes from the Research Tree screen. Changes are saved to a datapack in the world.
+- **What a node can give**: attribute bonuses, or a named event for KubeJS scripts (see below).
+- **In-game editor**: operators can edit nodes from the Research Tree screen, including the script events a node sends. Changes are saved to a datapack in the world.
 - **World creation**: choose which trees are enabled when you create a world. Change it later with `/research tree`.
 - **Who shares progress**: the whole server (default), each player (config), or each FTB Teams team.
-- **KubeJS**: events (`ResearchLibEvents.nodeUnlocked` and more) and the `ResearchLib` binding.
+- **KubeJS**: run your own script when a research completes. Give the node a script event name in the editor (or a `research_lib:fire_event` unlock with `"data": { "event": "open_gate" }`), then listen for it:
+
+  ```js
+  ResearchLibEvents.fireEvent('open_gate', event => {
+    event.players.forEach(p => p.tell('The gate is open!'))
+  })
+  ```
+
+  `event` has `name`, `nodeId`, `scopeKey`, `data`, `players` and `server`. Other events: `nodeUnlocked`, `nodeSelected`, `queueChanged`, `treeSelectionFinalized`. The `ResearchLib` binding checks unlock state from scripts.
 - **AE2**: autocrafting requests are blocked for locked recipes.
 - **Admin commands**: `/research grant`, `revoke`, `reset`, `query`, `tree`, `locks` (permission level 2).
 
@@ -153,11 +161,19 @@ ResearchLib は**ライブラリ**で、研究ツリーは**同梱していま�
   - 他MODの機械の種類ごとのレシピすべて(`research_lib:recipe_type`)
   - アイテムとブロック
   - 組み込みの41種類の行動(ネザーへの移動、繁殖、村人との取引、手懐け、エリトラでの滑空、エンチャントなど)
-- **研究で得られるもの**: 属性ボーナスや、他のMODやスクリプトが反応できるイベントの発火。
-- **ゲーム内エディタ**: OP は研究ツリー画面からノードを編集できます。変更はワールド内のデータパックに保存されます。
+- **研究で得られるもの**: 属性ボーナスや、KubeJS スクリプトへ送る名前付きのイベント(下記)。
+- **ゲーム内エディタ**: OP は研究ツリー画面からノードを編集できます。ノードが送るスクリプトイベントも設定できます。変更はワールド内のデータパックに保存されます。
 - **ワールド作成時の選択**: 有効にするツリーをワールド作成画面で選べます。後から `/research tree` で変えられます。
 - **進捗の共有単位**: サーバー全体(既定)、プレイヤーごと(設定)、FTB Teams のチームごと。
-- **KubeJS**: イベント(`ResearchLibEvents.nodeUnlocked` など)と `ResearchLib` バインディング。
+- **KubeJS**: 研究が終わったときに自分のスクリプトを動かせます。エディタでノードにスクリプトイベントの名前を付け(または解禁効果 `research_lib:fire_event` に `"data": { "event": "open_gate" }` を書き)、スクリプト側で受け取ります。
+
+  ```js
+  ResearchLibEvents.fireEvent('open_gate', event => {
+    event.players.forEach(p => p.tell('門が開いた!'))
+  })
+  ```
+
+  `event` からは `name`・`nodeId`・`scopeKey`・`data`・`players`・`server` が使えます。ほかのイベント: `nodeUnlocked`・`nodeSelected`・`queueChanged`・`treeSelectionFinalized`。`ResearchLib` バインディングで解禁状況も確認できます。
 - **AE2**: ロック中のレシピはオートクラフトの要求を止めます。
 - **管理者コマンド**: `/research grant`・`revoke`・`reset`・`query`・`tree`・`locks`(権限レベル2)。
 

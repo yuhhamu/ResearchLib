@@ -18,6 +18,7 @@ import com.yuhhamu.researchlib.client.ui.EyedropperButton;
 import com.yuhhamu.researchlib.client.ui.FlatButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -142,6 +143,12 @@ public final class NodeConfigScreen extends EditChildScreen {
     private final List<Brewing> brewingLocks = new ArrayList<>();
     private final List<String> recipeTypeLocks = new ArrayList<>();
     private boolean elementHideFromJei;
+    /**
+     * §95: names of the {@code research_lib:fire_event} unlock effects this screen owns - one per name,
+     * written as {@code {"type":"research_lib:fire_event","data":{"event":"<name>"}}}. A KubeJS server
+     * script listens with {@code ResearchLibEvents.fireEvent('<name>', event => { ... })}. Comma separated.
+     */
+    private String scriptEventsText = "";
     private Tab tab = Tab.BASIC;
     /** §88: tag suggestions currently shown under/over the tag box, and the highlighted one. */
     private List<String> tagSuggestions = List.of();
@@ -157,6 +164,7 @@ public final class NodeConfigScreen extends EditChildScreen {
     private EditBox timesBox;
     private EditBox posXBox;
     private EditBox posYBox;
+    private EditBox scriptEventsBox;
     private final List<GridSlot> gridSlots = new ArrayList<>();
     private final List<Label> labels = new ArrayList<>();
 
@@ -229,6 +237,17 @@ public final class NodeConfigScreen extends EditChildScreen {
                 }
             }
         }
+        List<String> scriptEvents = new ArrayList<>();
+        if (node.has("unlocks") && node.get("unlocks").isJsonArray()) {
+            for (JsonElement el : node.getAsJsonArray("unlocks")) {
+                String name = scriptEventName(el);
+                if (name != null) {
+                    scriptEvents.add(name);
+                }
+            }
+        }
+
+        scriptEventsText = String.join(", ", scriptEvents);
 
         posAuto = !(node.has("position") && node.get("position").isJsonObject());
         int px = currentSlot != null ? currentSlot[0] : 0;
@@ -354,6 +373,35 @@ public final class NodeConfigScreen extends EditChildScreen {
             putOrRemove(node, "locks", locks);
         }
 
+        // §95: script events. Unlock effects this screen does not own (attribute_bonus, a fire_event with
+        // other data, another mod's effect) pass through untouched, like the locks above.
+        JsonArray originalUnlocks = node.has("unlocks") && node.get("unlocks").isJsonArray()
+                ? node.getAsJsonArray("unlocks") : new JsonArray();
+        JsonArray unlocks = new JsonArray();
+        for (JsonElement el : originalUnlocks) {
+            if (scriptEventName(el) == null) {
+                unlocks.add(el);
+            }
+        }
+        Set<String> names = new LinkedHashSet<>();
+        for (String raw : scriptEventsText.split(",")) {
+            String name = raw.trim();
+            if (!name.isEmpty()) {
+                names.add(name);
+            }
+        }
+        for (String name : names) {
+            JsonObject data = new JsonObject();
+            data.addProperty("event", name);
+            JsonObject effect = new JsonObject();
+            effect.addProperty("type", "research_lib:fire_event");
+            effect.add("data", data);
+            unlocks.add(effect);
+        }
+        if (!sameElements(unlocks, originalUnlocks)) {
+            putOrRemove(node, "unlocks", unlocks);
+        }
+
         if (posAuto) {
             node.remove("position");
         } else {
@@ -396,6 +444,9 @@ public final class NodeConfigScreen extends EditChildScreen {
         if (posYBox != null) {
             posYText = posYBox.getValue();
         }
+        if (scriptEventsBox != null) {
+            scriptEventsText = scriptEventsBox.getValue();
+        }
     }
 
     // ------------------------------------------------------------------ widgets
@@ -412,6 +463,7 @@ public final class NodeConfigScreen extends EditChildScreen {
         timesBox = null;
         posXBox = null;
         posYBox = null;
+        scriptEventsBox = null;
         gridSlots.clear();
         labels.clear();
 
@@ -540,6 +592,32 @@ public final class NodeConfigScreen extends EditChildScreen {
                 this::openMachinePicker);
         label(4, "unlock_actions");
         actionChips(rowY(4) - 1);
+        // §95: KubeJS listeners for this research (ユーザー指示「Kubejsにリスナーを追加するかたちにしてください」).
+        label(5, "script_events");
+        scriptEventsBox = textBox(valueX(), rowY(5), valueWidth(), scriptEventsText, 512,
+                s -> s.matches("[A-Za-z0-9_:./, -]*"));
+        scriptEventsBox.setHint(Component.translatable("gui.research_lib.edit.script_events.hint").withStyle(ChatFormatting.DARK_GRAY));
+        scriptEventsBox.setTooltip(Tooltip.create(Component.translatable("gui.research_lib.edit.script_events.tooltip")));
+    }
+
+    /**
+     * §95: the script event name of an unlock effect this screen owns - a {@code research_lib:fire_event}
+     * whose {@code data} is exactly {@code {"event": "<name>"}} - or {@code null} for any other effect.
+     */
+    private static String scriptEventName(JsonElement el) {
+        if (!el.isJsonObject()) {
+            return null;
+        }
+        JsonObject effect = el.getAsJsonObject();
+        if (!"research_lib:fire_event".equals(str(effect, "type", "")) || !effect.has("data") || !effect.get("data").isJsonObject()) {
+            return null;
+        }
+        JsonObject data = effect.getAsJsonObject("data");
+        if (data.size() != 1 || !data.has("event") || !data.get("event").isJsonPrimitive()) {
+            return null;
+        }
+        String name = data.get("event").getAsString().trim();
+        return name.isEmpty() || name.contains(",") ? null : name;
     }
 
     /** Actions have no item, so they are name chips instead of slots; same left/right-click rules. */

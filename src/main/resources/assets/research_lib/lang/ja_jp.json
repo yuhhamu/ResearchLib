@@ -616,5 +616,8 @@
   "research_lib.command.query.locked": "未解禁",
   "research_lib.command.query.overview": "%s: 解禁済み %s件 / 選択中: %s / キュー: %s",
   "research_lib.command.query.none": "(なし)",
-  "research_lib.command.query.empty": "(空)"
+  "research_lib.command.query.empty": "(空)",
+  "gui.research_lib.edit.field.script_events": "スクリプト",
+  "gui.research_lib.edit.script_events.hint": "例: open_gate, give_reward",
+  "gui.research_lib.edit.script_events.tooltip": "この研究が終わったときに KubeJS へ送る名前(カンマ区切り)。サーバースクリプトで受け取ります:\nResearchLibEvents.fireEvent('open_gate', event => { ... })"
 }

@@ -616,5 +616,8 @@
   "research_lib.command.query.locked": "locked",
   "research_lib.command.query.overview": "%s: %s unlocked / researching: %s / queue: %s",
   "research_lib.command.query.none": "(none)",
-  "research_lib.command.query.empty": "(empty)"
+  "research_lib.command.query.empty": "(empty)",
+  "gui.research_lib.edit.field.script_events": "Scripts",
+  "gui.research_lib.edit.script_events.hint": "e.g. open_gate, give_reward",
+  "gui.research_lib.edit.script_events.tooltip": "Names sent to KubeJS when this research completes (comma separated). Listen in a server script:\nResearchLibEvents.fireEvent('open_gate', event => { ... })"
 }

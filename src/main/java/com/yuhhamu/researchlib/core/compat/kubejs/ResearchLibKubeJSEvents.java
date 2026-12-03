@@ -2,6 +2,7 @@ package com.yuhhamu.researchlib.core.compat.kubejs;
 
 import dev.latvian.mods.kubejs.event.EventGroup;
 import dev.latvian.mods.kubejs.event.EventHandler;
+import dev.latvian.mods.kubejs.event.Extra;
 
 /**
  * ResearchLib専用のKubeJSイベントグループ(design doc §12.9)。{@code server_scripts}から
@@ -37,6 +38,12 @@ public final class ResearchLibKubeJSEvents {
      */
     public static final EventHandler TREE_SELECTION_FINALIZED =
             GROUP.server("treeSelectionFinalized", () -> TreeSelectionFinalizedEventJS.class);
+
+    /**
+     * {@code server_scripts}: {@code ResearchLibEvents.fireEvent('name', event => { ... })} (§95,
+     * 2026-12-03新設)。{@code research_lib:fire_event} の解禁効果を受け取る。名前を省くと全件。
+     */
+    public static final EventHandler FIRE_EVENT = GROUP.server("fireEvent", () -> FireEventEventJS.class).extra(Extra.STRING);
 
     /** {@link ResearchLibKubeJSPlugin#registerEvents()}から一度だけ呼ばれる。 */
     public static void register() {
