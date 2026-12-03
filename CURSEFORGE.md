@@ -8,35 +8,32 @@
 
 ## What does this mod do?
 
-ResearchLib adds Factorio-style research to Minecraft. Players pick a technology, feed science packs into a lab, and unlock recipes, items and actions as the research completes.
+Factorio-style research for Minecraft: put science packs into a lab, finish research, unlock recipes, items and actions.
 
-ResearchLib is a **library**. It does **not** come with a research tree. The trees come from datapacks, KubeJS scripts, other mods or modpacks. Without a tree, nothing is locked and the game plays as usual.
+A **library**: no research tree is included. Add trees with datapacks, KubeJS or other mods. Without a tree, nothing is locked.
 
 ## Features
 
 ### For players
 
-- **Research Tree screen** (default key: **J**): the tree is laid out automatically. You can search, queue research, and reorder the queue by dragging. It shows the estimated time left, and a small HUD shows the research in progress.
-- **Research Bench**: research by hand with primitive science packs. Press **Space** at the right moment for a speed boost.
-- **Research Lab**: takes every science pack tier. It runs on Forge Energy (FE), or on redstone dust as fuel. Speed, productivity and efficiency modules (3 tiers each) change how it works.
-- **5 science packs** with recipes: primitive, processed, metal, dimensional and netherite.
-- **JEI**: locked recipes get a "Locked" badge and a button that jumps to the research that unlocks them.
+- **Research Tree screen** (key **J**): search, queue, time left, progress HUD.
+- **Research Bench**: research by hand. Press **Space** on time for a speed boost.
+- **Research Lab**: FE or redstone fuel. Speed, productivity and efficiency modules.
+- **5 science packs**: primitive, processed, metal, dimensional, netherite.
+- **JEI**: locked recipes are marked, with a button to the research.
 
 ### For pack makers
 
-- **KubeJS or datapacks**: write trees in a KubeJS server script, or as JSON files in a datapack. Both use the same names, and recipes, items and blocks are picked the KubeJS way (see below).
-- **ProbeJS**: with [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs) (6.x or 7.x), VS Code suggests item and block selectors, recipe filter keys, action ids, packs, trees and nodes in `ResearchLibEvents.define`, with a short description for each method. Run `/probejs dump` with a world open.
-- **What a node needs**: prerequisites, a science pack cost, or a trigger (craft, pick up, mine, kill, place, smelt, or enter a dimension). Nodes can have levels, including infinite research.
-- **What a node can lock**:
-  - recipes in the crafting table, furnaces, stonecutter, smithing table and brewing stand, and recipes of machines from other mods
-  - items and blocks
-  - 41 built-in actions, such as entering the Nether, breeding, villager trading, taming, elytra flight and enchanting
-- **What a node can give**: attribute bonuses, or a named event for KubeJS scripts.
-- **In-game editor**: operators can edit datapack nodes from the Research Tree screen. Changes are saved to a datapack in the world. Nodes made in a KubeJS script are edited in the script.
-- **World creation**: choose which trees are enabled when you create a world. Change it later with `/research tree`.
-- **Who shares progress**: the whole server (default), each player (config), or each FTB Teams team.
-- **AE2**: autocrafting jobs are refused if any recipe in the plan is locked, whether a player or a machine asked. The Crafting Terminal, Inscriber, Charger, Entropy Manipulator and in-water crafting follow the locks too.
-- **Admin commands**: `/research grant`, `revoke`, `reset`, `query`, `tree`, `locks` (permission level 2).
+- **KubeJS or datapacks**, same names. Recipes, items and blocks are picked the KubeJS way.
+- **ProbeJS** (6.x / 7.x): autocompletion and descriptions for `ResearchLibEvents.define`. Run `/probejs dump`.
+- **Costs**: prerequisites, science packs, or a trigger (craft, pick up, mine, kill, place, smelt, enter a dimension). Levels and infinite research.
+- **Locks**: recipes (vanilla stations, brewing, other mods' machines), items, blocks, 41 built-in actions.
+- **Rewards**: attribute bonuses, script events.
+- **In-game editor** for datapack nodes (operators).
+- **Tree selection** at world creation, `/research tree` later.
+- **Progress**: server-wide (default), per player, or per FTB Teams team.
+- **AE2**: autocrafting, Crafting Terminal, Inscriber, Charger, Entropy Manipulator and in-water crafting follow the locks.
+- **Commands**: `/research grant`, `revoke`, `reset`, `query`, `tree`, `locks` (level 2).
 
 ## Writing a tree
 
@@ -71,7 +68,7 @@ ResearchLibEvents.fireEvent('beds_done', event => {
 })
 ```
 
-`/reload` applies changes. `event.remove('id')` and `event.removeTree('id')` remove nodes and trees that come from datapacks.
+`/reload` applies changes. `event.remove(id)` / `event.removeTree(id)` remove datapack nodes and trees.
 
 ### Datapack
 
@@ -94,12 +91,12 @@ ResearchLibEvents.fireEvent('beds_done', event => {
 }
 ```
 
-The blast furnace can't be crafted until this research is done. It takes 5 primitive science packs, 10 seconds each, in a Research Bench or Research Lab.
+Locks the blast furnace until researched: 5 primitive packs, 10 seconds each.
 
 ### Picking recipes, items and blocks (KubeJS style)
 
-- **Recipes** (`lockRecipes` / `"recipes"`): a recipe id, a regex on the id (`'/^minecraft:.*_stairs$/'`), or a filter object — `{ output: '#minecraft:beds' }`, `{ input: 'minecraft:diamond' }`, `{ type: 'minecraft:smelting' }`, `{ mod: 'create' }`, `{ id: '...' }`, `{ group: '...' }`, `{ not: {...} }`. Keys in one object must all match; a list matches any of its entries. `{ type: '...' }` locks a whole machine.
-- **Items and blocks** (`lockItems`, `lockBlocks`, triggers): `'minecraft:stone'`, a tag `'#forge:ingots'`, a whole mod `'@create'`, or a regex `'/_ore$/'`.
+- **Recipes**: an id, a regex (`'/_stairs$/'`), or a filter: `output`, `input`, `type`, `mod`, `id`, `group`, `not`. All keys in an object must match; a list matches any. `{ type: '...' }` locks a whole machine.
+- **Items and blocks**: `'minecraft:stone'`, `'#forge:ingots'`, `'@create'`, `'/_ore$/'`.
 
 ### Node reference
 
@@ -121,7 +118,7 @@ The blast furnace can't be crafted until this research is done. It takes 5 primi
 
 Trees: `.name()` `.icon()` `.enabled(false)` `.dependencies(ids)` / `name` `icon` `enabled` `dependencies`.
 
-`ResearchLibEvents.fireEvent` gives `name`, `nodeId`, `scopeKey`, `data`, `players` and `server`. Other events: `nodeUnlocked`, `nodeSelected`, `queueChanged`, `treeSelectionFinalized`. The `ResearchLib` binding checks unlock state from scripts.
+Events: `fireEvent`, `nodeUnlocked`, `nodeSelected`, `queueChanged`, `treeSelectionFinalized`. The `ResearchLib` binding checks unlock state.
 
 ## Requirements
 
@@ -132,20 +129,20 @@ Trees: `.name()` `.icon()` `.enabled(false)` `.dependencies(ids)` / `name` `icon
   - [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) (15.x) — optional
   - [FTB Teams](https://www.curseforge.com/minecraft/mc-mods/ftb-teams-forge) (2001.x) — optional
   - [KubeJS](https://www.curseforge.com/minecraft/mc-mods/kubejs) (2001.x) — optional
-  - [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs) (6.x or 7.x) — optional, script autocompletion
+  - [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs) (6.x / 7.x) — optional
   - [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) (15.x) — optional
 
-Install it on **both the server and the client**.
+Install on **both server and client**.
 
 ## Installation
 
 1. Install Forge.
-2. Put this mod's jar file and WhoPutItThere's jar file into your `mods` folder.
-3. Add a research tree with a datapack, KubeJS, or a mod that provides one.
+2. Put ResearchLib and WhoPutItThere into `mods`.
+3. Add a research tree.
 
 ## Known Limitations
 
-- Furnaces, blast furnaces, smokers, brewing stands and AE2 machines use the research of the player who placed them. If no placer is known (village furnaces, blocks placed by a dispenser or before this mod was installed), they are treated as locked when progress is per player or per team; break and place them again. With shared progress (the default) the server-wide progress is used. The same goes for items nobody is known to have thrown, fake players, and actions no player did.
+- Machines use their placer's research. With per-player or team progress, machines with no known placer (village furnaces, dispenser-placed) stay locked; place them again.
 
 ## Reporting Issues
 
@@ -173,35 +170,32 @@ Copyright (c) 2026 yuhhamu
 
 ## これは何をするMODですか?
 
-Factorio のような「研究」を Minecraft に追加します。プレイヤーは技術を選び、サイエンスパックを研究所に入れて研究し、完了するとレシピ・アイテム・行動が解禁されます。
+Factorio のような研究を追加します。サイエンスパックで研究し、レシピ・アイテム・行動を解禁します。
 
-ResearchLib は**ライブラリ**で、研究ツリーは**同梱していません**。ツリーはデータパック、KubeJS、他のMODやモッドパックから追加します。ツリーが無ければ何もロックされず、普段どおりに遊べます。
+**ライブラリ**です。研究ツリーは同梱していません。データパック・KubeJS・他MODで追加します。ツリーが無ければ何もロックされません。
 
 ## 機能
 
 ### プレイヤー向け
 
-- **研究ツリー画面**(既定のキー: **J**): ツリーは自動で並びます。検索、研究の予約(キュー)、ドラッグでの並べ替えができます。完了までの目安時間を表示し、研究中の内容は小さなHUDにも出ます。
-- **研究台**: 原始サイエンスパックで手作業の研究をします。タイミングよく **Space** を押すと速くなります。
-- **研究所**: すべての段階のサイエンスパックを使えます。Forge Energy(FE)か、燃料のレッドストーンで動きます。速度・生産力・効率のモジュール(各3段階)で性能が変わります。
-- **サイエンスパック5種**(レシピ付き): 原始・加工・金属・次元・ネザライト。
-- **JEI**: ロック中のレシピに「ロック中」の印と、解禁する研究へ移るボタンが付きます。
+- **研究ツリー画面**(キー **J**): 検索、予約、残り時間、進行中の表示。
+- **研究台**: 手作業で研究。タイミングよく **Space** で加速。
+- **研究所**: FE かレッドストーン燃料。速度・生産力・効率モジュール。
+- **サイエンスパック5種**: 原始・加工・金属・次元・ネザライト。
+- **JEI**: ロック中のレシピに印と、研究へ移るボタン。
 
 ### パック制作者向け
 
-- **KubeJS でもデータパックでも**: ツリーは KubeJS のサーバースクリプトでも、データパックの JSON でも書けます。どちらも同じ名前で書け、レシピ・アイテム・ブロックの指定は KubeJS と同じ書き方です(下記)。
-- **ProbeJS**: [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs)(6.x または 7.x)を入れると、VS Code で `ResearchLibEvents.define` のアイテム・ブロックの指定、レシピフィルタの項目、行動ID、パック、ツリー、ノードが候補に出て、各メソッドの短い説明も表示されます。ワールドを開いて `/probejs dump` を実行してください。
-- **研究に必要なもの**: 前提、サイエンスパックのコスト、またはトリガー(作る・拾う・掘る・倒す・置く・製錬する・ディメンションに入る)。レベル制や無限研究も作れます。
-- **ロックできるもの**:
-  - 作業台・かまど類・石切台・鍛冶台・醸造台のレシピと、他MODの機械のレシピ
-  - アイテムとブロック
-  - 組み込みの41種類の行動(ネザーへの移動、繁殖、村人との取引、手懐け、エリトラでの滑空、エンチャントなど)
-- **研究で得られるもの**: 属性ボーナスや、KubeJS スクリプトへ送る名前付きのイベント。
-- **ゲーム内エディタ**: OP は研究ツリー画面からデータパックのノードを編集できます。変更はワールド内のデータパックに保存されます。KubeJS で作ったノードはスクリプト側で編集します。
-- **ワールド作成時の選択**: 有効にするツリーをワールド作成画面で選べます。後から `/research tree` で変えられます。
-- **進捗の共有単位**: サーバー全体(既定)、プレイヤーごと(設定)、FTB Teams のチームごと。
-- **AE2**: 自動クラフトの計画にロック中のレシピが1つでも含まれていれば、プレイヤーの要求でも機械からの要求でも開始しません。クラフト端末・インスクライバー・チャージャー・エントロピー操作器・水中クラフトもロックに従います。
-- **管理者コマンド**: `/research grant`・`revoke`・`reset`・`query`・`tree`・`locks`(権限レベル2)。
+- **KubeJS でもデータパックでも**同じ名前で書けます。指定は KubeJS と同じ書き方です。
+- **ProbeJS**(6.x / 7.x): `ResearchLibEvents.define` の補完と説明。`/probejs dump` を実行。
+- **条件**: 前提、サイエンスパック、トリガー(作る・拾う・掘る・倒す・置く・製錬・ディメンション移動)。レベル制・無限研究。
+- **ロック**: レシピ(バニラの作業台類・醸造・他MODの機械)、アイテム、ブロック、組み込みの41行動。
+- **報酬**: 属性ボーナス、スクリプトへのイベント。
+- **ゲーム内エディタ**(OP、データパックのノード)。
+- **ツリー選択**: ワールド作成時、後から `/research tree`。
+- **進捗**: サーバー全体(既定)、プレイヤー別、FTB Teams のチーム別。
+- **AE2**: 自動クラフト・クラフト端末・インスクライバー・チャージャー・エントロピー操作器・水中クラフトがロックに従います。
+- **コマンド**: `/research grant`・`revoke`・`reset`・`query`・`tree`・`locks`(権限2)。
 
 ## ツリーの書き方
 
@@ -236,7 +230,7 @@ ResearchLibEvents.fireEvent('beds_done', event => {
 })
 ```
 
-変更は `/reload` で反映されます。`event.remove('id')`・`event.removeTree('id')` で、データパックのノードやツリーを取り除けます。
+`/reload` で反映。`event.remove(id)`・`event.removeTree(id)` でデータパックのノード・ツリーを除けます。
 
 ### データパック
 
@@ -259,12 +253,12 @@ ResearchLibEvents.fireEvent('beds_done', event => {
 }
 ```
 
-この研究が終わるまで溶鉱炉は作れません。研究台か研究所で、原始サイエンスパック5個(1個10秒)を使って研究します。
+研究が終わるまで溶鉱炉を作れません。原始パック5個、1個10秒。
 
 ### レシピ・アイテム・ブロックの指定(KubeJS と同じ書き方)
 
-- **レシピ**(`lockRecipes` / `"recipes"`): レシピID、IDの正規表現(`'/^minecraft:.*_stairs$/'`)、またはフィルタ — `{ output: '#minecraft:beds' }`、`{ input: 'minecraft:diamond' }`、`{ type: 'minecraft:smelting' }`、`{ mod: 'create' }`、`{ id: '...' }`、`{ group: '...' }`、`{ not: {...} }`。1つのオブジェクトのキーはすべて満たすもの、リストはどれかを満たすものになります。`{ type: '...' }` は機械1種類のレシピ全部です。
-- **アイテム・ブロック**(`lockItems`・`lockBlocks`・トリガー): `'minecraft:stone'`、タグ `'#forge:ingots'`、MOD 単位 `'@create'`、正規表現 `'/_ore$/'`。
+- **レシピ**: ID、正規表現(`'/_stairs$/'`)、またはフィルタ(`output`・`input`・`type`・`mod`・`id`・`group`・`not`)。オブジェクトはすべて一致、リストはどれか一致。`{ type: '...' }` は機械1種類の全レシピ。
+- **アイテム・ブロック**: `'minecraft:stone'`、`'#forge:ingots'`、`'@create'`、`'/_ore$/'`。
 
 ### ノードの項目
 
@@ -286,7 +280,7 @@ ResearchLibEvents.fireEvent('beds_done', event => {
 
 ツリー: `.name()` `.icon()` `.enabled(false)` `.dependencies(ID)` / `name` `icon` `enabled` `dependencies`。
 
-`ResearchLibEvents.fireEvent` の `event` からは `name`・`nodeId`・`scopeKey`・`data`・`players`・`server` が使えます。ほかのイベント: `nodeUnlocked`・`nodeSelected`・`queueChanged`・`treeSelectionFinalized`。`ResearchLib` バインディングで解禁状況も確認できます。
+イベント: `fireEvent`・`nodeUnlocked`・`nodeSelected`・`queueChanged`・`treeSelectionFinalized`。`ResearchLib` バインディングで解禁状況を確認できます。
 
 ## 必要なもの
 
@@ -297,20 +291,20 @@ ResearchLibEvents.fireEvent('beds_done', event => {
   - [JEI](https://www.curseforge.com/minecraft/mc-mods/jei)(15.x、任意)
   - [FTB Teams](https://www.curseforge.com/minecraft/mc-mods/ftb-teams-forge)(2001.x、任意)
   - [KubeJS](https://www.curseforge.com/minecraft/mc-mods/kubejs)(2001.x、任意)
-  - [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs)(6.x / 7.x、任意。スクリプトの補完)
+  - [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs)(6.x / 7.x、任意)
   - [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2)(15.x、任意)
 
 **サーバーとクライアントの両方**に入れてください。
 
 ## 導入方法
 
-1. Forge を導入する。
-2. 本MODと WhoPutItThere の jar ファイルを `mods` フォルダに配置する。
-3. データパック・KubeJS・ツリーを含むMODのいずれかで、研究ツリーを追加する。
+1. Forge を導入。
+2. ResearchLib と WhoPutItThere を `mods` に入れる。
+3. 研究ツリーを追加する。
 
 ## 既知の制限
 
-- かまど・溶鉱炉・燻製器・醸造台・AE2 の機械は、設置したプレイヤーの研究状況で判定します。設置者が分からないもの(村のかまど、ディスペンサーで置かれたもの、このMODを入れる前に置いたもの)は、進捗が個人別・チーム別のときはロック中として扱います。壊して置き直してください。進捗をサーバー全体で共有しているとき(既定)はサーバー全体の進捗で判定します。投げた人が分からないアイテム、フェイクプレイヤー、プレイヤーが関わらない行動も同じです。
+- 機械は設置者の研究で判定します。個人別・チーム別の進捗では、設置者不明の機械(村のかまど、ディスペンサー設置など)はロックされたままです。置き直してください。
 
 ## 不具合の報告
 
