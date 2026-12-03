@@ -1,0 +1,29 @@
+{
+  "prerequisites": [
+    "research_lib:cocoa_farming",
+    "research_lib:beekeeping"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:smoker",
+        "minecraft:campfire"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.food_preservation.title",
+    "description": "research_lib.research.food_preservation.desc",
+    "icon": "minecraft:smoker",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 37
+  }
+}

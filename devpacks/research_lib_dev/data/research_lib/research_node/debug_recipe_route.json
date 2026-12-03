@@ -1,0 +1,30 @@
+{
+  "prerequisites": [
+    "research_lib:debug_start"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "processing_ticks": 20,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:iron_ingot_from_iron_block"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.debug_recipe_route.title",
+    "description": "research_lib.research.debug_recipe_route.desc",
+    "icon": "minecraft:iron_block",
+    "category": "research_lib:debug_test",
+    "sort_hint": 2
+  },
+  "tags": [
+    "debug"
+  ]
+}

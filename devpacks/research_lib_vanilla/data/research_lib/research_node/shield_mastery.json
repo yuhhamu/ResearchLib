@@ -1,0 +1,27 @@
+{
+  "prerequisites": [
+    "research_lib:combat_training"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:shield_decoration"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.shield_mastery.title",
+    "description": "research_lib.research.shield_mastery.desc",
+    "icon": "minecraft:white_banner",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 30
+  }
+}

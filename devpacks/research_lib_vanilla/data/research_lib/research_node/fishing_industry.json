@@ -1,0 +1,27 @@
+{
+  "prerequisites": [
+    "research_lib:agriculture"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 4
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:fishing_rod"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.fishing_industry.title",
+    "description": "research_lib.research.fishing_industry.desc",
+    "icon": "minecraft:fishing_rod",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 5
+  }
+}

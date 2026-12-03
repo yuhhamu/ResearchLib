@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:enchanting_arcana"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:tool_enchanting"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.tool_enchanting.title",
+    "description": "research_lib.research.tool_enchanting.desc",
+    "icon": "minecraft:enchanted_book",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 20
+  }
+}

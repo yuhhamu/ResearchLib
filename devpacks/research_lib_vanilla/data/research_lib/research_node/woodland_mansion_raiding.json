@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:exploration_mapping"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:dimensional_pack"
+    ],
+    "processing_ticks": 400,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:woodland_mansion_raid"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.woodland_mansion_raiding.title",
+    "description": "research_lib.research.woodland_mansion_raiding.desc",
+    "icon": "minecraft:totem_of_undying",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 17
+  }
+}

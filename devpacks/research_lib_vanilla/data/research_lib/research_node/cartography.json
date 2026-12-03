@@ -1,0 +1,27 @@
+{
+  "prerequisites": [
+    "research_lib:foundations"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 8
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:map"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.cartography.title",
+    "description": "research_lib.research.cartography.desc",
+    "icon": "minecraft:map",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 26
+  }
+}

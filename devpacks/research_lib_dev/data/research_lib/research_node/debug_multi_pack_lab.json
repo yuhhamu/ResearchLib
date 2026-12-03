@@ -1,0 +1,31 @@
+{
+  "prerequisites": [
+    "research_lib:debug_start"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:primitive_pack",
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 140,
+    "times": 5
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:lantern"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.debug_multi_pack_lab.title",
+    "description": "research_lib.research.debug_multi_pack_lab.desc",
+    "icon": "research_lib:research_lab",
+    "category": "research_lib:debug_test",
+    "sort_hint": 5
+  },
+  "tags": [
+    "debug"
+  ]
+}

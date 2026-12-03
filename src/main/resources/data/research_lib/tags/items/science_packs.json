@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "research_lib:primitive_science_pack",
+    "research_lib:processed_science_pack",
+    "research_lib:metal_science_pack",
+    "research_lib:dimensional_science_pack",
+    "research_lib:netherite_science_pack"
+  ]
+}

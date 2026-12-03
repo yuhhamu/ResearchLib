@@ -1,0 +1,37 @@
+{
+  "prerequisites": [
+    "research_lib:debug_start"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "processing_ticks": 60,
+    "times": 3
+  },
+  "levels": {
+    "max_level": 3,
+    "scaling": "multiply",
+    "factor": 1.5,
+    "applies_to": "times"
+  },
+  "unlocks": [
+    {
+      "type": "research_lib:attribute_bonus",
+      "attribute": "minecraft:generic.max_health",
+      "operation": "addition",
+      "amount_per_level": 2.0
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.debug_level_finite.title",
+    "description": "research_lib.research.debug_level_finite.desc",
+    "icon": "minecraft:golden_apple",
+    "category": "research_lib:debug_test",
+    "sort_hint": 20
+  },
+  "tags": [
+    "debug",
+    "levels"
+  ]
+}

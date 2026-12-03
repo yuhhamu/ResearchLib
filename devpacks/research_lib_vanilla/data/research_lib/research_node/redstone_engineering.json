@@ -1,0 +1,35 @@
+{
+  "prerequisites": [
+    "research_lib:basic_smelting"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 11
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:hopper",
+        "minecraft:dispenser",
+        "minecraft:dropper",
+        "minecraft:observer",
+        "minecraft:piston",
+        "minecraft:sticky_piston",
+        "minecraft:repeater",
+        "minecraft:comparator",
+        "minecraft:redstone_lamp"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.redstone_engineering.title",
+    "description": "research_lib.research.redstone_engineering.desc",
+    "icon": "minecraft:observer",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 5
+  }
+}

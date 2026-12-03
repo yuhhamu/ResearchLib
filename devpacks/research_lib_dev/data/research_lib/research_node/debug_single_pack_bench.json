@@ -1,0 +1,30 @@
+{
+  "prerequisites": [
+    "research_lib:debug_start"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "processing_ticks": 140,
+    "times": 4
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:scaffolding"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.debug_single_pack_bench.title",
+    "description": "research_lib.research.debug_single_pack_bench.desc",
+    "icon": "research_lib:research_bench",
+    "category": "research_lib:debug_test",
+    "sort_hint": 4
+  },
+  "tags": [
+    "debug"
+  ]
+}

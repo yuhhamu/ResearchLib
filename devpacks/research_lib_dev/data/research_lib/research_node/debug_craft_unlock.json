@@ -1,0 +1,30 @@
+{
+  "prerequisites": [
+    "research_lib:debug_start"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "processing_ticks": 20,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:chain"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.debug_craft_unlock.title",
+    "description": "research_lib.research.debug_craft_unlock.desc",
+    "icon": "minecraft:chain",
+    "category": "research_lib:debug_test",
+    "sort_hint": 1
+  },
+  "tags": [
+    "debug"
+  ]
+}

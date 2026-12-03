@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:end_exploration"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:netherite_pack"
+    ],
+    "processing_ticks": 600,
+    "times": 1
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:end_city_raid"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.end_city_raiding.title",
+    "description": "research_lib.research.end_city_raiding.desc",
+    "icon": "minecraft:purpur_pillar",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 5
+  }
+}

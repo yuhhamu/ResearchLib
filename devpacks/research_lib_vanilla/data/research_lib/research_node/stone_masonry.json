@@ -1,0 +1,27 @@
+{
+  "prerequisites": [
+    "research_lib:architectural_engineering"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:stone_bricks"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.stone_masonry.title",
+    "description": "research_lib.research.stone_masonry.desc",
+    "icon": "minecraft:stone_bricks",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 23
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:piglin_diplomacy"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:netherite_pack"
+    ],
+    "processing_ticks": 600,
+    "times": 1
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:wither_skull_collection"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.wither_preparation.title",
+    "description": "research_lib.research.wither_preparation.desc",
+    "icon": "minecraft:wither_skeleton_skull",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 2
+  }
+}

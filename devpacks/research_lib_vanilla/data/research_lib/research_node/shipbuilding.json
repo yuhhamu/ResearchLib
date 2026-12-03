@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:ocean_exploration"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 9
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "group": "research_lib:boats"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.shipbuilding.title",
+    "description": "research_lib.research.shipbuilding.desc",
+    "icon": "minecraft:oak_boat",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 13
+  }
+}

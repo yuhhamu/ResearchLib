@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:dragon_preparation"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:netherite_pack"
+    ],
+    "processing_ticks": 600,
+    "times": 1
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:totem_of_undying_use"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.totem_preparation.title",
+    "description": "research_lib.research.totem_preparation.desc",
+    "icon": "minecraft:totem_of_undying",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 8
+  }
+}

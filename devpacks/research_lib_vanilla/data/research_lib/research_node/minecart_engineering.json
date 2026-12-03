@@ -1,0 +1,27 @@
+{
+  "prerequisites": [
+    "research_lib:basic_metallurgy"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 8
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:minecart"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.minecart_engineering.title",
+    "description": "research_lib.research.minecart_engineering.desc",
+    "icon": "minecraft:minecart",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 16
+  }
+}

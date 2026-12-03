@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "pack_format": 15,
+    "description": "ResearchLib sample trees (vanilla_progress, ae2_automation). Not shipped in the public jar."
+  }
+}

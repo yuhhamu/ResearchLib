@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:ancient_city_navigation"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:netherite_pack"
+    ],
+    "processing_ticks": 600,
+    "times": 1
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:deep_dark_exploration"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.deep_dark_exploration.title",
+    "description": "research_lib.research.deep_dark_exploration.desc",
+    "icon": "minecraft:sculk",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 9
+  }
+}

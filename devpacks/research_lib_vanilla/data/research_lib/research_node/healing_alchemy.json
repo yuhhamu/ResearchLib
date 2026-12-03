@@ -1,0 +1,27 @@
+{
+  "prerequisites": [
+    "research_lib:nether_wart_farming"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:brewing",
+      "ingredient": "minecraft:glistering_melon_slice",
+      "base_potion": "minecraft:awkward",
+      "result_potion": "minecraft:healing"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.healing_alchemy.title",
+    "description": "research_lib.research.healing_alchemy.desc",
+    "icon": "minecraft:glistering_melon_slice",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 12
+  }
+}

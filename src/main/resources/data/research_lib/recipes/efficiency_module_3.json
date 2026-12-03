@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "item": "research_lib:efficiency_module_2"
+    },
+    "U": {
+      "item": "minecraft:netherite_ingot"
+    }
+  },
+  "pattern": [
+    " M ",
+    "MUM",
+    " M "
+  ],
+  "result": {
+    "item": "research_lib:efficiency_module_3",
+    "count": 1
+  }
+}

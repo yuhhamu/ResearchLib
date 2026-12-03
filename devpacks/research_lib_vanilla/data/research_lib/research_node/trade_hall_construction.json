@@ -1,0 +1,19 @@
+{
+  "prerequisites": [
+    "research_lib:villager_trading"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "display": {
+    "title": "research_lib.research.trade_hall_construction.title",
+    "description": "research_lib.research.trade_hall_construction.desc",
+    "icon": "minecraft:bell",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 32
+  }
+}

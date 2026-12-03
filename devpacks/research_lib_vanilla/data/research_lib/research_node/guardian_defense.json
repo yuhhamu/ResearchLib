@@ -1,0 +1,29 @@
+{
+  "prerequisites": [
+    "research_lib:ocean_exploration"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:element",
+      "items": [
+        "minecraft:prismarine_crystals",
+        "minecraft:prismarine_shard"
+      ],
+      "hide_from_jei": false
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.guardian_defense.title",
+    "description": "research_lib.research.guardian_defense.desc",
+    "icon": "minecraft:prismarine_crystals",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 4
+  }
+}

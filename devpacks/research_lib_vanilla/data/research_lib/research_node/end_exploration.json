@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:spatial_theory"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:dimensional_pack"
+    ],
+    "processing_ticks": 400,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:end_portal_stronghold_search"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.end_exploration.title",
+    "description": "research_lib.research.end_exploration.desc",
+    "icon": "minecraft:ender_eye",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 12
+  }
+}

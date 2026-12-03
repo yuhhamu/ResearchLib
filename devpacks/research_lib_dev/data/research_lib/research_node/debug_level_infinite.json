@@ -1,0 +1,37 @@
+{
+  "prerequisites": [
+    "research_lib:debug_start"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "processing_ticks": 60,
+    "times": 2
+  },
+  "levels": {
+    "infinite": true,
+    "scaling": "add",
+    "factor": 0.5,
+    "applies_to": "times"
+  },
+  "unlocks": [
+    {
+      "type": "research_lib:attribute_bonus",
+      "attribute": "minecraft:generic.movement_speed",
+      "operation": "multiply_total",
+      "amount_per_level": 0.05
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.debug_level_infinite.title",
+    "description": "research_lib.research.debug_level_infinite.desc",
+    "icon": "minecraft:feather",
+    "category": "research_lib:debug_test",
+    "sort_hint": 21
+  },
+  "tags": [
+    "debug",
+    "levels"
+  ]
+}

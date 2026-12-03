@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:wool_dyeing"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 10
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "group": "research_lib:carpets"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.carpet_weaving.title",
+    "description": "research_lib.research.carpet_weaving.desc",
+    "icon": "minecraft:white_carpet",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 22
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:brewing_alchemy"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:dimensional_pack"
+    ],
+    "processing_ticks": 400,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:nether_wart_farming"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.nether_wart_farming.title",
+    "description": "research_lib.research.nether_wart_farming.desc",
+    "icon": "minecraft:nether_wart",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 0
+  }
+}

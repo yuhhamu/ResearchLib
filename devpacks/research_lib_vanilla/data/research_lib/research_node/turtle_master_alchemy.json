@@ -1,0 +1,27 @@
+{
+  "prerequisites": [
+    "research_lib:water_breathing_alchemy"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:dimensional_pack"
+    ],
+    "processing_ticks": 400,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:brewing",
+      "ingredient": "minecraft:turtle_helmet",
+      "base_potion": "minecraft:awkward",
+      "result_potion": "minecraft:turtle_master"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.turtle_master_alchemy.title",
+    "description": "research_lib.research.turtle_master_alchemy.desc",
+    "icon": "minecraft:turtle_helmet",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 2
+  }
+}

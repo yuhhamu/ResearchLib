@@ -1,0 +1,28 @@
+{
+  "prerequisites": [
+    "research_lib:debug_start"
+  ],
+  "trigger": {
+    "type": "research_lib:smelt_item",
+    "item": "minecraft:iron_ingot"
+  },
+  "unlocks": [
+    {
+      "type": "research_lib:fire_event",
+      "data": {
+        "note": "debug_trigger_smelt unlocked via smelt_item trigger (minecraft:iron_ingot)"
+      }
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.debug_trigger_smelt.title",
+    "description": "research_lib.research.debug_trigger_smelt.desc",
+    "icon": "minecraft:furnace",
+    "category": "research_lib:debug_test",
+    "sort_hint": 17
+  },
+  "tags": [
+    "debug",
+    "trigger"
+  ]
+}

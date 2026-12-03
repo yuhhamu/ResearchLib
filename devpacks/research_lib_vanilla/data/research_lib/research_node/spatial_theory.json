@@ -1,0 +1,36 @@
+{
+  "prerequisites": [
+    "research_lib:dimensional_theory"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 15
+  },
+  "locks": [
+    {
+      "type": "research_lib:element",
+      "items": [
+        "minecraft:ender_pearl"
+      ],
+      "hide_from_jei": false
+    },
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:ender_chest",
+        "minecraft:ender_eye",
+        "research_lib:dimensional_science_pack"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.spatial_theory.title",
+    "description": "research_lib.research.spatial_theory.desc",
+    "icon": "minecraft:ender_pearl",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 1
+  }
+}

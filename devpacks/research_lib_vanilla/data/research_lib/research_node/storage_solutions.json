@@ -1,0 +1,28 @@
+{
+  "prerequisites": [
+    "research_lib:hopper_minecarts",
+    "research_lib:composting"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:barrel"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.storage_solutions.title",
+    "description": "research_lib.research.storage_solutions.desc",
+    "icon": "minecraft:barrel",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 38
+  }
+}

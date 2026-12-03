@@ -1,0 +1,32 @@
+{
+  "prerequisites": [
+    "research_lib:debug_start"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "processing_ticks": 20,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:stone_stairs_from_stone_stonecutting"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.debug_recipe_stonecutting.title",
+    "description": "research_lib.research.debug_recipe_stonecutting.desc",
+    "icon": "minecraft:stonecutter",
+    "category": "research_lib:debug_test",
+    "sort_hint": 14
+  },
+  "tags": [
+    "debug",
+    "recipe_lock",
+    "machine_icon"
+  ]
+}

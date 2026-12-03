@@ -1,0 +1,50 @@
+{
+  "textures": {
+    "particle": "research_lib:block/rl_steel_side",
+    "steel": "research_lib:block/rl_steel_side",
+    "plate": "research_lib:block/rl_steel_top",
+    "dark": "research_lib:block/rl_steel_dark",
+    "vent": "research_lib:block/rl_vent",
+    "chimney": "research_lib:block/rl_chimney",
+    "light": "research_lib:block/rl_light_off",
+    "core": "research_lib:block/rl_core_on",
+    "core_off": "research_lib:block/rl_core_off",
+    "holder": "research_lib:block/rl_holder",
+    "pack": "research_lib:block/rl_pack_white",
+    "pack_generic": "research_lib:block/rl_pack_generic"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        9.6,
+        6
+      ],
+      "to": [
+        10,
+        13,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#core_off"
+        },
+        "south": {
+          "texture": "#core_off"
+        },
+        "east": {
+          "texture": "#core_off"
+        },
+        "west": {
+          "texture": "#core_off"
+        },
+        "up": {
+          "texture": "#core_off"
+        },
+        "down": {
+          "texture": "#core_off"
+        }
+      }
+    }
+  ]
+}

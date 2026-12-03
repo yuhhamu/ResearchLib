@@ -1,0 +1,16 @@
+{
+  "prerequisites": [],
+  "cost": [
+    { "currency": "research_lib:mechanical", "amount": 60 }
+  ],
+  "locks": [
+    { "type": "research_lib:brewing", "ingredient": "minecraft:ghast_tear", "base_potion": "minecraft:awkward", "result_potion": "minecraft:regeneration" }
+  ],
+  "display": {
+    "title": "research_lib.research.brewing_lock_sample.title",
+    "description": "research_lib.research.brewing_lock_sample.desc",
+    "icon": "minecraft:ghast_tear",
+    "category": "research_lib:main",
+    "sort_hint": 7
+  }
+}

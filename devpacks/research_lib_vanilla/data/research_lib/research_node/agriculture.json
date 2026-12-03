@@ -1,0 +1,33 @@
+{
+  "prerequisites": [
+    "research_lib:foundations"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 8
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:crop_planting"
+    },
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:crop_harvest"
+    },
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:bonemeal_use"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.agriculture.title",
+    "description": "research_lib.research.agriculture.desc",
+    "icon": "minecraft:wheat",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 0
+  }
+}

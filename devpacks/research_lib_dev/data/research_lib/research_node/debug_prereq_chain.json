@@ -1,0 +1,32 @@
+{
+  "prerequisites": [
+    "research_lib:debug_single_pack_bench",
+    "research_lib:debug_multi_pack_lab"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "processing_ticks": 20,
+    "times": 1
+  },
+  "locks": [],
+  "unlocks": [
+    {
+      "type": "research_lib:fire_event",
+      "data": {
+        "note": "debug_test tree prerequisite-chain sink unlocked"
+      }
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.debug_prereq_chain.title",
+    "description": "research_lib.research.debug_prereq_chain.desc",
+    "icon": "minecraft:nether_star",
+    "category": "research_lib:debug_test",
+    "sort_hint": 6
+  },
+  "tags": [
+    "debug"
+  ]
+}

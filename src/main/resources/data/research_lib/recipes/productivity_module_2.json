@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "item": "research_lib:productivity_module_1"
+    },
+    "U": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "pattern": [
+    " M ",
+    "MUM",
+    " M "
+  ],
+  "result": {
+    "item": "research_lib:productivity_module_2",
+    "count": 1
+  }
+}

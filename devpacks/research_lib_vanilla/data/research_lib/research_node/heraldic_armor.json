@@ -1,0 +1,26 @@
+{
+  "prerequisites": [
+    "research_lib:shield_mastery",
+    "research_lib:banner_heraldry"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:dimensional_pack"
+    ],
+    "processing_ticks": 400,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:heraldic_shield_display"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.heraldic_armor.title",
+    "description": "research_lib.research.heraldic_armor.desc",
+    "icon": "minecraft:shield",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 16
+  }
+}

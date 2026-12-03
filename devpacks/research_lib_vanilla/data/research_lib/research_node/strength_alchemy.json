@@ -1,0 +1,27 @@
+{
+  "prerequisites": [
+    "research_lib:nether_wart_farming"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:brewing",
+      "ingredient": "minecraft:blaze_powder",
+      "base_potion": "minecraft:awkward",
+      "result_potion": "minecraft:strength"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.strength_alchemy.title",
+    "description": "research_lib.research.strength_alchemy.desc",
+    "icon": "minecraft:blaze_powder",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 15
+  }
+}

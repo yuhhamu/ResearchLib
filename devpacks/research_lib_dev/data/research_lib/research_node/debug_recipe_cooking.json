@@ -1,0 +1,34 @@
+{
+  "prerequisites": [
+    "research_lib:debug_start"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "processing_ticks": 20,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:cooked_porkchop_from_smoking",
+        "minecraft:dried_kelp_from_smoking",
+        "minecraft:cooked_cod_from_campfire_cooking"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.debug_recipe_cooking.title",
+    "description": "research_lib.research.debug_recipe_cooking.desc",
+    "icon": "minecraft:smoker",
+    "category": "research_lib:debug_test",
+    "sort_hint": 13
+  },
+  "tags": [
+    "debug",
+    "recipe_lock",
+    "machine_icon"
+  ]
+}

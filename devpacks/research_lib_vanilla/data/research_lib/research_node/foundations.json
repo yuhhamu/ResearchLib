@@ -1,0 +1,36 @@
+{
+  "prerequisites": [],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 6
+  },
+  "unlocks": [
+    {
+      "type": "research_lib:fire_event",
+      "data": {
+        "note": "foundations unlocked"
+      }
+    }
+  ],
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:furnace",
+        "minecraft:stone",
+        "minecraft:glass",
+        "research_lib:processed_science_pack"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.foundations.title",
+    "description": "research_lib.research.foundations.desc",
+    "icon": "minecraft:book",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 0
+  }
+}

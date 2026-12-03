@@ -1,0 +1,28 @@
+{
+  "prerequisites": [
+    "research_lib:debug_start"
+  ],
+  "trigger": {
+    "type": "research_lib:mine_block",
+    "block": "#minecraft:logs"
+  },
+  "unlocks": [
+    {
+      "type": "research_lib:fire_event",
+      "data": {
+        "note": "debug_trigger_mine unlocked via mine_block trigger (#minecraft:logs)"
+      }
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.debug_trigger_mine.title",
+    "description": "research_lib.research.debug_trigger_mine.desc",
+    "icon": "minecraft:oak_log",
+    "category": "research_lib:debug_test",
+    "sort_hint": 15
+  },
+  "tags": [
+    "debug",
+    "trigger"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:animal_husbandry"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 8
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:wolf_taming"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.wolf_taming.title",
+    "description": "research_lib.research.wolf_taming.desc",
+    "icon": "minecraft:bone",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 12
+  }
+}

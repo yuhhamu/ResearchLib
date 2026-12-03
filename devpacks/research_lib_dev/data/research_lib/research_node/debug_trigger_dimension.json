@@ -1,0 +1,28 @@
+{
+  "prerequisites": [
+    "research_lib:debug_start"
+  ],
+  "trigger": {
+    "type": "research_lib:enter_dimension",
+    "dimension": "minecraft:the_nether"
+  },
+  "unlocks": [
+    {
+      "type": "research_lib:fire_event",
+      "data": {
+        "note": "debug_trigger_dimension unlocked via enter_dimension trigger (minecraft:the_nether)"
+      }
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.debug_trigger_dimension.title",
+    "description": "research_lib.research.debug_trigger_dimension.desc",
+    "icon": "minecraft:netherrack",
+    "category": "research_lib:debug_test",
+    "sort_hint": 19
+  },
+  "tags": [
+    "debug",
+    "trigger"
+  ]
+}

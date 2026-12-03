@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:deep_dark_exploration"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:netherite_pack"
+    ],
+    "processing_ticks": 600,
+    "times": 1
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:warden_evasion"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.warden_evasion.title",
+    "description": "research_lib.research.warden_evasion.desc",
+    "icon": "minecraft:sculk_shrieker",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 13
+  }
+}

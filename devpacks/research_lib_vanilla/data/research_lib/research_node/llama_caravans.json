@@ -1,0 +1,31 @@
+{
+  "prerequisites": [
+    "research_lib:horse_taming"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:llama_caravan_use"
+    },
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:lead"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.llama_caravans.title",
+    "description": "research_lib.research.llama_caravans.desc",
+    "icon": "minecraft:lead",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 2
+  }
+}

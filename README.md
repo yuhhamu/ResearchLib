@@ -1,0 +1,19 @@
+# ResearchLib (Forge 1.20.1)
+
+Factorio 型の研究(テクノロジーツリー+サイエンスパック)を Minecraft に追加するライブラリMOD。
+研究ツリーは同梱しない。データパック・KubeJS・他MODで定義する。
+
+- mod_id: `research_lib` / package: `com.yuhhamu.researchlib` / License: MIT
+- 必須依存: [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere)(`libs/whoputitthere-0.1.0.jar` を compileOnly で参照)
+- 任意連携: JEI 15.x、FTB Teams 2001.x、KubeJS 2001.x、AE2 15.x
+- 設計書: Claude Project「MCMod開発」の `claude/ResearchLib-design.md`
+
+## フォルダ
+
+- `src/main` — 本体。公開用 jar に入るのはここだけ。
+- `devpacks/` — jar に入れない研究ツリーのデータパック(バニラ進行ツリー・AE2 ツリー・検証用ツリー)。
+  テストワールドの `datapacks/` にコピーして使う。詳しくは `devpacks/README.md`。
+- `libs/` — WhoPutItThere の jar(コンパイル用)。
+
+公開用の説明文は `CURSEFORGE.md`、プロジェクトアイコンは `logo.png`(400x400、jar には
+`research_lib_logo.png` として同梱)。

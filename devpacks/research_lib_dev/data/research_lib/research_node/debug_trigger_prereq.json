@@ -1,0 +1,32 @@
+{
+  "prerequisites": [
+    "research_lib:debug_trigger_mine"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "processing_ticks": 20,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:ladder"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.debug_trigger_prereq.title",
+    "description": "research_lib.research.debug_trigger_prereq.desc",
+    "icon": "minecraft:ladder",
+    "category": "research_lib:debug_test",
+    "sort_hint": 22
+  },
+  "tags": [
+    "debug",
+    "trigger",
+    "prerequisite"
+  ]
+}

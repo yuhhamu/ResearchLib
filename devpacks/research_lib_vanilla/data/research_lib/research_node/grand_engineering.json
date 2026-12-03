@@ -1,0 +1,28 @@
+{
+  "prerequisites": [
+    "research_lib:netherite_processing",
+    "research_lib:advanced_construction"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:netherite_pack"
+    ],
+    "processing_ticks": 600,
+    "times": 2
+  },
+  "unlocks": [
+    {
+      "type": "research_lib:fire_event",
+      "data": {
+        "note": "grand_engineering unlocked"
+      }
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.grand_engineering.title",
+    "description": "research_lib.research.grand_engineering.desc",
+    "icon": "minecraft:nether_star",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 0
+  }
+}

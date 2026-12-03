@@ -1,0 +1,6 @@
+{
+  "parent": "research_lib:block/research_lab_base",
+  "textures": {
+    "light": "research_lib:block/rl_light_on"
+  }
+}

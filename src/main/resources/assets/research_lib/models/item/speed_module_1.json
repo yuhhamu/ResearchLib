@@ -1,6 +1,7 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "research_lib:item/speed_module"
+    "layer0": "research_lib:item/speed_module",
+    "layer1": "research_lib:item/module_tier_1"
   }
 }

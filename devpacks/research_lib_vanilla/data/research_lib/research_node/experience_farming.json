@@ -1,0 +1,28 @@
+{
+  "prerequisites": [
+    "research_lib:enchanting_arcana"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:element",
+      "items": [
+        "minecraft:experience_bottle"
+      ],
+      "hide_from_jei": false
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.experience_farming.title",
+    "description": "research_lib.research.experience_farming.desc",
+    "icon": "minecraft:experience_bottle",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 22
+  }
+}

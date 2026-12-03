@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:blaze_hunting"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:dimensional_pack"
+    ],
+    "processing_ticks": 400,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:nether_fortress_raid"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.nether_fortress_raiding.title",
+    "description": "research_lib.research.nether_fortress_raiding.desc",
+    "icon": "minecraft:nether_brick_fence",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 11
+  }
+}

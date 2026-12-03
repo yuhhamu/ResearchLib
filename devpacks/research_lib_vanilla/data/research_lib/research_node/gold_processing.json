@@ -1,0 +1,35 @@
+{
+  "prerequisites": [
+    "research_lib:basic_smelting"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 7
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:gold_ingot_from_smelting_gold_ore",
+        "minecraft:gold_ingot_from_smelting_deepslate_gold_ore",
+        "minecraft:gold_ingot_from_smelting_nether_gold_ore",
+        "minecraft:gold_ingot_from_smelting_raw_gold",
+        "minecraft:gold_ingot_from_blasting_gold_ore",
+        "minecraft:gold_ingot_from_blasting_deepslate_gold_ore",
+        "minecraft:gold_ingot_from_blasting_nether_gold_ore",
+        "minecraft:gold_ingot_from_blasting_raw_gold",
+        "minecraft:clock"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.gold_processing.title",
+    "description": "research_lib.research.gold_processing.desc",
+    "icon": "minecraft:gold_ingot",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "prerequisites": [],
+  "cost": [
+    { "currency": "research_lib:mechanical", "amount": 60 }
+  ],
+  "locks": [
+    { "type": "research_lib:recipe", "group": "research_lib:banners" }
+  ],
+  "display": {
+    "title": "research_lib.research.recipe_group_sample.title",
+    "description": "research_lib.research.recipe_group_sample.desc",
+    "icon": "minecraft:white_banner",
+    "category": "research_lib:main",
+    "sort_hint": 8
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "prerequisites": [
+    "research_lib:basic_metallurgy"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 7
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:smithing_table"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.smithing_fundamentals.title",
+    "description": "research_lib.research.smithing_fundamentals.desc",
+    "icon": "minecraft:smithing_table",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 3
+  }
+}

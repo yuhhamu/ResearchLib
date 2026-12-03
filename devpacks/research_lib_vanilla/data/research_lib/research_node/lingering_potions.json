@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:splash_potions"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:dimensional_pack"
+    ],
+    "processing_ticks": 400,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:brewing",
+      "ingredient": "minecraft:dragon_breath"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.lingering_potions.title",
+    "description": "research_lib.research.lingering_potions.desc",
+    "icon": "minecraft:lingering_potion",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 1
+  }
+}

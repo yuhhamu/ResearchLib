@@ -1,0 +1,33 @@
+{
+  "prerequisites": [
+    "research_lib:debug_start"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "processing_ticks": 900,
+    "times": 8
+  },
+  "locks": [],
+  "unlocks": [
+    {
+      "type": "research_lib:fire_event",
+      "data": {
+        "note": "debug_long_forecast unlocked (45s x 8 cycles = 6min on one tier1 lab, 3min on two)"
+      }
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.debug_long_forecast.title",
+    "description": "research_lib.research.debug_long_forecast.desc",
+    "icon": "minecraft:clock",
+    "category": "research_lib:debug_test",
+    "sort_hint": 25
+  },
+  "tags": [
+    "debug",
+    "eta",
+    "long_running"
+  ]
+}

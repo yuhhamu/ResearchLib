@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:wool_production"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 9
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "group": "research_lib:dyed_wool"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.wool_dyeing.title",
+    "description": "research_lib.research.wool_dyeing.desc",
+    "icon": "minecraft:white_wool",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 21
+  }
+}

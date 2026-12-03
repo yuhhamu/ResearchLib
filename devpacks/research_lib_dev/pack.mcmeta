@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "pack_format": 15,
+    "description": "ResearchLib dev-only trees (debug_test, main). Not shipped in the public jar."
+  }
+}

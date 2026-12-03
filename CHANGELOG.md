@@ -1,0 +1,29 @@
+# Changelog
+
+このプロジェクトの変更点は [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) 形式で記録し、[Semantic Versioning](https://semver.org/lang/ja/) に従う。
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-03
+
+### Added
+
+- First Beta release for Forge 1.20.1.
+- Research Tree screen, Research Bench (with timing bonus), Research Lab (FE or redstone fuel, speed/productivity/efficiency modules) and 5 science packs.
+- Datapack-defined research trees, nodes, currencies and pack conversions. Science pack costs, triggers, and levelled/infinite research.
+- Locks for recipes (crafting table, furnaces, stonecutter, smithing table, brewing stand), machine recipe types, items and blocks, and 41 built-in actions.
+- In-game editor for operators, tree selection at world creation, and `/research` admin commands.
+- Optional support for JEI, FTB Teams, KubeJS and AE2.
+- Requires [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere).
+- No research tree is included. Add one with a datapack, KubeJS or another mod.
+
+---
+
+- Forge 1.20.1 向けの最初の Beta 版です。
+- 研究ツリー画面、研究台(タイミングボーナス付き)、研究所(FE またはレッドストーン燃料、速度・生産力・効率モジュール)、サイエンスパック5種。
+- データパックで定義する研究ツリー・ノード・通貨・パックの変換。サイエンスパックのコスト、トリガー、レベル制・無限研究。
+- レシピ(作業台・かまど類・石切台・鍛冶台・醸造台)、機械のレシピの種類、アイテムとブロック、組み込みの41種類の行動のロック。
+- OP 向けのゲーム内エディタ、ワールド作成時のツリー選択、管理者コマンド `/research`。
+- JEI・FTB Teams・KubeJS・AE2 との任意連携。
+- 前提MOD: [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere)。
+- 研究ツリーは同梱していません。データパック・KubeJS・他のMODで追加してください。

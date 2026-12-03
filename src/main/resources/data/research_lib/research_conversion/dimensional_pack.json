@@ -1,8 +1,7 @@
-﻿{
+{
   "input": "research_lib:dimensional_science_pack",
   "currency": "research_lib:mechanical",
   "amount": 100,
   "processing_ticks": 400,
-  "tier": 4,
-  "tree": "research_lib:vanilla_progress"
+  "tier": 4
 }

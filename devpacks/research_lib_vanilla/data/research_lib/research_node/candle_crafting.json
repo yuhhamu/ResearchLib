@@ -1,0 +1,27 @@
+{
+  "prerequisites": [
+    "research_lib:beekeeping"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:candle"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.candle_crafting.title",
+    "description": "research_lib.research.candle_crafting.desc",
+    "icon": "minecraft:candle",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 3
+  }
+}

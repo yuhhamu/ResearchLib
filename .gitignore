@@ -21,3 +21,6 @@ Thumbs.db
 
 # runtime/local state
 .state/
+
+# local trash (never committed)
+_to_delete/

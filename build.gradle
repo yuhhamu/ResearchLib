@@ -114,6 +114,12 @@ repositories {
         name = "Architectury Maven"
         url = "https://maven.architectury.dev"
     }
+    flatDir {
+        // WhoPutItThere(必須依存、design doc §66): CurseForge/Modrinthへ未公開のため、ビルド済みjarを
+        // libs/配下に置いてローカル参照する(WhoPutItThere利用ガイド§2-2のパターン)。公開後は
+        // maven.modrinth座標へ差し替える。
+        dirs 'libs'
+    }
     maven {
         // ローカル自己ホストMaven(design doc §12.9、2026-08-14): dev.latvian.mods:rhino-forge:
         // 2001.2.2-build.17 (kubejs-forge:2001.6.5-build.26のPOMが要求する厳密バージョン)が
@@ -164,6 +170,18 @@ dependencies {
     compileOnly fg.deobf("dev.latvian.mods:kubejs-forge:${kubejs_version}")
     compileOnly fg.deobf("dev.latvian.mods:rhino-forge:${rhino_version}")
     compileOnly fg.deobf("dev.architectury:architectury-forge:${architectury_version}")
+
+    // WhoPutItThere(必須依存、design doc §66、2026-09-08): 設置者追跡の唯一のソース。上のflatDirで
+    // libs/whoputitthere-0.1.0.jarを解決する(WhoPutItThere利用ガイド§2-2)。JEI/AE2等のオプション依存と
+    // 違い実行時にも必須だが、Modのjarに同梱(shade)はせず、mods.tomlのmandatory=true依存宣言と
+    // modsフォルダへの本体配置で担保するため、ここはcompileOnlyでよい。
+    //
+    // 座標の注意(2026-09-08実測): 利用ガイド§2-2が挙げていた "blank:whoputitthere-0.1.0"(2要素)は
+    // Gradleがversion=nullとして解釈するため
+    //   Could not find blank:whoputitthere-0.1.0:null_mapped_official_1.20.1
+    // で解決に失敗する。flatDirは "<任意group>:<name>:<version>" の3要素で <name>-<version>.jar を
+    // 探すため、下記の3要素形が正しい。この形でfg.deobf()も含め解決・コンパイル成功を確認済み。
+    compileOnly fg.deobf("blank:whoputitthere:0.1.0")
 
     // Mixin導入(design doc §12.5、2026-08-14): refmap生成用アノテーションプロセッサ。Mixin本体は
     // Forge本体が既にランタイムに含んでいるため、ここではAP(コンパイル時)のみを追加する。

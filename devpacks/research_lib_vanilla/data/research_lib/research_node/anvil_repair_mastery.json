@@ -1,0 +1,26 @@
+{
+  "prerequisites": [
+    "research_lib:enchanting_arcana",
+    "research_lib:advanced_metallurgy"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:dimensional_pack"
+    ],
+    "processing_ticks": 400,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:anvil_advanced_repair"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.anvil_repair_mastery.title",
+    "description": "research_lib.research.anvil_repair_mastery.desc",
+    "icon": "minecraft:anvil",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 3
+  }
+}

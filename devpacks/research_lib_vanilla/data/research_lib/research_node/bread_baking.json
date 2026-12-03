@@ -1,0 +1,27 @@
+{
+  "prerequisites": [
+    "research_lib:agriculture"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 4
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:bread"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.bread_baking.title",
+    "description": "research_lib.research.bread_baking.desc",
+    "icon": "minecraft:bread",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 2
+  }
+}

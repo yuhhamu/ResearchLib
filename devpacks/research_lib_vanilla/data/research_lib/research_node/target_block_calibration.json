@@ -1,0 +1,27 @@
+{
+  "prerequisites": [
+    "research_lib:redstone_engineering"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:target"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.target_block_calibration.title",
+    "description": "research_lib.research.target_block_calibration.desc",
+    "icon": "minecraft:target",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 10
+  }
+}

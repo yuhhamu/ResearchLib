@@ -1,0 +1,26 @@
+{
+  "prerequisites": [
+    "research_lib:shipwreck_salvage",
+    "research_lib:exploration_mapping"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:dimensional_pack"
+    ],
+    "processing_ticks": 400,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:treasure_map_hunting"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.treasure_hunting.title",
+    "description": "research_lib.research.treasure_hunting.desc",
+    "icon": "minecraft:map",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 19
+  }
+}

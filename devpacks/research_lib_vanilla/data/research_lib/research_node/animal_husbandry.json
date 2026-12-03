@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:foundations"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 8
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:animal_breeding"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.animal_husbandry.title",
+    "description": "research_lib.research.animal_husbandry.desc",
+    "icon": "minecraft:egg",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 1
+  }
+}

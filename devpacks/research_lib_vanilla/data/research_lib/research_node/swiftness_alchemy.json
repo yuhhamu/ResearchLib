@@ -1,0 +1,27 @@
+{
+  "prerequisites": [
+    "research_lib:nether_wart_farming"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:brewing",
+      "ingredient": "minecraft:sugar",
+      "base_potion": "minecraft:awkward",
+      "result_potion": "minecraft:swiftness"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.swiftness_alchemy.title",
+    "description": "research_lib.research.swiftness_alchemy.desc",
+    "icon": "minecraft:sugar",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 14
+  }
+}

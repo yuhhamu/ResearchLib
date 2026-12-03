@@ -1,0 +1,29 @@
+{
+  "prerequisites": [
+    "research_lib:minecart_engineering"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 8
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:rail",
+        "minecraft:powered_rail",
+        "minecraft:detector_rail"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.rail_networks.title",
+    "description": "research_lib.research.rail_networks.desc",
+    "icon": "minecraft:rail",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 17
+  }
+}

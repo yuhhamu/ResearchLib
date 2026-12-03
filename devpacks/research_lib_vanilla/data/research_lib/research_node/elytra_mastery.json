@@ -1,0 +1,26 @@
+{
+  "prerequisites": [
+    "research_lib:dragon_slaying",
+    "research_lib:shulker_taming"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:netherite_pack"
+    ],
+    "processing_ticks": 600,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:elytra_flight"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.elytra_mastery.title",
+    "description": "research_lib.research.elytra_mastery.desc",
+    "icon": "minecraft:elytra",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 7
+  }
+}

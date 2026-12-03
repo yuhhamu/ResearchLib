@@ -1,11 +1,14 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
+issueTrackerURL="https://www.curseforge.com/minecraft/mc-mods/researchlib"
 
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
+displayURL="https://www.curseforge.com/minecraft/mc-mods/researchlib"
+logoFile="research_lib_logo.png"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
@@ -23,19 +26,34 @@ description='''${mod_description}'''
     ordering="NONE"
     side="BOTH"
 
+# 必須依存: WhoPutItThere(ブロック設置者の追跡、design doc §66)。かまど系/焚き火の設置者スコープ
+# 判定(§12.5/§12.7)の唯一のソースであり、未導入では設置者を一切解決できないため mandatory=true。
+# ordering="AFTER": ResearchLib側のデータパックが#whoputitthere:trackedタグへ追記するため。
+[[dependencies.${mod_id}]]
+    modId="whoputitthere"
+    mandatory=true
+    versionRange="[0.1.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
 # 推奨(オプション)依存: JEI(レシピロック連携、design doc §12.2-12.3)。未導入でも起動・動作可能。
+# §81 (2026-10-31): 上限を [15,16) に閉じた。client/jei/LockedCraftingCategoryExtension が JEI の
+# 内部実装クラスを継承しているため、メジャーバージョンが上がると NoClassDefFoundError で落ちる。
+# 上限なしだと「JEI 16 を入れたら起動しない」という形で事故るので、明示的に非対応と宣言する。
 [[dependencies.${mod_id}]]
     modId="jei"
     mandatory=false
-    versionRange="[15,)"
+    versionRange="[15,16)"
     ordering="AFTER"
     side="CLIENT"
 
 # 推奨(オプション)依存: FTB Teams(チーム単位の研究進捗スコープ、design doc §6.5)。未導入でもサーバー全体/個人スコープにフォールバックする。
+# §94 (2026-12-03): 以前は [2100,) だったが、2100 系は 1.21.1 用。1.20.1 の FTB Teams は 2001.x なので、
+# 入れると「ftbteams 2100 以上が必要」で起動できなかった。1.20.1 用の 2001 系に合わせる。
 [[dependencies.${mod_id}]]
     modId="ftbteams"
     mandatory=false
-    versionRange="[2100,)"
+    versionRange="[2001,2002)"
     ordering="AFTER"
     side="BOTH"
 
@@ -51,3 +69,12 @@ description='''${mod_description}'''
 # Mixin導入(design doc §12.5、2026-08-14): かまど系/焚き火のバニラ調理ロジックへのフック用。
 [[mixins]]
     config="research_lib.mixins.json"
+
+# §81 (2026-10-31): AE2連携Mixin(CraftConfirmMenuMixin、design doc §12.8 Phase 3)の設定が
+# ここに登録されておらず、-mixin.config= は build.gradle の runClient/runServer の JVM 引数に
+# しか渡っていなかった。つまり dev 環境では効くが配布 jar では AE2 オートクラフトのロックが
+# まったく適用されていなかった。research_lib_ae2.mixins.json は remap=false なので
+# build.gradle の mixin{} ブロックへの追加は不要(refmap生成の対象外)。
+# required=false なので AE2 未導入環境でも Mixin適用失敗でクラッシュしない。
+[[mixins]]
+    config="research_lib_ae2.mixins.json"

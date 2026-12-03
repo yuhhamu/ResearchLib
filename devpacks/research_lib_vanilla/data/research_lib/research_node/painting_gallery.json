@@ -1,0 +1,28 @@
+{
+  "prerequisites": [
+    "research_lib:wool_dyeing",
+    "research_lib:item_frame_display"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:painting"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.painting_gallery.title",
+    "description": "research_lib.research.painting_gallery.desc",
+    "icon": "minecraft:painting",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 35
+  }
+}

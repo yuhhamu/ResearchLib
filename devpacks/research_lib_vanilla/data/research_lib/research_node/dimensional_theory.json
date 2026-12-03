@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:foundations"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 12
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:nether_portal_creation"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.dimensional_theory.title",
+    "description": "research_lib.research.dimensional_theory.desc",
+    "icon": "minecraft:obsidian",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 2
+  }
+}

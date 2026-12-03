@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:dragon_preparation"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:netherite_pack"
+    ],
+    "processing_ticks": 600,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:ender_dragon_slaying"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.dragon_slaying.title",
+    "description": "research_lib.research.dragon_slaying.desc",
+    "icon": "minecraft:dragon_egg",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 4
+  }
+}

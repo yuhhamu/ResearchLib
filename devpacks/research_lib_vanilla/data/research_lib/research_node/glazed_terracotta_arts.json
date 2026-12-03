@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:terracotta_arts"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "group": "research_lib:glazed_terracotta"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.glazed_terracotta_arts.title",
+    "description": "research_lib.research.glazed_terracotta_arts.desc",
+    "icon": "minecraft:white_glazed_terracotta",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 27
+  }
+}

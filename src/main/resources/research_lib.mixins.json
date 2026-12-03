@@ -1,15 +1,25 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.yuuhamu.researchlib.mixin",
+  "package": "com.yuhhamu.researchlib.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "research_lib.refmap.json",
   "mixins": [
     "AbstractFurnaceBlockEntityMixin",
+    "BrewingStandBlockEntityMixin",
     "CampfireBlockEntityMixin",
     "StonecutterMenuMixin",
     "ItemCombinerMenuAccessor",
-    "SmithingMenuMixin"
+    "SmithingMenuMixin",
+    "ItemStackSplitMixin",
+    "AbstractContainerMenuMixin",
+    "InventoryMixin",
+    "EnchantmentMenuMixin",
+    "LoomMenuMixin",
+    "CraftingMenuMixin",
+    "PiglinAiMixin",
+    "VibrationListenerMixin",
+    "EntitySteppingMixin"
   ],
   "client": [],
   "server": [],

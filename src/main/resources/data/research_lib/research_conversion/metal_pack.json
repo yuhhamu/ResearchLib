@@ -1,8 +1,7 @@
-﻿{
+{
   "input": "research_lib:metal_science_pack",
   "currency": "research_lib:mechanical",
   "amount": 50,
   "processing_ticks": 300,
-  "tier": 3,
-  "tree": "research_lib:vanilla_progress"
+  "tier": 3
 }

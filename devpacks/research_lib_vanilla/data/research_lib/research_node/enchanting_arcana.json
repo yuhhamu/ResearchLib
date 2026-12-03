@@ -1,0 +1,32 @@
+{
+  "prerequisites": [
+    "research_lib:basic_metallurgy"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 13
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:enchanting_table",
+        "minecraft:bookshelf",
+        "minecraft:chiseled_bookshelf",
+        "minecraft:book",
+        "minecraft:anvil",
+        "minecraft:grindstone"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.enchanting_arcana.title",
+    "description": "research_lib.research.enchanting_arcana.desc",
+    "icon": "minecraft:enchanting_table",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 1
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "prerequisites": [
+    "research_lib:exploration_mapping"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:dimensional_pack"
+    ],
+    "processing_ticks": 400,
+    "times": 2
+  },
+  "locks": [
+    {
+      "type": "research_lib:action",
+      "action": "research_lib:ancient_city_navigation"
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.ancient_city_navigation.title",
+    "description": "research_lib.research.ancient_city_navigation.desc",
+    "icon": "minecraft:echo_shard",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 18
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "prerequisites": [
+    "research_lib:architectural_engineering"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:brush",
+        "minecraft:decorated_pot"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.archaeology_and_pottery.title",
+    "description": "research_lib.research.archaeology_and_pottery.desc",
+    "icon": "minecraft:brush",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 34
+  }
+}

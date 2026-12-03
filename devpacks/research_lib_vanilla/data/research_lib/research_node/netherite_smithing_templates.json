@@ -1,0 +1,29 @@
+{
+  "prerequisites": [
+    "research_lib:netherite_processing",
+    "research_lib:armor_trim_smithing"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:netherite_pack"
+    ],
+    "processing_ticks": 600,
+    "times": 1
+  },
+  "locks": [
+    {
+      "type": "research_lib:element",
+      "items": [
+        "minecraft:netherite_upgrade_smithing_template"
+      ],
+      "hide_from_jei": false
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.netherite_smithing_templates.title",
+    "description": "research_lib.research.netherite_smithing_templates.desc",
+    "icon": "minecraft:netherite_upgrade_smithing_template",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 0
+  }
+}

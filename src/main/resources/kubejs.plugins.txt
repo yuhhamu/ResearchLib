@@ -1,4 +1,4 @@
 # ResearchLibのKubeJSアドオン登録 (design doc §12.9)
 # この行はKubeJS自身のプラグイン検出コードからしか読まれない。KubeJS未導入時はこのファイル自体が
 # 読まれることはなく、ResearchLibKubeJSPluginクラスもJVMにロードされない。
-com.yuuhamu.researchlib.core.compat.kubejs.ResearchLibKubeJSPlugin
+com.yuhhamu.researchlib.core.compat.kubejs.ResearchLibKubeJSPlugin

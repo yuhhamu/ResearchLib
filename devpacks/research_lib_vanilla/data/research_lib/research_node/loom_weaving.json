@@ -1,0 +1,27 @@
+{
+  "prerequisites": [
+    "research_lib:wool_dyeing"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 10
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:loom"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.loom_weaving.title",
+    "description": "research_lib.research.loom_weaving.desc",
+    "icon": "minecraft:loom",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 23
+  }
+}

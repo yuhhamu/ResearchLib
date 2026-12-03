@@ -1,0 +1,28 @@
+{
+  "prerequisites": [
+    "research_lib:basic_metallurgy"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 9
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:bow",
+        "minecraft:arrow"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.archery.title",
+    "description": "research_lib.research.archery.desc",
+    "icon": "minecraft:bow",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 25
+  }
+}

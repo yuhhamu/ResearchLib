@@ -1,0 +1,27 @@
+{
+  "prerequisites": [
+    "research_lib:redstone_engineering"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 8
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:lectern"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.lectern_archives.title",
+    "description": "research_lib.research.lectern_archives.desc",
+    "icon": "minecraft:lectern",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 20
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "prerequisites": [
+    "research_lib:animal_husbandry"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:processed_pack"
+    ],
+    "processing_ticks": 200,
+    "times": 8
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:leather_helmet",
+        "minecraft:leather_chestplate",
+        "minecraft:leather_leggings",
+        "minecraft:leather_boots"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.leather_working.title",
+    "description": "research_lib.research.leather_working.desc",
+    "icon": "minecraft:leather_chestplate",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 11
+  }
+}

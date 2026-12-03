@@ -1,0 +1,28 @@
+{
+  "prerequisites": [
+    "research_lib:copper_processing",
+    "research_lib:gold_processing"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:blast_furnace"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.advanced_furnaces.title",
+    "description": "research_lib.research.advanced_furnaces.desc",
+    "icon": "minecraft:blast_furnace",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 36
+  }
+}

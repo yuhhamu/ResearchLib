@@ -1,0 +1,28 @@
+{
+  "prerequisites": [
+    "research_lib:rail_networks",
+    "research_lib:redstone_engineering"
+  ],
+  "science_pack_cost": {
+    "packs": [
+      "research_lib:metal_pack"
+    ],
+    "processing_ticks": 300,
+    "times": 3
+  },
+  "locks": [
+    {
+      "type": "research_lib:recipe",
+      "recipes": [
+        "minecraft:hopper_minecart"
+      ]
+    }
+  ],
+  "display": {
+    "title": "research_lib.research.hopper_minecarts.title",
+    "description": "research_lib.research.hopper_minecarts.desc",
+    "icon": "minecraft:hopper_minecart",
+    "category": "research_lib:vanilla_progress",
+    "sort_hint": 7
+  }
+}
