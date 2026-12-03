@@ -145,8 +145,7 @@ Install it on **both the server and the client**.
 
 ## Known Limitations
 
-- Furnaces, blast furnaces, smokers, brewing stands and AE2 machines use the research of the player who placed them. If no placer is known (village furnaces, or blocks placed before this mod was installed), the server-wide progress is used. Items thrown into water for AE2 crafting use the research of the player who threw them.
-- JEI 16 and later are not supported.
+- Furnaces, blast furnaces, smokers, brewing stands and AE2 machines use the research of the player who placed them. If no placer is known (village furnaces, blocks placed by a dispenser or before this mod was installed), they are treated as locked when progress is per player or per team; break and place them again. With shared progress (the default) the server-wide progress is used. The same goes for items nobody is known to have thrown, fake players, and actions no player did.
 
 ## Reporting Issues
 
@@ -311,8 +310,7 @@ ResearchLibEvents.fireEvent('beds_done', event => {
 
 ## 既知の制限
 
-- かまど・溶鉱炉・燻製器・醸造台・AE2 の機械は、設置したプレイヤーの研究状況で判定します。設置者が分からないもの(村のかまどや、このMODを入れる前に置いたもの)は、サーバー全体の進捗で判定します。AE2 の水中クラフトに投げ込んだアイテムは、投げたプレイヤーの研究状況で判定します。
-- JEI 16 以降には対応していません。
+- かまど・溶鉱炉・燻製器・醸造台・AE2 の機械は、設置したプレイヤーの研究状況で判定します。設置者が分からないもの(村のかまど、ディスペンサーで置かれたもの、このMODを入れる前に置いたもの)は、進捗が個人別・チーム別のときはロック中として扱います。壊して置き直してください。進捗をサーバー全体で共有しているとき(既定)はサーバー全体の進捗で判定します。投げた人が分からないアイテム、フェイクプレイヤー、プレイヤーが関わらない行動も同じです。
 
 ## 不具合の報告
 

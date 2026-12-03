@@ -160,7 +160,8 @@ public final class VanillaActionLocks {
         }
         ServerLevel overworld = player.getServer().overworld();
         if (player instanceof FakePlayer) {
-            return ActionLockSupport.isActionLocked(overworld, DefaultScopeResolver.SERVER_WIDE_KEY, action);
+            // §99: a fake player is an unknown actor.
+            return ActionLockSupport.isActionLocked(overworld, ResearchScopeResolver.get().scopeForUnknownActor().orElse(null), action);
         }
         UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
         if (!ActionLockSupport.isActionLocked(overworld, scopeKey, action)) {
@@ -170,13 +171,13 @@ public final class VanillaActionLocks {
         return true;
     }
 
-    /** Locked for the player with this UUID (who may be offline); silent. */
+    /** Locked for the player with this UUID (who may be offline); silent. {@code null} = unknown actor (§99). */
     public static boolean lockedFor(ServerLevel anyLevel, UUID playerId, ResourceLocation action) {
         if (!enabled(action)) {
             return false;
         }
         ServerLevel overworld = anyLevel.getServer().overworld();
-        UUID scopeKey = playerId == null ? DefaultScopeResolver.SERVER_WIDE_KEY
+        UUID scopeKey = playerId == null ? ResearchScopeResolver.get().scopeForUnknownActor().orElse(null)
                 : ResearchScopeResolver.get().resolveScopeKeyForPlayer(playerId);
         return ActionLockSupport.isActionLocked(overworld, scopeKey, action);
     }

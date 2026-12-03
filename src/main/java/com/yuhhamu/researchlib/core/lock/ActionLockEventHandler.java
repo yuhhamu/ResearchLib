@@ -230,7 +230,8 @@ public final class ActionLockEventHandler {
             return;
         }
         ServerLevel overworld = eventLevel.getServer().overworld();
-        if (ActionLockSupport.isActionLocked(overworld, DefaultScopeResolver.SERVER_WIDE_KEY, CROP_HARVEST)) {
+        // §99: no player = unknown actor.
+        if (ActionLockSupport.isActionLocked(overworld, ResearchScopeResolver.get().scopeForUnknownActor().orElse(null), CROP_HARVEST)) {
             event.setCanceled(true);
         }
     }
@@ -279,7 +280,8 @@ public final class ActionLockEventHandler {
         // プレイヤー不在のイベント(PortalSpawnEvent / FarmlandTrampleEvent の非プレイヤー経路)と
         // 同じ扱いにし、サーバー全体スコープで評価する。メッセージの宛先も存在しないので出さない。
         if (player instanceof FakePlayer) {
-            return ActionLockSupport.isActionLocked(overworld, DefaultScopeResolver.SERVER_WIDE_KEY, actionId);
+            // §99: a fake player is an unknown actor.
+            return ActionLockSupport.isActionLocked(overworld, ResearchScopeResolver.get().scopeForUnknownActor().orElse(null), actionId);
         }
         UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
         if (!ActionLockSupport.isActionLocked(overworld, scopeKey, actionId)) {

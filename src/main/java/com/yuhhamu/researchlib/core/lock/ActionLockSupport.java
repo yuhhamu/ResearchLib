@@ -23,6 +23,10 @@ public final class ActionLockSupport {
         if (!ResearchActionIndex.isActionGated(actionId)) {
             return false;
         }
+        // §99: null scope = an actor nobody can name (policy: locked while gated).
+        if (scopeKey == null) {
+            return true;
+        }
         for (ResourceLocation nodeId : ResearchActionIndex.actionRevealersFor(actionId)) {
             if (ResearchProgressStore.isUnlocked(overworld, scopeKey, nodeId)) {
                 return false;

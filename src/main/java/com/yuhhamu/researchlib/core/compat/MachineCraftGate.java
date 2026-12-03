@@ -2,6 +2,7 @@ package com.yuhhamu.researchlib.core.compat;
 
 import com.yuhhamu.researchlib.core.compat.whoputitthere.WhoPutItTherePlacerLookup;
 import com.yuhhamu.researchlib.core.progress.DefaultScopeResolver;
+import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
 import com.yuhhamu.researchlib.core.recipe.ResearchLockedRecipeSupport;
 import com.yuhhamu.researchlib.core.recipe.ResearchRecipeIndex;
 import net.minecraft.core.BlockPos;
@@ -67,6 +68,11 @@ import java.util.UUID;
  * サーバー全体スコープがまさに正しいスコープであり、per-player / FTB Teams 時は
  * {@code ActionLockEventHandler#onPortalSpawn} / {@code BrewingLockEventHandler} と同じ既知の
  * 近似(プレイヤーを特定できないイベントはサーバー全体スコープで判定)に揃えた形になる。</p>
+ *
+ * <p><b>§99 (2026-12-04, ユーザー方針「設置者がわからないものは基本的に疑わしきは罰する」).</b>
+ * 設置者不明は {@link ResearchScopeResolver#scopeForUnknownActor()}: 進捗をサーバー全体で共有して
+ * いるとき(既定)は誰が置いても同じなのでサーバー全体の進捗、個人・チーム進捗のときはゲート対象を
+ * 常にロック(§67 の挙動)。</p>
  */
 public final class MachineCraftGate {
 
@@ -85,12 +91,10 @@ public final class MachineCraftGate {
         }
         BlockPos pos = blockEntity.getBlockPos();
         Optional<UUID> scope = WhoPutItTherePlacerLookup.placerScopeOf(serverLevel, pos);
-        if (scope.isEmpty()) {
-            // §81: 設置者不明 -> サーバー全体スコープで進捗を評価する(クラス Javadoc 参照)。
-            // §67 の「isGated をそのまま返す」実装では解禁しても解除されなかった。
-            return isLocked(DefaultScopeResolver.SERVER_WIDE_KEY, serverLevel, recipeId);
-        }
-        return isLocked(scope.get(), serverLevel, recipeId);
+        // §99 (2026-12-04): 設置者不明は「誰か分からない」扱い。進捗共有(既定)ならサーバー全体、
+        // 個人・チーム進捗ならゲート対象は常にロック(ユーザー方針「疑わしきは罰する」)。
+        UUID scopeKey = scope.or(() -> ResearchScopeResolver.get().scopeForUnknownActor()).orElse(null);
+        return isLocked(scopeKey, serverLevel, recipeId);
     }
 
     /**

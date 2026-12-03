@@ -57,6 +57,10 @@ public final class ResearchLockedRecipeSupport {
         if (!ResearchRecipeIndex.isGated(recipeId)) {
             return true;
         }
+        // §99: null scope = an actor nobody can name (policy: locked while gated).
+        if (scopeKey == null) {
+            return false;
+        }
         List<ResourceLocation> revealers = ResearchRecipeIndex.revealersFor(recipeId);
         for (ResourceLocation nodeId : revealers) {
             if (ResearchProgressStore.isUnlocked(overworld, scopeKey, nodeId)) {

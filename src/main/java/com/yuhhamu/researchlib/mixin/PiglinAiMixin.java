@@ -18,12 +18,13 @@ public abstract class PiglinAiMixin {
 
     @Inject(method = "pickUpItem", at = @At("HEAD"), cancellable = true)
     private static void researchlib$gateBartering(Piglin piglin, ItemEntity item, CallbackInfo ci) {
-        if (!item.getPersistentData().hasUUID(VanillaActionLocks.THROWER_KEY)
-                || !(piglin.level() instanceof ServerLevel level)) {
+        if (!item.getItem().isPiglinCurrency() || !(piglin.level() instanceof ServerLevel level)) {
             return;
         }
-        if (VanillaActionLocks.lockedFor(level, item.getPersistentData().getUUID(VanillaActionLocks.THROWER_KEY),
-                VanillaActionLocks.PIGLIN_BARTERING)) {
+        // §99: gold nobody is known to have thrown (dispensers, drops) is an unknown actor's.
+        java.util.UUID thrower = item.getPersistentData().hasUUID(VanillaActionLocks.THROWER_KEY)
+                ? item.getPersistentData().getUUID(VanillaActionLocks.THROWER_KEY) : null;
+        if (VanillaActionLocks.lockedFor(level, thrower, VanillaActionLocks.PIGLIN_BARTERING)) {
             ci.cancel();
         }
     }

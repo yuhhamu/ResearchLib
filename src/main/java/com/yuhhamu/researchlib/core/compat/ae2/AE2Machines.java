@@ -31,9 +31,9 @@ import java.util.UUID;
  * Before this they showed as locked in JEI but were not stopped.
  *
  * <p>Whose research: the Inscriber and Charger use their AE2 owner (the player who placed them),
- * else the WhoPutItThere placer, else the server-wide progress - like furnaces. The Entropy
- * Manipulator uses its user. In-water / explosion transforms use the player who threw the item
- * (recorded on toss), else the server-wide progress.</p>
+ * else the WhoPutItThere placer - like furnaces. The Entropy Manipulator uses its user. In-water /
+ * explosion transforms use the player who threw the item (recorded on toss). Nobody known = an
+ * unknown actor (§99).</p>
  */
 public final class AE2Machines {
 
@@ -52,7 +52,7 @@ public final class AE2Machines {
         }
         IGridNode node = machine.getMainNode().getNode();
         UUID scope = node != null ? AE2CraftGate.scopeOfNode(node)
-                : WhoPutItTherePlacerLookup.placerScopeOf(level, machine.getBlockPos()).orElse(DefaultScopeResolver.SERVER_WIDE_KEY);
+                : WhoPutItTherePlacerLookup.placerScopeOf(level, machine.getBlockPos()).orElseGet(AE2CraftGate::unknownScope);
         return AE2CraftGate.isRecipeLocked(level, scope, recipeId);
     }
 
@@ -119,7 +119,7 @@ public final class AE2Machines {
     }
 
     private static UUID scopeOfPlayer(UUID playerId) {
-        return playerId == null ? DefaultScopeResolver.SERVER_WIDE_KEY
+        return playerId == null ? AE2CraftGate.unknownScope()
                 : ResearchScopeResolver.get().resolveScopeKeyForPlayer(playerId);
     }
 

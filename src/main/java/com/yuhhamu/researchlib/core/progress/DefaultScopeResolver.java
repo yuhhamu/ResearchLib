@@ -2,6 +2,7 @@ package com.yuhhamu.researchlib.core.progress;
 
 import com.yuhhamu.researchlib.config.ResearchLibServerConfig;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -27,5 +28,17 @@ public final class DefaultScopeResolver implements ResearchScopeResolver {
             }
         }
         return ResearchLibServerConfig.perPlayerScope() ? playerId : SERVER_WIDE_KEY;
+    }
+
+    /**
+     * §99: with shared progress (no FTB Teams, {@code per_player_scope=false}) everyone is in the
+     * server-wide scope, so an unknown actor is too. Per-player or team progress: unknown = locked.
+     */
+    @Override
+    public Optional<UUID> scopeForUnknownActor() {
+        if (FtbTeamsScopeResolver.isLoaded() || ResearchLibServerConfig.perPlayerScope()) {
+            return Optional.empty();
+        }
+        return Optional.of(SERVER_WIDE_KEY);
     }
 }

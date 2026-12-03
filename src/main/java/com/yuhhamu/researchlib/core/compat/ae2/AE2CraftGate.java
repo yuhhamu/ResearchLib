@@ -38,7 +38,9 @@ import java.util.UUID;
  *
  * <p>Whose research: a player request uses that player's scope; an automated request uses the
  * owner AE2 recorded for the requesting node (the player who placed it), else the WhoPutItThere
- * placer of its block, else the server-wide progress - the same rule as furnaces.</p>
+ * placer of its block; with neither it is an unknown actor (§99: shared progress = server-wide,
+ * per-player / team progress = locked) - the same rule as furnaces. A {@code null} scope below
+ * means that unknown-and-locked case.</p>
  */
 public final class AE2CraftGate {
 
@@ -83,13 +85,18 @@ public final class AE2CraftGate {
         if (host.isPresent()) {
             return scopeOfNode(host.get().getActionableNode());
         }
-        return DefaultScopeResolver.SERVER_WIDE_KEY;
+        return unknownScope();
+    }
+
+    /** §99: nobody can be named - see {@code ResearchScopeResolver#scopeForUnknownActor}; null = locked while gated. */
+    public static UUID unknownScope() {
+        return ResearchScopeResolver.get().scopeForUnknownActor().orElse(null);
     }
 
     /** The node's AE2 owner, else its block's WhoPutItThere placer, else the server-wide scope. */
     public static UUID scopeOfNode(IGridNode node) {
         if (node == null) {
-            return DefaultScopeResolver.SERVER_WIDE_KEY;
+            return unknownScope();
         }
         UUID owner = node.getOwningPlayerProfileId();
         if (owner != null) {
@@ -100,9 +107,9 @@ public final class AE2CraftGate {
                 : nodeOwner instanceof AEBasePart part ? part.getBlockEntity() : null;
         if (blockEntity != null && blockEntity.getLevel() instanceof ServerLevel serverLevel) {
             return WhoPutItTherePlacerLookup.placerScopeOf(serverLevel, blockEntity.getBlockPos())
-                    .orElse(DefaultScopeResolver.SERVER_WIDE_KEY);
+                    .orElseGet(AE2CraftGate::unknownScope);
         }
-        return DefaultScopeResolver.SERVER_WIDE_KEY;
+        return unknownScope();
     }
 
     /** Whether {@code recipeId} is locked for {@code scopeKey} (fast exit for ungated recipes). */

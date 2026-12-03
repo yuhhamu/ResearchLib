@@ -2,6 +2,7 @@ package com.yuhhamu.researchlib.core.progress;
 
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -30,6 +31,17 @@ public interface ResearchScopeResolver {
 
     default UUID resolveScopeKey(ServerPlayer player) {
         return resolveScopeKeyForPlayer(player.getUUID());
+    }
+
+    /**
+     * §99 (2026-12-04, user policy 「設置者がわからないものは基本的に疑わしきは罰する」): the scope to
+     * use when nobody can be named - a machine with no known placer, an item with no known thrower,
+     * a fake player, an action no player did. Empty means "treat every gated thing as locked".
+     * Only a resolver that maps every player to the same scope can answer, because then who it was
+     * does not matter; the default here is empty.
+     */
+    default Optional<UUID> scopeForUnknownActor() {
+        return Optional.empty();
     }
 
     static ResearchScopeResolver get() {

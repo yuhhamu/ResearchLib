@@ -6,7 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import org.slf4j.Logger;
 import com.yuhhamu.researchlib.core.compat.whoputitthere.WhoPutItTherePlacerLookup;
-import com.yuhhamu.researchlib.core.progress.DefaultScopeResolver;
+import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
@@ -117,7 +117,7 @@ public final class BrewingLockSupport {
     /**
      * §98: would the brewing stand currently ticking (see {@link #enterStand}) be refused for these
      * slots? The stand uses the research of the player who placed it (WhoPutItThere), like furnaces
-     * ({@code MachineCraftGate}); unknown placer, or no stand context, means the server-wide progress.
+     * ({@code MachineCraftGate}); unknown placer, or no stand context, is an unknown actor (§99).
      * Every bottle is checked with its real output ({@link BrewingRecipeRegistry#getOutput}, which
      * covers vanilla and modded brewing recipes); one locked bottle stops the whole stand.
      */
@@ -138,10 +138,9 @@ public final class BrewingLockSupport {
         if (server == null) {
             return false; // fail open (§12.1)
         }
-        UUID scopeKey = DefaultScopeResolver.SERVER_WIDE_KEY;
-        if (stand != null) {
-            scopeKey = WhoPutItTherePlacerLookup.placerScopeOf(stand.level(), stand.pos()).orElse(DefaultScopeResolver.SERVER_WIDE_KEY);
-        }
+        // §99: unknown placer (or no stand context) = unknown actor.
+        UUID scopeKey = (stand == null ? Optional.<UUID>empty() : WhoPutItTherePlacerLookup.placerScopeOf(stand.level(), stand.pos()))
+                .or(() -> ResearchScopeResolver.get().scopeForUnknownActor()).orElse(null);
         ServerLevel overworld = server.overworld();
         for (int slot = 0; slot < BOTTLE_SLOT_COUNT && slot < items.size(); slot++) {
             ItemStack bottle = items.get(slot);
@@ -167,6 +166,10 @@ public final class BrewingLockSupport {
     private static boolean isMatchLocked(ServerLevel overworld, UUID scopeKey, ResearchBrewingIndex.Match match) {
         if (!ResearchBrewingIndex.isGated(match)) {
             return false;
+        }
+        // §99: null scope = an actor nobody can name (policy: locked while gated).
+        if (scopeKey == null) {
+            return true;
         }
         for (ResourceLocation nodeId : ResearchBrewingIndex.revealersFor(match)) {
             if (ResearchProgressStore.isUnlocked(overworld, scopeKey, nodeId)) {
