@@ -5,6 +5,7 @@ import com.yuhhamu.researchlib.core.event.ResearchNodeSelectedEvent;
 import com.yuhhamu.researchlib.core.event.ResearchNodeUnlockedEvent;
 import com.yuhhamu.researchlib.core.event.ResearchQueueChangedEvent;
 import com.yuhhamu.researchlib.core.event.ResearchTreeSelectionFinalizedEvent;
+import com.yuhhamu.researchlib.core.spec.ScriptDefinitions;
 import dev.latvian.mods.kubejs.KubeJSPlugin;
 import dev.latvian.mods.kubejs.script.BindingsEvent;
 import dev.latvian.mods.kubejs.script.ScriptType;
@@ -35,6 +36,14 @@ public class ResearchLibKubeJSPlugin extends KubeJSPlugin {
     @Override
     public void init() {
         MinecraftForge.EVENT_BUS.register(this);
+        // §96: ResearchLibEvents.define - asked once per data reload by the research_node reload listener.
+        ScriptDefinitions.setProvider(() -> {
+            DefineEventJS event = new DefineEventJS();
+            if (ResearchLibKubeJSEvents.DEFINE.hasListeners()) {
+                ResearchLibKubeJSEvents.DEFINE.post(ScriptType.SERVER, event);
+            }
+            return event.result();
+        });
     }
 
     @Override

@@ -1,26 +1,25 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.armor_trim_smithing.title",
+  "description": "research_lib.research.armor_trim_smithing.desc",
+  "icon": "minecraft:coast_armor_trim_smithing_template",
+  "requires": [
     "research_lib:advanced_metallurgy",
     "research_lib:smithing_fundamentals"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:metal_pack"
     ],
-    "processing_ticks": 300,
+    "seconds": 15,
     "times": 3
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "group": "research_lib:armor_trim_patterns"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.armor_trim_smithing.title",
-    "description": "research_lib.research.armor_trim_smithing.desc",
-    "icon": "minecraft:coast_armor_trim_smithing_template",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 0
-  }
+  "locks": {
+    "recipes": [
+      {
+        "lock_group": "research_lib:armor_trim_patterns"
+      }
+    ]
+  },
+  "sort": 0
 }

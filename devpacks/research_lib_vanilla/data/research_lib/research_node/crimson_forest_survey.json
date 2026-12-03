@@ -1,28 +1,23 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.crimson_forest_survey.title",
+  "description": "research_lib.research.crimson_forest_survey.desc",
+  "icon": "minecraft:crimson_planks",
+  "requires": [
     "research_lib:nether_exploration"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:dimensional_pack"
     ],
-    "processing_ticks": 400,
+    "seconds": 20,
     "times": 2
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:crimson_planks",
-        "minecraft:crimson_hyphae"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.crimson_forest_survey.title",
-    "description": "research_lib.research.crimson_forest_survey.desc",
-    "icon": "minecraft:crimson_planks",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 7
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:crimson_planks",
+      "minecraft:crimson_hyphae"
+    ]
+  },
+  "sort": 7
 }

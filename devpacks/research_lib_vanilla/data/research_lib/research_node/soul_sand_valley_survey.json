@@ -1,27 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.soul_sand_valley_survey.title",
+  "description": "research_lib.research.soul_sand_valley_survey.desc",
+  "icon": "minecraft:soul_torch",
+  "requires": [
     "research_lib:nether_exploration"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:dimensional_pack"
     ],
-    "processing_ticks": 400,
+    "seconds": 20,
     "times": 2
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:soul_torch"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.soul_sand_valley_survey.title",
-    "description": "research_lib.research.soul_sand_valley_survey.desc",
-    "icon": "minecraft:soul_torch",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 5
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:soul_torch"
+    ]
+  },
+  "sort": 5
 }

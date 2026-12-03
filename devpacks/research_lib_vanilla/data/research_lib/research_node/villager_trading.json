@@ -1,25 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.villager_trading.title",
+  "description": "research_lib.research.villager_trading.desc",
+  "icon": "minecraft:emerald",
+  "requires": [
     "research_lib:foundations"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:processed_pack"
     ],
-    "processing_ticks": 200,
+    "seconds": 10,
     "times": 7
   },
-  "locks": [
-    {
-      "type": "research_lib:action",
-      "action": "research_lib:villager_trading"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.villager_trading.title",
-    "description": "research_lib.research.villager_trading.desc",
-    "icon": "minecraft:emerald",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 29
-  }
+  "locks": {
+    "actions": [
+      "research_lib:villager_trading"
+    ]
+  },
+  "sort": 29
 }

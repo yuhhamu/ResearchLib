@@ -1,25 +1,24 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.concrete_production.title",
+  "description": "research_lib.research.concrete_production.desc",
+  "icon": "minecraft:white_concrete_powder",
+  "requires": [
     "research_lib:stone_masonry"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:metal_pack"
     ],
-    "processing_ticks": 300,
+    "seconds": 15,
     "times": 3
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "group": "research_lib:concrete_powder"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.concrete_production.title",
-    "description": "research_lib.research.concrete_production.desc",
-    "icon": "minecraft:white_concrete_powder",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 25
-  }
+  "locks": {
+    "recipes": [
+      {
+        "lock_group": "research_lib:concrete_powder"
+      }
+    ]
+  },
+  "sort": 25
 }

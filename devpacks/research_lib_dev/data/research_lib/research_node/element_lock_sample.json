@@ -1,17 +1,22 @@
 {
-  "prerequisites": [],
-  "cost": [
-    { "currency": "research_lib:mechanical", "amount": 50 }
+  "tree": "research_lib:main",
+  "name": "research_lib.research.element_lock_sample.title",
+  "description": "research_lib.research.element_lock_sample.desc",
+  "icon": "minecraft:diamond",
+  "requires": [],
+  "currency_cost": [
+    {
+      "currency": "research_lib:mechanical",
+      "amount": 50
+    }
   ],
-  "locks": [
-    { "type": "research_lib:element", "items": ["minecraft:diamond"], "hide_from_jei": false },
-    { "type": "research_lib:recipe", "recipes": ["minecraft:diamond_pickaxe"] }
-  ],
-  "display": {
-    "title": "research_lib.research.element_lock_sample.title",
-    "description": "research_lib.research.element_lock_sample.desc",
-    "icon": "minecraft:diamond",
-    "category": "research_lib:main",
-    "sort_hint": 5
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:diamond_pickaxe"
+    ],
+    "items": [
+      "minecraft:diamond"
+    ]
+  },
+  "sort": 5
 }

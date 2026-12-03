@@ -1,12 +1,16 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:debug_test",
+  "name": "research_lib.research.debug_trigger_kill.title",
+  "description": "research_lib.research.debug_trigger_kill.desc",
+  "icon": "minecraft:zombie_head",
+  "requires": [
     "research_lib:debug_start"
   ],
   "trigger": {
-    "type": "research_lib:kill_entity",
+    "type": "kill_entity",
     "entity": "minecraft:zombie"
   },
-  "unlocks": [
+  "effects": [
     {
       "type": "research_lib:fire_event",
       "data": {
@@ -14,13 +18,7 @@
       }
     }
   ],
-  "display": {
-    "title": "research_lib.research.debug_trigger_kill.title",
-    "description": "research_lib.research.debug_trigger_kill.desc",
-    "icon": "minecraft:zombie_head",
-    "category": "research_lib:debug_test",
-    "sort_hint": 16
-  },
+  "sort": 16,
   "tags": [
     "debug",
     "trigger"

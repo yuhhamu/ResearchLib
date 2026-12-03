@@ -1,25 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.banner_pattern_collection.title",
+  "description": "research_lib.research.banner_pattern_collection.desc",
+  "icon": "minecraft:creeper_banner_pattern",
+  "requires": [
     "research_lib:banner_heraldry"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:dimensional_pack"
     ],
-    "processing_ticks": 400,
+    "seconds": 20,
     "times": 2
   },
-  "locks": [
-    {
-      "type": "research_lib:action",
-      "action": "research_lib:banner_pattern_collection"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.banner_pattern_collection.title",
-    "description": "research_lib.research.banner_pattern_collection.desc",
-    "icon": "minecraft:creeper_banner_pattern",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 15
-  }
+  "locks": {
+    "actions": [
+      "research_lib:banner_pattern_collection"
+    ]
+  },
+  "sort": 15
 }

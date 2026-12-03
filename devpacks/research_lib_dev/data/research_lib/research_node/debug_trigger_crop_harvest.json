@@ -1,15 +1,19 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:debug_test",
+  "name": "research_lib.research.debug_trigger_crop_harvest.title",
+  "description": "research_lib.research.debug_trigger_crop_harvest.desc",
+  "icon": "minecraft:wheat_seeds",
+  "requires": [
     "research_lib:debug_start"
   ],
   "trigger": {
-    "type": "research_lib:mine_block",
+    "type": "mine_block",
     "block": "minecraft:wheat",
     "state": {
       "age": "7"
     }
   },
-  "unlocks": [
+  "effects": [
     {
       "type": "research_lib:fire_event",
       "data": {
@@ -17,13 +21,7 @@
       }
     }
   ],
-  "display": {
-    "title": "research_lib.research.debug_trigger_crop_harvest.title",
-    "description": "research_lib.research.debug_trigger_crop_harvest.desc",
-    "icon": "minecraft:wheat_seeds",
-    "category": "research_lib:debug_test",
-    "sort_hint": 24
-  },
+  "sort": 24,
   "tags": [
     "debug",
     "trigger",

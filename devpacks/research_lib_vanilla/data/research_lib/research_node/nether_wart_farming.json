@@ -1,25 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.nether_wart_farming.title",
+  "description": "research_lib.research.nether_wart_farming.desc",
+  "icon": "minecraft:nether_wart",
+  "requires": [
     "research_lib:brewing_alchemy"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:dimensional_pack"
     ],
-    "processing_ticks": 400,
+    "seconds": 20,
     "times": 2
   },
-  "locks": [
-    {
-      "type": "research_lib:action",
-      "action": "research_lib:nether_wart_farming"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.nether_wart_farming.title",
-    "description": "research_lib.research.nether_wart_farming.desc",
-    "icon": "minecraft:nether_wart",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 0
-  }
+  "locks": {
+    "actions": [
+      "research_lib:nether_wart_farming"
+    ]
+  },
+  "sort": 0
 }

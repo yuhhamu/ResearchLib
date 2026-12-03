@@ -1,25 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.dragon_preparation.title",
+  "description": "research_lib.research.dragon_preparation.desc",
+  "icon": "minecraft:golden_apple",
+  "requires": [
     "research_lib:end_exploration"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:netherite_pack"
     ],
-    "processing_ticks": 600,
+    "seconds": 30,
     "times": 1
   },
-  "locks": [
-    {
-      "type": "research_lib:action",
-      "action": "research_lib:ender_dragon_battle_prep"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.dragon_preparation.title",
-    "description": "research_lib.research.dragon_preparation.desc",
-    "icon": "minecraft:golden_apple",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 3
-  }
+  "locks": {
+    "actions": [
+      "research_lib:ender_dragon_battle_prep"
+    ]
+  },
+  "sort": 3
 }

@@ -1,27 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.flower_pot_arrangement.title",
+  "description": "research_lib.research.flower_pot_arrangement.desc",
+  "icon": "minecraft:flower_pot",
+  "requires": [
     "research_lib:agriculture"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:primitive_pack"
     ],
-    "processing_ticks": 200,
+    "seconds": 10,
     "times": 4
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:flower_pot"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.flower_pot_arrangement.title",
-    "description": "research_lib.research.flower_pot_arrangement.desc",
-    "icon": "minecraft:flower_pot",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 3
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:flower_pot"
+    ]
+  },
+  "sort": 3
 }

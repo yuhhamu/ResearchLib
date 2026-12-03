@@ -1,33 +1,28 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.copper_processing.title",
+  "description": "research_lib.research.copper_processing.desc",
+  "icon": "minecraft:copper_ingot",
+  "requires": [
     "research_lib:basic_smelting"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:processed_pack"
     ],
-    "processing_ticks": 200,
+    "seconds": 10,
     "times": 7
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:copper_ingot_from_smelting_copper_ore",
-        "minecraft:copper_ingot_from_smelting_deepslate_copper_ore",
-        "minecraft:copper_ingot_from_smelting_raw_copper",
-        "minecraft:copper_ingot_from_blasting_copper_ore",
-        "minecraft:copper_ingot_from_blasting_deepslate_copper_ore",
-        "minecraft:copper_ingot_from_blasting_raw_copper",
-        "minecraft:lightning_rod"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.copper_processing.title",
-    "description": "research_lib.research.copper_processing.desc",
-    "icon": "minecraft:copper_ingot",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 0
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:copper_ingot_from_smelting_copper_ore",
+      "minecraft:copper_ingot_from_smelting_deepslate_copper_ore",
+      "minecraft:copper_ingot_from_smelting_raw_copper",
+      "minecraft:copper_ingot_from_blasting_copper_ore",
+      "minecraft:copper_ingot_from_blasting_deepslate_copper_ore",
+      "minecraft:copper_ingot_from_blasting_raw_copper",
+      "minecraft:lightning_rod"
+    ]
+  },
+  "sort": 0
 }

@@ -1,31 +1,25 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.chorus_cultivation.title",
+  "description": "research_lib.research.chorus_cultivation.desc",
+  "icon": "minecraft:purpur_block",
+  "requires": [
     "research_lib:end_exploration"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:dimensional_pack"
     ],
-    "processing_ticks": 400,
+    "seconds": 20,
     "times": 2
   },
-  "locks": [
-    {
-      "type": "research_lib:action",
-      "action": "research_lib:chorus_fruit_farming"
-    },
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:purpur_block"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.chorus_cultivation.title",
-    "description": "research_lib.research.chorus_cultivation.desc",
-    "icon": "minecraft:purpur_block",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 13
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:purpur_block"
+    ],
+    "actions": [
+      "research_lib:chorus_fruit_farming"
+    ]
+  },
+  "sort": 13
 }

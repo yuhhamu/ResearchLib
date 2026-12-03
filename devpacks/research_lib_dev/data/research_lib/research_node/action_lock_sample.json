@@ -1,16 +1,19 @@
 {
-  "prerequisites": [],
-  "cost": [
-    { "currency": "research_lib:mechanical", "amount": 30 }
+  "tree": "research_lib:main",
+  "name": "research_lib.research.action_lock_sample.title",
+  "description": "research_lib.research.action_lock_sample.desc",
+  "icon": "minecraft:bone_meal",
+  "requires": [],
+  "currency_cost": [
+    {
+      "currency": "research_lib:mechanical",
+      "amount": 30
+    }
   ],
-  "locks": [
-    { "type": "research_lib:action", "action": "research_lib:bonemeal_use" }
-  ],
-  "display": {
-    "title": "research_lib.research.action_lock_sample.title",
-    "description": "research_lib.research.action_lock_sample.desc",
-    "icon": "minecraft:bone_meal",
-    "category": "research_lib:main",
-    "sort_hint": 6
-  }
+  "locks": {
+    "actions": [
+      "research_lib:bonemeal_use"
+    ]
+  },
+  "sort": 6
 }

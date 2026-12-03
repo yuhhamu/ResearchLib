@@ -1,27 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.shulker_taming.title",
+  "description": "research_lib.research.shulker_taming.desc",
+  "icon": "minecraft:shulker_shell",
+  "requires": [
     "research_lib:end_city_raiding"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:netherite_pack"
     ],
-    "processing_ticks": 600,
+    "seconds": 30,
     "times": 1
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:shulker_box"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.shulker_taming.title",
-    "description": "research_lib.research.shulker_taming.desc",
-    "icon": "minecraft:shulker_shell",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 6
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:shulker_box"
+    ]
+  },
+  "sort": 6
 }

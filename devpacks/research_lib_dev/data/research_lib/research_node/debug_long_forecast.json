@@ -1,16 +1,20 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:debug_test",
+  "name": "research_lib.research.debug_long_forecast.title",
+  "description": "research_lib.research.debug_long_forecast.desc",
+  "icon": "minecraft:clock",
+  "requires": [
     "research_lib:debug_start"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:primitive_pack"
     ],
-    "processing_ticks": 900,
+    "seconds": 45,
     "times": 8
   },
-  "locks": [],
-  "unlocks": [
+  "locks": {},
+  "effects": [
     {
       "type": "research_lib:fire_event",
       "data": {
@@ -18,13 +22,7 @@
       }
     }
   ],
-  "display": {
-    "title": "research_lib.research.debug_long_forecast.title",
-    "description": "research_lib.research.debug_long_forecast.desc",
-    "icon": "minecraft:clock",
-    "category": "research_lib:debug_test",
-    "sort_hint": 25
-  },
+  "sort": 25,
   "tags": [
     "debug",
     "eta",

@@ -1,27 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.fletching_station.title",
+  "description": "research_lib.research.fletching_station.desc",
+  "icon": "minecraft:fletching_table",
+  "requires": [
     "research_lib:villager_trading"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:processed_pack"
     ],
-    "processing_ticks": 200,
+    "seconds": 10,
     "times": 8
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:fletching_table"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.fletching_station.title",
-    "description": "research_lib.research.fletching_station.desc",
-    "icon": "minecraft:fletching_table",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 30
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:fletching_table"
+    ]
+  },
+  "sort": 30
 }

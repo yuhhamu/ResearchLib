@@ -1,32 +1,45 @@
 [
   {
-    "conditions": [{ "type": "forge:mod_loaded", "modid": "ae2" }],
-    "prerequisites": [],
-    "cost": [
-      { "currency": "research_lib:mechanical", "amount": 10 }
+    "tree": "research_lib:main",
+    "name": "research_lib.research.conditional_sample.ae2.title",
+    "description": "research_lib.research.conditional_sample.ae2.desc",
+    "icon": "minecraft:redstone",
+    "requires": [],
+    "currency_cost": [
+      {
+        "currency": "research_lib:mechanical",
+        "amount": 10
+      }
     ],
-    "unlocks": [],
-    "display": {
-      "title": "research_lib.research.conditional_sample.ae2.title",
-      "description": "research_lib.research.conditional_sample.ae2.desc",
-      "icon": "minecraft:redstone",
-      "category": "research_lib:main",
-      "sort_hint": 5
-    }
+    "sort": 5,
+    "conditions": [
+      {
+        "type": "forge:mod_loaded",
+        "modid": "ae2"
+      }
+    ]
   },
   {
-    "conditions": [{ "type": "forge:not", "value": { "type": "forge:mod_loaded", "modid": "ae2" } }],
-    "prerequisites": [],
-    "cost": [
-      { "currency": "research_lib:mechanical", "amount": 10 }
+    "tree": "research_lib:main",
+    "name": "research_lib.research.conditional_sample.fallback.title",
+    "description": "research_lib.research.conditional_sample.fallback.desc",
+    "icon": "minecraft:redstone",
+    "requires": [],
+    "currency_cost": [
+      {
+        "currency": "research_lib:mechanical",
+        "amount": 10
+      }
     ],
-    "unlocks": [],
-    "display": {
-      "title": "research_lib.research.conditional_sample.fallback.title",
-      "description": "research_lib.research.conditional_sample.fallback.desc",
-      "icon": "minecraft:redstone",
-      "category": "research_lib:main",
-      "sort_hint": 5
-    }
+    "sort": 5,
+    "conditions": [
+      {
+        "type": "forge:not",
+        "value": {
+          "type": "forge:mod_loaded",
+          "modid": "ae2"
+        }
+      }
+    ]
   }
 ]

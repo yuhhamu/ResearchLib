@@ -1,27 +1,24 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:debug_test",
+  "name": "research_lib.research.debug_action_crop_harvest.title",
+  "description": "research_lib.research.debug_action_crop_harvest.desc",
+  "icon": "minecraft:wheat",
+  "requires": [
     "research_lib:debug_start"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:primitive_pack"
     ],
-    "processing_ticks": 20,
+    "seconds": 1,
     "times": 3
   },
-  "locks": [
-    {
-      "type": "research_lib:action",
-      "action": "research_lib:crop_harvest"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.debug_action_crop_harvest.title",
-    "description": "research_lib.research.debug_action_crop_harvest.desc",
-    "icon": "minecraft:wheat",
-    "category": "research_lib:debug_test",
-    "sort_hint": 9
+  "locks": {
+    "actions": [
+      "research_lib:crop_harvest"
+    ]
   },
+  "sort": 9,
   "tags": [
     "debug",
     "action_lock"

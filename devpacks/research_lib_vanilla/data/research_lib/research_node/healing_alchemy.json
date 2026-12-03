@@ -1,27 +1,26 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.healing_alchemy.title",
+  "description": "research_lib.research.healing_alchemy.desc",
+  "icon": "minecraft:glistering_melon_slice",
+  "requires": [
     "research_lib:nether_wart_farming"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:metal_pack"
     ],
-    "processing_ticks": 300,
+    "seconds": 15,
     "times": 3
   },
-  "locks": [
-    {
-      "type": "research_lib:brewing",
-      "ingredient": "minecraft:glistering_melon_slice",
-      "base_potion": "minecraft:awkward",
-      "result_potion": "minecraft:healing"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.healing_alchemy.title",
-    "description": "research_lib.research.healing_alchemy.desc",
-    "icon": "minecraft:glistering_melon_slice",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 12
-  }
+  "locks": {
+    "brewing": [
+      {
+        "ingredient": "minecraft:glistering_melon_slice",
+        "input": "minecraft:awkward",
+        "output": "minecraft:healing"
+      }
+    ]
+  },
+  "sort": 12
 }

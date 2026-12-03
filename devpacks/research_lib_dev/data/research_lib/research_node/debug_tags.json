@@ -1,16 +1,20 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:debug_test",
+  "name": "research_lib.research.debug_tags.title",
+  "description": "research_lib.research.debug_tags.desc",
+  "icon": "minecraft:name_tag",
+  "requires": [
     "research_lib:debug_start"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:primitive_pack"
     ],
-    "processing_ticks": 20,
+    "seconds": 1,
     "times": 1
   },
-  "locks": [],
-  "unlocks": [
+  "locks": {},
+  "effects": [
     {
       "type": "research_lib:fire_event",
       "data": {
@@ -18,13 +22,7 @@
       }
     }
   ],
-  "display": {
-    "title": "research_lib.research.debug_tags.title",
-    "description": "research_lib.research.debug_tags.desc",
-    "icon": "minecraft:name_tag",
-    "category": "research_lib:debug_test",
-    "sort_hint": 3
-  },
+  "sort": 3,
   "tags": [
     "debug",
     "test_science",

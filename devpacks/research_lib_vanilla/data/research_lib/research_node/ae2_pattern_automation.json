@@ -1,23 +1,35 @@
 [
   {
-    "conditions": [{ "type": "forge:mod_loaded", "modid": "ae2" }],
-    "prerequisites": ["research_lib:ae2_terminals_access", "research_lib:ae2_storage_systems"],
-    "cost": [
-      { "currency": "research_lib:mechanical", "amount": 300 }
+    "tree": "research_lib:ae2_automation",
+    "name": "research_lib.research.ae2_pattern_automation.title",
+    "description": "research_lib.research.ae2_pattern_automation.desc",
+    "icon": "ae2:pattern_provider",
+    "requires": [
+      "research_lib:ae2_terminals_access",
+      "research_lib:ae2_storage_systems"
     ],
-    "locks": [
-      { "type": "research_lib:recipe", "recipes": [
-        "ae2:network/crafting/patterns_blank", "ae2:network/crafting/molecular_assembler",
-        "ae2:network/blocks/pattern_providers_interface", "ae2:network/blocks/pattern_providers_interface_part",
-        "ae2:network/parts/import_bus", "ae2:network/parts/export_bus"
-      ] }
+    "currency_cost": [
+      {
+        "currency": "research_lib:mechanical",
+        "amount": 300
+      }
     ],
-    "display": {
-      "title": "research_lib.research.ae2_pattern_automation.title",
-      "description": "research_lib.research.ae2_pattern_automation.desc",
-      "icon": "ae2:pattern_provider",
-      "category": "research_lib:ae2_automation",
-      "sort_hint": 0
-    }
+    "locks": {
+      "recipes": [
+        "ae2:network/crafting/patterns_blank",
+        "ae2:network/crafting/molecular_assembler",
+        "ae2:network/blocks/pattern_providers_interface",
+        "ae2:network/blocks/pattern_providers_interface_part",
+        "ae2:network/parts/import_bus",
+        "ae2:network/parts/export_bus"
+      ]
+    },
+    "sort": 0,
+    "conditions": [
+      {
+        "type": "forge:mod_loaded",
+        "modid": "ae2"
+      }
+    ]
   }
 ]

@@ -1,29 +1,24 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:debug_test",
+  "name": "research_lib.research.debug_recipe_smelting.title",
+  "description": "research_lib.research.debug_recipe_smelting.desc",
+  "icon": "minecraft:furnace",
+  "requires": [
     "research_lib:debug_start"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:primitive_pack"
     ],
-    "processing_ticks": 20,
+    "seconds": 1,
     "times": 2
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:baked_potato"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.debug_recipe_smelting.title",
-    "description": "research_lib.research.debug_recipe_smelting.desc",
-    "icon": "minecraft:furnace",
-    "category": "research_lib:debug_test",
-    "sort_hint": 11
+  "locks": {
+    "recipes": [
+      "minecraft:baked_potato"
+    ]
   },
+  "sort": 11,
   "tags": [
     "debug",
     "recipe_lock",

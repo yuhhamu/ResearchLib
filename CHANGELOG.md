@@ -10,7 +10,8 @@
 
 - First Beta release for Forge 1.20.1.
 - Research Tree screen, Research Bench (with timing bonus), Research Lab (FE or redstone fuel, speed/productivity/efficiency modules) and 5 science packs.
-- Datapack-defined research trees, nodes, currencies and pack conversions. Science pack costs, triggers, and levelled/infinite research.
+- Research trees can be written in a KubeJS server script (`ResearchLibEvents.define`) or as datapack JSON, with the same names. Recipes, items and blocks are picked the KubeJS way (recipe filters such as `{ output: '#minecraft:beds' }`, `#tags`, `@mod`, regexes).
+- Science pack costs, triggers, and levelled/infinite research.
 - Locks for recipes (crafting table, furnaces, stonecutter, smithing table, brewing stand), machine recipe types, items and blocks, and 41 built-in actions.
 - In-game editor for operators, tree selection at world creation, and `/research` admin commands.
 - KubeJS `ResearchLibEvents.fireEvent('name', event => ...)` runs a script when a research completes; the editor can set the event names.
@@ -22,7 +23,8 @@
 
 - Forge 1.20.1 向けの最初の Beta 版です。
 - 研究ツリー画面、研究台(タイミングボーナス付き)、研究所(FE またはレッドストーン燃料、速度・生産力・効率モジュール)、サイエンスパック5種。
-- データパックで定義する研究ツリー・ノード・通貨・パックの変換。サイエンスパックのコスト、トリガー、レベル制・無限研究。
+- 研究ツリーは KubeJS のサーバースクリプト(`ResearchLibEvents.define`)でも、データパックの JSON でも同じ名前で書けます。レシピ・アイテム・ブロックは KubeJS と同じ書き方で指定します(`{ output: '#minecraft:beds' }` のようなレシピフィルタ、`#タグ`、`@MOD`、正規表現)。
+- サイエンスパックのコスト、トリガー、レベル制・無限研究。
 - レシピ(作業台・かまど類・石切台・鍛冶台・醸造台)、機械のレシピの種類、アイテムとブロック、組み込みの41種類の行動のロック。
 - OP 向けのゲーム内エディタ、ワールド作成時のツリー選択、管理者コマンド `/research`。
 - KubeJS の `ResearchLibEvents.fireEvent('名前', event => ...)` で、研究完了時にスクリプトを動かせます。イベント名はエディタで設定できます。

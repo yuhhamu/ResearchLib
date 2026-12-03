@@ -1,27 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.lodestone_engineering.title",
+  "description": "research_lib.research.lodestone_engineering.desc",
+  "icon": "minecraft:lodestone",
+  "requires": [
     "research_lib:netherite_processing"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:netherite_pack"
     ],
-    "processing_ticks": 600,
+    "seconds": 30,
     "times": 1
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:lodestone"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.lodestone_engineering.title",
-    "description": "research_lib.research.lodestone_engineering.desc",
-    "icon": "minecraft:lodestone",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 1
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:lodestone"
+    ]
+  },
+  "sort": 1
 }

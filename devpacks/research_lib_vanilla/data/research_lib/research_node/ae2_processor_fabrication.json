@@ -1,23 +1,37 @@
 [
   {
-    "conditions": [{ "type": "forge:mod_loaded", "modid": "ae2" }],
-    "prerequisites": ["research_lib:ae2_quartz_processing"],
-    "cost": [
-      { "currency": "research_lib:mechanical", "amount": 150 }
+    "tree": "research_lib:ae2_automation",
+    "name": "research_lib.research.ae2_processor_fabrication.title",
+    "description": "research_lib.research.ae2_processor_fabrication.desc",
+    "icon": "ae2:calculation_processor",
+    "requires": [
+      "research_lib:ae2_quartz_processing"
     ],
-    "locks": [
-      { "type": "research_lib:recipe", "recipes": [
-        "ae2:inscriber/calculation_processor", "ae2:inscriber/calculation_processor_press", "ae2:inscriber/calculation_processor_print",
-        "ae2:inscriber/engineering_processor", "ae2:inscriber/engineering_processor_press", "ae2:inscriber/engineering_processor_print",
-        "ae2:inscriber/logic_processor", "ae2:inscriber/logic_processor_press", "ae2:inscriber/logic_processor_print"
-      ] }
+    "currency_cost": [
+      {
+        "currency": "research_lib:mechanical",
+        "amount": 150
+      }
     ],
-    "display": {
-      "title": "research_lib.research.ae2_processor_fabrication.title",
-      "description": "research_lib.research.ae2_processor_fabrication.desc",
-      "icon": "ae2:calculation_processor",
-      "category": "research_lib:ae2_automation",
-      "sort_hint": 0
-    }
+    "locks": {
+      "recipes": [
+        "ae2:inscriber/calculation_processor",
+        "ae2:inscriber/calculation_processor_press",
+        "ae2:inscriber/calculation_processor_print",
+        "ae2:inscriber/engineering_processor",
+        "ae2:inscriber/engineering_processor_press",
+        "ae2:inscriber/engineering_processor_print",
+        "ae2:inscriber/logic_processor",
+        "ae2:inscriber/logic_processor_press",
+        "ae2:inscriber/logic_processor_print"
+      ]
+    },
+    "sort": 0,
+    "conditions": [
+      {
+        "type": "forge:mod_loaded",
+        "modid": "ae2"
+      }
+    ]
   }
 ]

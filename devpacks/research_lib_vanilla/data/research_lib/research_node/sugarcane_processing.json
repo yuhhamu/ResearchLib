@@ -1,28 +1,23 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.sugarcane_processing.title",
+  "description": "research_lib.research.sugarcane_processing.desc",
+  "icon": "minecraft:sugar_cane",
+  "requires": [
     "research_lib:agriculture"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:processed_pack"
     ],
-    "processing_ticks": 200,
+    "seconds": 10,
     "times": 7
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:paper",
-        "minecraft:sugar_from_sugar_cane"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.sugarcane_processing.title",
-    "description": "research_lib.research.sugarcane_processing.desc",
-    "icon": "minecraft:sugar_cane",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 7
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:paper",
+      "minecraft:sugar_from_sugar_cane"
+    ]
+  },
+  "sort": 7
 }

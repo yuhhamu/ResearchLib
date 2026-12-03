@@ -1,25 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.combat_training.title",
+  "description": "research_lib.research.combat_training.desc",
+  "icon": "minecraft:shield",
+  "requires": [
     "research_lib:basic_metallurgy"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:processed_pack"
     ],
-    "processing_ticks": 200,
+    "seconds": 10,
     "times": 9
   },
-  "locks": [
-    {
-      "type": "research_lib:action",
-      "action": "research_lib:shield_blocking"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.combat_training.title",
-    "description": "research_lib.research.combat_training.desc",
-    "icon": "minecraft:shield",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 24
-  }
+  "locks": {
+    "actions": [
+      "research_lib:shield_blocking"
+    ]
+  },
+  "sort": 24
 }

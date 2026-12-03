@@ -1,14 +1,18 @@
 {
-  "prerequisites": [],
-  "science_pack_cost": {
+  "tree": "research_lib:debug_test",
+  "name": "research_lib.research.debug_tier_mismatch_repro.title",
+  "description": "research_lib.research.debug_tier_mismatch_repro.desc",
+  "icon": "research_lib:processed_science_pack",
+  "requires": [],
+  "cost": {
     "packs": [
       "research_lib:processed_pack"
     ],
-    "processing_ticks": 100,
+    "seconds": 5,
     "times": 3
   },
-  "locks": [],
-  "unlocks": [
+  "locks": {},
+  "effects": [
     {
       "type": "research_lib:fire_event",
       "data": {
@@ -16,13 +20,7 @@
       }
     }
   ],
-  "display": {
-    "title": "research_lib.research.debug_tier_mismatch_repro.title",
-    "description": "research_lib.research.debug_tier_mismatch_repro.desc",
-    "icon": "research_lib:processed_science_pack",
-    "category": "research_lib:debug_test",
-    "sort_hint": 7
-  },
+  "sort": 7,
   "tags": [
     "debug",
     "known_issue"

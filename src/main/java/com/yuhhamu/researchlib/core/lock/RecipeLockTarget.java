@@ -7,6 +7,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.yuhhamu.researchlib.ResearchLib;
 import com.yuhhamu.researchlib.core.data.RecipeLockGroup;
 import com.yuhhamu.researchlib.core.data.ResearchDataManager;
+import com.yuhhamu.researchlib.core.spec.RecipeFilter;
+import com.yuhhamu.researchlib.core.spec.SpecResolver;
+import com.google.gson.JsonElement;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
@@ -39,99 +44,92 @@ import java.util.Optional;
  * itself relies on, e.g. tags finishing their apply stage before recipes/advancements begin
  * theirs), so {@link ResearchDataManager#recipeLockGroups()} is guaranteed fully populated by the
  * time this Codec runs.</p>
+ *
+ * <p><b>§96 (2026-12-03):</b> a third form, {@code filter}, holds a KubeJS-style
+ * {@link RecipeFilter} ({@code {"output": "minecraft:stone"}}, {@code {"mod": "create"}}, ...).
+ * It is resolved against the server's recipe manager when the lock indices are rebuilt
+ * ({@link SpecResolver}), so {@link #recipes()} is a method rather than a record component.</p>
  */
-public record RecipeLockTarget(List<ResourceLocation> recipes, Optional<ResourceLocation> group) implements LockTarget {
+public record RecipeLockTarget(List<ResourceLocation> ids, Optional<ResourceLocation> group, Optional<RecipeFilter> filter)
+        implements LockTarget {
 
     /** Back-compat shorthand: an inline {@code recipes} list with no {@code group} provenance. */
     public RecipeLockTarget(List<ResourceLocation> recipes) {
-        this(recipes, Optional.empty());
+        this(recipes, Optional.empty(), Optional.empty());
+    }
+
+    /** The recipes this target gates: the listed / group ids, or the filter's current matches (§96). */
+    public List<ResourceLocation> recipes() {
+        return filter.map(SpecResolver::recipes).orElse(ids);
     }
 
     /**
-     * §81 (2026-10-31): {@code group} is <b>provenance only</b> and is deliberately excluded from
-     * equality. Two targets gating the same recipe set are the same gate whether the JSON wrote it
-     * inline or via a {@code recipe_lock_group}, and several things rely on exactly that:
-     * {@code ResearchNode#validate}'s "{@code reveals} ⊆ {@code locks}" check (a node may well
-     * declare the group in {@code locks} and the expanded list in {@code reveals}), and every
-     * {@code List#contains}/{@code Set} use of a lock target elsewhere. Keeping the extra component
-     * out of {@code equals}/{@code hashCode} makes adding it a pure round-trip fix with no
-     * behavioural change.
+     * §81: {@code group} is provenance only and excluded from equality (a group and its expanded list
+     * are the same gate - {@code ResearchNode#validate}'s reveals-subset-of-locks check relies on it).
+     * §96: a filter compares by its source JSON.
      */
     @Override
     public boolean equals(Object other) {
-        return other instanceof RecipeLockTarget target && recipes.equals(target.recipes);
+        return other instanceof RecipeLockTarget target && ids.equals(target.ids) && filter.equals(target.filter);
     }
 
     @Override
     public int hashCode() {
-        return recipes.hashCode();
+        return 31 * ids.hashCode() + filter.hashCode();
     }
 
+    private static final Codec<JsonElement> JSON_CODEC = Codec.PASSTHROUGH.xmap(
+            dynamic -> dynamic.convert(JsonOps.INSTANCE).getValue(),
+            json -> new Dynamic<>(JsonOps.INSTANCE, json)
+    );
+
     /** Raw on-disk shape before group expansion (§24.2.2) - never exposed outside this class. */
-    private record Raw(Optional<List<ResourceLocation>> recipes, Optional<ResourceLocation> group) {
+    private record Raw(Optional<List<ResourceLocation>> recipes, Optional<ResourceLocation> group, Optional<JsonElement> filter) {
         static final MapCodec<Raw> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 ResourceLocation.CODEC.listOf().optionalFieldOf("recipes").forGetter(Raw::recipes),
-                ResourceLocation.CODEC.optionalFieldOf("group").forGetter(Raw::group)
+                ResourceLocation.CODEC.optionalFieldOf("group").forGetter(Raw::group),
+                JSON_CODEC.optionalFieldOf("filter").forGetter(Raw::filter)
         ).apply(instance, Raw::new));
     }
 
     /**
-     * <b>§52 (2026-09-08) fix - this MUST stay a {@link MapCodec}-backed codec.</b> {@link
-     * LockTargets#CODEC} is a DFU {@code KeyDispatchCodec} ({@code Codec#dispatch("type", ...)}),
-     * which only decodes the per-type fields <em>inline</em> (i.e. {@code {"type": ..., "recipes":
-     * [...]}} - the shape every research_node JSON in this repo uses) when the per-type codec is a
-     * {@code MapCodec.MapCodecCodec}. Any other {@code Codec} (the previous §24.2.2 implementation
-     * used {@code Raw.CODEC.comapFlatMap(...)}, which returns a plain {@code Codec}) makes the
-     * dispatcher look for a nested {@code "value"} object instead, so the inline form fails to decode
-     * with {@code "Not a JSON object: null"}. That failure was then silently swallowed by
-     * {@code ResearchNode}'s {@code optionalFieldOf("locks", List.of())} (DFU's
-     * {@code OptionalFieldCodec} returns the default on any decode error), so every node declaring a
-     * {@code research_lib:recipe} lock (93 nodes) loaded with an <em>empty</em> {@code locks} list -
-     * no recipe was ever gated, and the baseline {@code VanillaRecipeLockSync} awarded every crafting
-     * recipe to every player on login. Verified empirically against DFU 6.0.8 (the exact version
-     * Minecraft 1.20.1 ships) - see design doc §52 for the reproduction.
-     *
-     * <p>{@code MapCodec#flatXmap} keeps the {@code MapCodec} identity, so {@code .codec()} yields
-     * the {@code MapCodecCodec} the dispatcher needs; group expansion still happens at decode time
-     * exactly as before.</p>
+     * §52: this MUST stay a {@link MapCodec}-backed codec - {@link LockTargets#CODEC} dispatches on
+     * {@code "type"} and only decodes the per-type fields inline when the per-type codec is a
+     * {@code MapCodecCodec} (design doc §52).
      */
     public static final Codec<RecipeLockTarget> CODEC = Raw.MAP_CODEC.flatXmap(
             RecipeLockTarget::fromRaw,
             RecipeLockTarget::toRaw
     ).codec();
 
-    /**
-     * §81 (2026-10-31): encode writes the original {@code group} reference back when the node was
-     * written that way, instead of always emitting the expanded {@code recipes} list.
-     *
-     * <p>The old encoder unconditionally wrote {@code recipes}, so a node authored as
-     * {@code {"type":"research_lib:recipe","group":"research_lib:dyed_wool"}} came back out of the
-     * in-game node editor ({@code /research editor} → {@code SaveEditorDataPacket}) as a frozen
-     * literal list. From then on the group reference was gone: editing the
-     * {@code recipe_lock_group} JSON - the entire point of §24.2.2 - no longer affected that
-     * node.</p>
-     */
+    /** §81: writes the original {@code group} / §96 {@code filter} back instead of the expanded list. */
     private static DataResult<Raw> toRaw(RecipeLockTarget target) {
-        if (target.group().isPresent()) {
-            return DataResult.success(new Raw(Optional.empty(), target.group()));
+        if (target.filter().isPresent()) {
+            return DataResult.success(new Raw(Optional.empty(), Optional.empty(), Optional.of(target.filter().get().source())));
         }
-        return DataResult.success(new Raw(Optional.of(target.recipes()), Optional.empty()));
+        if (target.group().isPresent()) {
+            return DataResult.success(new Raw(Optional.empty(), target.group(), Optional.empty()));
+        }
+        return DataResult.success(new Raw(Optional.of(target.ids()), Optional.empty(), Optional.empty()));
     }
 
     public static final LockTargetType<RecipeLockTarget> TYPE =
             LockTargets.register(new ResourceLocation(ResearchLib.MODID, "recipe"), CODEC);
 
     private static DataResult<RecipeLockTarget> fromRaw(Raw raw) {
-        boolean hasRecipes = raw.recipes().isPresent();
-        boolean hasGroup = raw.group().isPresent();
-        if (hasRecipes == hasGroup) {
-            return DataResult.error(() -> "research_lib:recipe lock target requires exactly one of 'recipes' or 'group' (design doc §24.2.2)");
+        int forms = (raw.recipes().isPresent() ? 1 : 0) + (raw.group().isPresent() ? 1 : 0) + (raw.filter().isPresent() ? 1 : 0);
+        if (forms != 1) {
+            return DataResult.error(() -> "research_lib:recipe lock target requires exactly one of 'recipes', 'group' or 'filter' (design doc §24.2.2/§96)");
         }
-        if (hasRecipes) {
+        if (raw.filter().isPresent()) {
+            return RecipeFilter.parse(raw.filter().get())
+                    .map(f -> new RecipeLockTarget(List.of(), Optional.empty(), Optional.of(f)));
+        }
+        if (raw.recipes().isPresent()) {
             if (raw.recipes().get().isEmpty()) {
                 return DataResult.error(() -> "research_lib:recipe lock target declares an empty 'recipes' list - it would gate nothing (design doc §52 defensive check)");
             }
-            return DataResult.success(new RecipeLockTarget(raw.recipes().get(), Optional.empty()));
+            return DataResult.success(new RecipeLockTarget(raw.recipes().get()));
         }
         ResourceLocation groupId = raw.group().get();
         RecipeLockGroup group = ResearchDataManager.recipeLockGroups().get(groupId);
@@ -142,7 +140,7 @@ public record RecipeLockTarget(List<ResourceLocation> recipes, Optional<Resource
             return DataResult.error(() -> "research_lib:recipe lock target references recipe_lock_group " + groupId + " which resolves to zero recipes - it would gate nothing (design doc §52 defensive check)");
         }
         // §81: 元の group 参照を保持して encode 時に書き戻す(toRaw 参照)。
-        return DataResult.success(new RecipeLockTarget(group.values(), Optional.of(groupId)));
+        return DataResult.success(new RecipeLockTarget(group.values(), Optional.of(groupId), Optional.empty()));
     }
 
     @Override

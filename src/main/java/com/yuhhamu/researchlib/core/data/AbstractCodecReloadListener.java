@@ -77,14 +77,43 @@ public abstract class AbstractCodecReloadListener<T> extends SimpleJsonResourceR
         this.logName = logName;
     }
 
+    /** §96: runs once at the start of {@link #apply}, before anything is parsed. */
+    protected void beforeApply() {
+    }
+
+    /** §96: entries defined by scripts (KubeJS), added after the datapack files - a script entry wins over a file. */
+    protected Map<ResourceLocation, JsonElement> scriptEntries() {
+        return Map.of();
+    }
+
+    /** §96: ids a script removed; a datapack file with one of these ids is not loaded. */
+    protected java.util.Set<ResourceLocation> scriptRemovals() {
+        return java.util.Set.of();
+    }
+
+    /** §96: the published file format -> the shape {@link #codec} decodes. Identity by default. */
+    protected JsonElement toInternal(ResourceLocation id, JsonElement json) {
+        return json;
+    }
+
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler) {
+        beforeApply();
+        Map<ResourceLocation, JsonElement> merged = new java.util.LinkedHashMap<>(object);
+        scriptRemovals().forEach(merged::remove);
+        merged.putAll(scriptEntries());
         Map<ResourceLocation, T> parsed = new HashMap<>();
-        object.forEach((id, json) -> {
+        merged.forEach((id, json) -> {
             JsonElement selected = selectConditionalVariant(json);
             if (selected == null) {
                 // §13.7: no variant's conditions matched - treat as though this ID was never
                 // defined at all (not an error, no log; same as a plain missing file).
+                return;
+            }
+            try {
+                selected = toInternal(id, selected);
+            } catch (RuntimeException e) {
+                LOGGER.error("research_lib: failed to parse {} {}: {}", logName, id, e.toString());
                 return;
             }
             codec.parse(JsonOps.INSTANCE, selected).resultOrPartial(

@@ -8,6 +8,12 @@ Factorio 型の研究(テクノロジーツリー+サイエンスパック)を M
 - 任意連携: JEI 15.x、FTB Teams 2001.x、KubeJS 2001.x、AE2 15.x
 - 設計書: Claude Project「MCMod開発」の `claude/ResearchLib-design.md`
 
+## 書式
+
+研究ツリーとノードは KubeJS(`ResearchLibEvents.define`)かデータパックの JSON で書く。JSON の形は
+`core/spec/NodeFormat` が公開形式 ⇔ 内部形式(コーデックが読む形)を変換する。レシピ・アイテムの指定は
+KubeJS と同じ(`core/spec/RecipeFilter`・`ItemSpec`)。詳しくは `CURSEFORGE.md` の「Writing a tree」と設計書 §96。
+
 ## フォルダ
 
 - `src/main` — 本体。公開用 jar に入るのはここだけ。

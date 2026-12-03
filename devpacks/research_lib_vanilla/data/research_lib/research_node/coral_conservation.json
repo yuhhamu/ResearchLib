@@ -1,25 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.coral_conservation.title",
+  "description": "research_lib.research.coral_conservation.desc",
+  "icon": "minecraft:brain_coral_block",
+  "requires": [
     "research_lib:ocean_exploration"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:processed_pack"
     ],
-    "processing_ticks": 200,
+    "seconds": 10,
     "times": 9
   },
-  "locks": [
-    {
-      "type": "research_lib:action",
-      "action": "research_lib:coral_block_transport"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.coral_conservation.title",
-    "description": "research_lib.research.coral_conservation.desc",
-    "icon": "minecraft:brain_coral_block",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 14
-  }
+  "locks": {
+    "actions": [
+      "research_lib:coral_block_transport"
+    ]
+  },
+  "sort": 14
 }

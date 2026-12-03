@@ -1,25 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.blaze_hunting.title",
+  "description": "research_lib.research.blaze_hunting.desc",
+  "icon": "minecraft:blaze_rod",
+  "requires": [
     "research_lib:nether_exploration"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:dimensional_pack"
     ],
-    "processing_ticks": 400,
+    "seconds": 20,
     "times": 2
   },
-  "locks": [
-    {
-      "type": "research_lib:action",
-      "action": "research_lib:blaze_hunting"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.blaze_hunting.title",
-    "description": "research_lib.research.blaze_hunting.desc",
-    "icon": "minecraft:blaze_rod",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 9
-  }
+  "locks": {
+    "actions": [
+      "research_lib:blaze_hunting"
+    ]
+  },
+  "sort": 9
 }

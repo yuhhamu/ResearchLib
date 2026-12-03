@@ -1,25 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.ocean_monument_raiding.title",
+  "description": "research_lib.research.ocean_monument_raiding.desc",
+  "icon": "minecraft:sponge",
+  "requires": [
     "research_lib:guardian_defense"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:metal_pack"
     ],
-    "processing_ticks": 300,
+    "seconds": 15,
     "times": 3
   },
-  "locks": [
-    {
-      "type": "research_lib:action",
-      "action": "research_lib:ocean_monument_raid"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.ocean_monument_raiding.title",
-    "description": "research_lib.research.ocean_monument_raiding.desc",
-    "icon": "minecraft:sponge",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 6
-  }
+  "locks": {
+    "actions": [
+      "research_lib:ocean_monument_raid"
+    ]
+  },
+  "sort": 6
 }

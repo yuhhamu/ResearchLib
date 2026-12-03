@@ -1,29 +1,24 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.nether_exploration.title",
+  "description": "research_lib.research.nether_exploration.desc",
+  "icon": "minecraft:nether_bricks",
+  "requires": [
     "research_lib:dimensional_theory"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:dimensional_pack"
     ],
-    "processing_ticks": 400,
+    "seconds": 20,
     "times": 2
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:nether_bricks",
-        "minecraft:soul_campfire",
-        "minecraft:soul_lantern"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.nether_exploration.title",
-    "description": "research_lib.research.nether_exploration.desc",
-    "icon": "minecraft:nether_bricks",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 4
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:nether_bricks",
+      "minecraft:soul_campfire",
+      "minecraft:soul_lantern"
+    ]
+  },
+  "sort": 4
 }

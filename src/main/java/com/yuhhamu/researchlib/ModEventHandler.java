@@ -162,6 +162,7 @@ public final class ModEventHandler {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         ResearchEtaTracker.clear();
+        com.yuhhamu.researchlib.core.spec.SpecResolver.reset(); // §96
     }
 
     /** §13.9/§15.2: registers {@code /research tree enable|disable|status} and {@code grant|revoke|reset|query}. */

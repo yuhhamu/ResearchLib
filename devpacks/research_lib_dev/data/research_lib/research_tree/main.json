@@ -1,5 +1,5 @@
 {
-  "display_name": "research_lib.tree.main",
+  "name": "research_lib.tree.main",
   "icon": "minecraft:redstone",
-  "default_enabled": false
+  "enabled": false
 }

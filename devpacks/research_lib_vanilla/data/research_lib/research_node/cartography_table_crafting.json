@@ -1,27 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.cartography_table_crafting.title",
+  "description": "research_lib.research.cartography_table_crafting.desc",
+  "icon": "minecraft:cartography_table",
+  "requires": [
     "research_lib:cartography"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:metal_pack"
     ],
-    "processing_ticks": 300,
+    "seconds": 15,
     "times": 3
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:cartography_table"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.cartography_table_crafting.title",
-    "description": "research_lib.research.cartography_table_crafting.desc",
-    "icon": "minecraft:cartography_table",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 31
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:cartography_table"
+    ]
+  },
+  "sort": 31
 }

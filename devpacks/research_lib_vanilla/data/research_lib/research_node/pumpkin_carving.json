@@ -1,25 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.pumpkin_carving.title",
+  "description": "research_lib.research.pumpkin_carving.desc",
+  "icon": "minecraft:carved_pumpkin",
+  "requires": [
     "research_lib:agriculture"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:processed_pack"
     ],
-    "processing_ticks": 200,
+    "seconds": 10,
     "times": 7
   },
-  "locks": [
-    {
-      "type": "research_lib:action",
-      "action": "research_lib:pumpkin_carving"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.pumpkin_carving.title",
-    "description": "research_lib.research.pumpkin_carving.desc",
-    "icon": "minecraft:carved_pumpkin",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 5
-  }
+  "locks": {
+    "actions": [
+      "research_lib:pumpkin_carving"
+    ]
+  },
+  "sort": 5
 }

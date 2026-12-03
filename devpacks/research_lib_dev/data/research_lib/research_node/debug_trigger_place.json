@@ -1,12 +1,16 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:debug_test",
+  "name": "research_lib.research.debug_trigger_place.title",
+  "description": "research_lib.research.debug_trigger_place.desc",
+  "icon": "minecraft:crafting_table",
+  "requires": [
     "research_lib:debug_start"
   ],
   "trigger": {
-    "type": "research_lib:place_block",
+    "type": "place_block",
     "block": "minecraft:crafting_table"
   },
-  "unlocks": [
+  "effects": [
     {
       "type": "research_lib:fire_event",
       "data": {
@@ -14,13 +18,7 @@
       }
     }
   ],
-  "display": {
-    "title": "research_lib.research.debug_trigger_place.title",
-    "description": "research_lib.research.debug_trigger_place.desc",
-    "icon": "minecraft:crafting_table",
-    "category": "research_lib:debug_test",
-    "sort_hint": 18
-  },
+  "sort": 18,
   "tags": [
     "debug",
     "trigger"

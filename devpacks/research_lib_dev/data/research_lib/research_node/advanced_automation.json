@@ -1,14 +1,16 @@
 {
-  "prerequisites": ["research_lib:basic_automation"],
-  "cost": [
-    { "currency": "research_lib:mechanical", "amount": 250 }
+  "tree": "research_lib:main",
+  "name": "research_lib.research.advanced_automation.title",
+  "description": "research_lib.research.advanced_automation.desc",
+  "icon": "minecraft:iron_ingot",
+  "requires": [
+    "research_lib:basic_automation"
   ],
-  "unlocks": [],
-  "display": {
-    "title": "research_lib.research.advanced_automation.title",
-    "description": "research_lib.research.advanced_automation.desc",
-    "icon": "minecraft:iron_ingot",
-    "category": "research_lib:main",
-    "sort_hint": 0
-  }
+  "currency_cost": [
+    {
+      "currency": "research_lib:mechanical",
+      "amount": 250
+    }
+  ],
+  "sort": 0
 }

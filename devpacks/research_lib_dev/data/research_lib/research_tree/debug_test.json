@@ -1,5 +1,5 @@
 {
-  "display_name": "research_lib.tree.debug_test",
+  "name": "research_lib.tree.debug_test",
   "icon": "minecraft:command_block",
-  "default_enabled": false
+  "enabled": false
 }

@@ -1,29 +1,24 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.advanced_construction.title",
+  "description": "research_lib.research.advanced_construction.desc",
+  "icon": "minecraft:beacon",
+  "requires": [
     "research_lib:spatial_theory"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:dimensional_pack"
     ],
-    "processing_ticks": 400,
+    "seconds": 20,
     "times": 2
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:beacon",
-        "minecraft:conduit",
-        "minecraft:end_crystal"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.advanced_construction.title",
-    "description": "research_lib.research.advanced_construction.desc",
-    "icon": "minecraft:beacon",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 1
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:beacon",
+      "minecraft:conduit",
+      "minecraft:end_crystal"
+    ]
+  },
+  "sort": 1
 }

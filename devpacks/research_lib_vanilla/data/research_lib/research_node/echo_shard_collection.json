@@ -1,25 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.echo_shard_collection.title",
+  "description": "research_lib.research.echo_shard_collection.desc",
+  "icon": "minecraft:echo_shard",
+  "requires": [
     "research_lib:sculk_harvesting"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:netherite_pack"
     ],
-    "processing_ticks": 600,
+    "seconds": 30,
     "times": 1
   },
-  "locks": [
-    {
-      "type": "research_lib:action",
-      "action": "research_lib:echo_shard_collection"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.echo_shard_collection.title",
-    "description": "research_lib.research.echo_shard_collection.desc",
-    "icon": "minecraft:echo_shard",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 11
-  }
+  "locks": {
+    "actions": [
+      "research_lib:echo_shard_collection"
+    ]
+  },
+  "sort": 11
 }

@@ -6,6 +6,8 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.yuhhamu.researchlib.ResearchLib;
 import com.yuhhamu.researchlib.core.data.StrictOptionalFieldCodec;
+import com.yuhhamu.researchlib.core.spec.ItemSpec;
+import com.yuhhamu.researchlib.core.spec.SpecResolver;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
@@ -27,7 +29,20 @@ import java.util.List;
  * see its Javadoc), intended for permanent spoiler-prevention rather than a live reveal-on-unlock
  * effect.</p>
  */
-public record ElementLockTarget(List<ResourceLocation> items, List<ResourceLocation> blocks, boolean hideFromJei) implements LockTarget {
+public record ElementLockTarget(List<ItemSpec> itemSpecs, List<ItemSpec> blockSpecs, boolean hideFromJei) implements LockTarget {
+
+    /** §96: KubeJS-style selectors ({@code "#forge:ingots"}, {@code "@create"}, a regex) as well as plain ids. */
+    public static final Codec<ItemSpec> SPEC_CODEC = Codec.STRING.comapFlatMap(ItemSpec::parse, ItemSpec::toString);
+
+    /** §96: the item ids these selectors stand for right now (tags/mods/regexes resolved by {@link SpecResolver}). */
+    public List<ResourceLocation> items() {
+        return SpecResolver.items(itemSpecs);
+    }
+
+    /** §96: see {@link #items()}. */
+    public List<ResourceLocation> blocks() {
+        return SpecResolver.blocks(blockSpecs);
+    }
 
     /**
      * §81 (2026-10-31): {@code items}/{@code blocks}/{@code hide_from_jei} を §52 の
@@ -45,8 +60,8 @@ public record ElementLockTarget(List<ResourceLocation> items, List<ResourceLocat
      * {@code "value"} を探しに行って全ノードのデコードが壊れる。</p>
      */
     private static final MapCodec<ElementLockTarget> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            StrictOptionalFieldCodec.listOrEmpty(ResourceLocation.CODEC, "items").forGetter(ElementLockTarget::items),
-            StrictOptionalFieldCodec.listOrEmpty(ResourceLocation.CODEC, "blocks").forGetter(ElementLockTarget::blocks),
+            StrictOptionalFieldCodec.listOrEmpty(SPEC_CODEC, "items").forGetter(ElementLockTarget::itemSpecs),
+            StrictOptionalFieldCodec.listOrEmpty(SPEC_CODEC, "blocks").forGetter(ElementLockTarget::blockSpecs),
             StrictOptionalFieldCodec.withDefault(Codec.BOOL, "hide_from_jei", false).forGetter(ElementLockTarget::hideFromJei)
     ).apply(instance, ElementLockTarget::new));
 
@@ -58,7 +73,7 @@ public record ElementLockTarget(List<ResourceLocation> items, List<ResourceLocat
      * ({@link RecipeLockTarget} の空 {@code recipes} チェックと同趣旨の防御)。
      */
     private static DataResult<ElementLockTarget> validate(ElementLockTarget target) {
-        if (target.items().isEmpty() && target.blocks().isEmpty()) {
+        if (target.itemSpecs().isEmpty() && target.blockSpecs().isEmpty()) {
             return DataResult.error(() -> "research_lib:element lock target declares neither 'items' nor 'blocks' - it would gate nothing (design doc §52 defensive check)");
         }
         return DataResult.success(target);

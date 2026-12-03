@@ -1,37 +1,28 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.brewing_alchemy.title",
+  "description": "research_lib.research.brewing_alchemy.desc",
+  "icon": "minecraft:brewing_stand",
+  "requires": [
     "research_lib:dimensional_theory"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:processed_pack"
     ],
-    "processing_ticks": 200,
+    "seconds": 10,
     "times": 13
   },
-  "locks": [
-    {
-      "type": "research_lib:element",
-      "items": [
-        "minecraft:nether_wart"
-      ],
-      "hide_from_jei": false
-    },
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:brewing_stand",
-        "minecraft:cauldron",
-        "minecraft:glass_bottle",
-        "minecraft:blaze_powder"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.brewing_alchemy.title",
-    "description": "research_lib.research.brewing_alchemy.desc",
-    "icon": "minecraft:brewing_stand",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 2
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:brewing_stand",
+      "minecraft:cauldron",
+      "minecraft:glass_bottle",
+      "minecraft:blaze_powder"
+    ],
+    "items": [
+      "minecraft:nether_wart"
+    ]
+  },
+  "sort": 2
 }

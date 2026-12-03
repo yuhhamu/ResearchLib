@@ -1,27 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.composting.title",
+  "description": "research_lib.research.composting.desc",
+  "icon": "minecraft:composter",
+  "requires": [
     "research_lib:agriculture"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:primitive_pack"
     ],
-    "processing_ticks": 200,
+    "seconds": 10,
     "times": 4
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:composter"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.composting.title",
-    "description": "research_lib.research.composting.desc",
-    "icon": "minecraft:composter",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 0
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:composter"
+    ]
+  },
+  "sort": 0
 }

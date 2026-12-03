@@ -1,28 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.sculk_harvesting.title",
+  "description": "research_lib.research.sculk_harvesting.desc",
+  "icon": "minecraft:sculk_sensor",
+  "requires": [
     "research_lib:deep_dark_exploration"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:netherite_pack"
     ],
-    "processing_ticks": 600,
+    "seconds": 30,
     "times": 1
   },
-  "locks": [
-    {
-      "type": "research_lib:element",
-      "items": [
-        "minecraft:sculk_sensor"
-      ],
-      "hide_from_jei": false
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.sculk_harvesting.title",
-    "description": "research_lib.research.sculk_harvesting.desc",
-    "icon": "minecraft:sculk_sensor",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 10
-  }
+  "locks": {
+    "items": [
+      "minecraft:sculk_sensor"
+    ]
+  },
+  "sort": 10
 }

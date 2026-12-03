@@ -1,23 +1,34 @@
 [
   {
-    "conditions": [{ "type": "forge:mod_loaded", "modid": "ae2" }],
-    "prerequisites": ["research_lib:ae2_network_infrastructure"],
-    "cost": [
-      { "currency": "research_lib:mechanical", "amount": 120 }
+    "tree": "research_lib:ae2_automation",
+    "name": "research_lib.research.ae2_terminals_access.title",
+    "description": "research_lib.research.ae2_terminals_access.desc",
+    "icon": "ae2:crafting_terminal",
+    "requires": [
+      "research_lib:ae2_network_infrastructure"
     ],
-    "locks": [
-      { "type": "research_lib:recipe", "recipes": [
-        "ae2:network/parts/terminals", "ae2:network/parts/terminals_crafting",
-        "ae2:network/parts/terminals_pattern_access", "ae2:network/parts/terminals_pattern_encoding",
-        "ae2:network/parts/monitors_storage", "ae2:network/parts/monitors_conversion"
-      ] }
+    "currency_cost": [
+      {
+        "currency": "research_lib:mechanical",
+        "amount": 120
+      }
     ],
-    "display": {
-      "title": "research_lib.research.ae2_terminals_access.title",
-      "description": "research_lib.research.ae2_terminals_access.desc",
-      "icon": "ae2:crafting_terminal",
-      "category": "research_lib:ae2_automation",
-      "sort_hint": 1
-    }
+    "locks": {
+      "recipes": [
+        "ae2:network/parts/terminals",
+        "ae2:network/parts/terminals_crafting",
+        "ae2:network/parts/terminals_pattern_access",
+        "ae2:network/parts/terminals_pattern_encoding",
+        "ae2:network/parts/monitors_storage",
+        "ae2:network/parts/monitors_conversion"
+      ]
+    },
+    "sort": 1,
+    "conditions": [
+      {
+        "type": "forge:mod_loaded",
+        "modid": "ae2"
+      }
+    ]
   }
 ]

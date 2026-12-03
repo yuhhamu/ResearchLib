@@ -26,6 +26,9 @@ public final class LockIndices {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static void rebuildAll(ServerLevel overworld) {
+        // §96: KubeJS-style selectors (recipe filters, #tags, @mods) resolve against this server's
+        // recipe manager and the now-bound tags; every cached resolution from the previous load is dropped.
+        com.yuhhamu.researchlib.core.spec.SpecResolver.prepare(overworld.getServer());
         Predicate<ResourceLocation> enabled = nodeId -> ResearchTreeState.isNodeTreeEnabled(overworld, nodeId);
         ResearchRecipeIndex.rebuild(enabled, overworld.getServer().getRecipeManager()); // §89: recipe_type expansion
         ResearchElementIndex.rebuild(enabled); // §14.3

@@ -1,25 +1,24 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.splash_potions.title",
+  "description": "research_lib.research.splash_potions.desc",
+  "icon": "minecraft:splash_potion",
+  "requires": [
     "research_lib:brewing_alchemy"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:metal_pack"
     ],
-    "processing_ticks": 300,
+    "seconds": 15,
     "times": 3
   },
-  "locks": [
-    {
-      "type": "research_lib:brewing",
-      "ingredient": "minecraft:gunpowder"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.splash_potions.title",
-    "description": "research_lib.research.splash_potions.desc",
-    "icon": "minecraft:splash_potion",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 11
-  }
+  "locks": {
+    "brewing": [
+      {
+        "ingredient": "minecraft:gunpowder"
+      }
+    ]
+  },
+  "sort": 11
 }

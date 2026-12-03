@@ -1,12 +1,16 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:debug_test",
+  "name": "research_lib.research.debug_level_finite.title",
+  "description": "research_lib.research.debug_level_finite.desc",
+  "icon": "minecraft:golden_apple",
+  "requires": [
     "research_lib:debug_start"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:primitive_pack"
     ],
-    "processing_ticks": 60,
+    "seconds": 3,
     "times": 3
   },
   "levels": {
@@ -15,7 +19,7 @@
     "factor": 1.5,
     "applies_to": "times"
   },
-  "unlocks": [
+  "effects": [
     {
       "type": "research_lib:attribute_bonus",
       "attribute": "minecraft:generic.max_health",
@@ -23,13 +27,7 @@
       "amount_per_level": 2.0
     }
   ],
-  "display": {
-    "title": "research_lib.research.debug_level_finite.title",
-    "description": "research_lib.research.debug_level_finite.desc",
-    "icon": "minecraft:golden_apple",
-    "category": "research_lib:debug_test",
-    "sort_hint": 20
-  },
+  "sort": 20,
   "tags": [
     "debug",
     "levels"

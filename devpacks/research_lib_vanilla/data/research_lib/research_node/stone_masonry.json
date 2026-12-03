@@ -1,27 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.stone_masonry.title",
+  "description": "research_lib.research.stone_masonry.desc",
+  "icon": "minecraft:stone_bricks",
+  "requires": [
     "research_lib:architectural_engineering"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:metal_pack"
     ],
-    "processing_ticks": 300,
+    "seconds": 15,
     "times": 3
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:stone_bricks"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.stone_masonry.title",
-    "description": "research_lib.research.stone_masonry.desc",
-    "icon": "minecraft:stone_bricks",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 23
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:stone_bricks"
+    ]
+  },
+  "sort": 23
 }

@@ -1,5 +1,5 @@
 {
-  "display_name": "research_lib.tree.vanilla_progress",
+  "name": "research_lib.tree.vanilla_progress",
   "icon": "minecraft:crafting_table",
-  "default_enabled": true
+  "enabled": true
 }

@@ -45,6 +45,12 @@ public final class ResearchLibKubeJSEvents {
      */
     public static final EventHandler FIRE_EVENT = GROUP.server("fireEvent", () -> FireEventEventJS.class).extra(Extra.STRING);
 
+    /**
+     * {@code server_scripts}: {@code ResearchLibEvents.define(event => { ... })} (§96, 2026-12-03新設)。
+     * 研究ツリーとノードをスクリプトだけで定義する。データの再読み込みのたびに呼ばれる。
+     */
+    public static final EventHandler DEFINE = GROUP.server("define", () -> DefineEventJS.class);
+
     /** {@link ResearchLibKubeJSPlugin#registerEvents()}から一度だけ呼ばれる。 */
     public static void register() {
         GROUP.register();

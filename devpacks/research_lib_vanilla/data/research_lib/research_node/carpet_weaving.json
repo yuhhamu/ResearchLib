@@ -1,25 +1,24 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.carpet_weaving.title",
+  "description": "research_lib.research.carpet_weaving.desc",
+  "icon": "minecraft:white_carpet",
+  "requires": [
     "research_lib:wool_dyeing"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:processed_pack"
     ],
-    "processing_ticks": 200,
+    "seconds": 10,
     "times": 10
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "group": "research_lib:carpets"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.carpet_weaving.title",
-    "description": "research_lib.research.carpet_weaving.desc",
-    "icon": "minecraft:white_carpet",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 22
-  }
+  "locks": {
+    "recipes": [
+      {
+        "lock_group": "research_lib:carpets"
+      }
+    ]
+  },
+  "sort": 22
 }

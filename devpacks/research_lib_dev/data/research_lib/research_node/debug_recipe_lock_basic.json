@@ -1,29 +1,24 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:debug_test",
+  "name": "research_lib.research.debug_recipe_lock_basic.title",
+  "description": "research_lib.research.debug_recipe_lock_basic.desc",
+  "icon": "minecraft:bucket",
+  "requires": [
     "research_lib:debug_start"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:primitive_pack"
     ],
-    "processing_ticks": 20,
+    "seconds": 1,
     "times": 2
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:bucket"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.debug_recipe_lock_basic.title",
-    "description": "research_lib.research.debug_recipe_lock_basic.desc",
-    "icon": "minecraft:bucket",
-    "category": "research_lib:debug_test",
-    "sort_hint": 10
+  "locks": {
+    "recipes": [
+      "minecraft:bucket"
+    ]
   },
+  "sort": 10,
   "tags": [
     "debug",
     "recipe_lock"

@@ -1,31 +1,25 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.wool_production.title",
+  "description": "research_lib.research.wool_production.desc",
+  "icon": "minecraft:shears",
+  "requires": [
     "research_lib:animal_husbandry"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:primitive_pack"
     ],
-    "processing_ticks": 200,
+    "seconds": 10,
     "times": 4
   },
-  "locks": [
-    {
-      "type": "research_lib:action",
-      "action": "research_lib:sheep_shearing"
-    },
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:shears"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.wool_production.title",
-    "description": "research_lib.research.wool_production.desc",
-    "icon": "minecraft:shears",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 4
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:shears"
+    ],
+    "actions": [
+      "research_lib:sheep_shearing"
+    ]
+  },
+  "sort": 4
 }

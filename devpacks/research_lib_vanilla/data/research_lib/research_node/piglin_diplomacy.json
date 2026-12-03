@@ -1,31 +1,25 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.piglin_diplomacy.title",
+  "description": "research_lib.research.piglin_diplomacy.desc",
+  "icon": "minecraft:respawn_anchor",
+  "requires": [
     "research_lib:nether_exploration"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:dimensional_pack"
     ],
-    "processing_ticks": 400,
+    "seconds": 20,
     "times": 2
   },
-  "locks": [
-    {
-      "type": "research_lib:action",
-      "action": "research_lib:piglin_bartering"
-    },
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:respawn_anchor"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.piglin_diplomacy.title",
-    "description": "research_lib.research.piglin_diplomacy.desc",
-    "icon": "minecraft:respawn_anchor",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 10
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:respawn_anchor"
+    ],
+    "actions": [
+      "research_lib:piglin_bartering"
+    ]
+  },
+  "sort": 10
 }

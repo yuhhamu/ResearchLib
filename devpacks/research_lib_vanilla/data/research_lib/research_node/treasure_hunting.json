@@ -1,26 +1,23 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.treasure_hunting.title",
+  "description": "research_lib.research.treasure_hunting.desc",
+  "icon": "minecraft:map",
+  "requires": [
     "research_lib:shipwreck_salvage",
     "research_lib:exploration_mapping"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:dimensional_pack"
     ],
-    "processing_ticks": 400,
+    "seconds": 20,
     "times": 2
   },
-  "locks": [
-    {
-      "type": "research_lib:action",
-      "action": "research_lib:treasure_map_hunting"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.treasure_hunting.title",
-    "description": "research_lib.research.treasure_hunting.desc",
-    "icon": "minecraft:map",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 19
-  }
+  "locks": {
+    "actions": [
+      "research_lib:treasure_map_hunting"
+    ]
+  },
+  "sort": 19
 }

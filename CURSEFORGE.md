@@ -24,66 +24,103 @@ ResearchLib is a **library**. It does **not** come with a research tree. The tre
 
 ### For pack makers
 
-- **Datapack driven**: trees, nodes, currencies and pack conversions are JSON. No code needed.
+- **KubeJS or datapacks**: write trees in a KubeJS server script, or as JSON files in a datapack. Both use the same names, and recipes, items and blocks are picked the KubeJS way (see below).
 - **What a node needs**: prerequisites, a science pack cost, or a trigger (craft, pick up, mine, kill, place, smelt, or enter a dimension). Nodes can have levels, including infinite research.
 - **What a node can lock**:
-  - recipes in the crafting table, furnaces, stonecutter, smithing table and brewing stand
-  - every recipe of a machine type from another mod (`research_lib:recipe_type`)
+  - recipes in the crafting table, furnaces, stonecutter, smithing table and brewing stand, and recipes of machines from other mods
   - items and blocks
   - 41 built-in actions, such as entering the Nether, breeding, villager trading, taming, elytra flight and enchanting
-- **What a node can give**: attribute bonuses, or a named event for KubeJS scripts (see below).
-- **In-game editor**: operators can edit nodes from the Research Tree screen, including the script events a node sends. Changes are saved to a datapack in the world.
+- **What a node can give**: attribute bonuses, or a named event for KubeJS scripts.
+- **In-game editor**: operators can edit datapack nodes from the Research Tree screen. Changes are saved to a datapack in the world. Nodes made in a KubeJS script are edited in the script.
 - **World creation**: choose which trees are enabled when you create a world. Change it later with `/research tree`.
 - **Who shares progress**: the whole server (default), each player (config), or each FTB Teams team.
-- **KubeJS**: run your own script when a research completes. Give the node a script event name in the editor (or a `research_lib:fire_event` unlock with `"data": { "event": "open_gate" }`), then listen for it:
-
-  ```js
-  ResearchLibEvents.fireEvent('open_gate', event => {
-    event.players.forEach(p => p.tell('The gate is open!'))
-  })
-  ```
-
-  `event` has `name`, `nodeId`, `scopeKey`, `data`, `players` and `server`. Other events: `nodeUnlocked`, `nodeSelected`, `queueChanged`, `treeSelectionFinalized`. The `ResearchLib` binding checks unlock state from scripts.
 - **AE2**: autocrafting requests are blocked for locked recipes.
 - **Admin commands**: `/research grant`, `revoke`, `reset`, `query`, `tree`, `locks` (permission level 2).
 
-## A minimal tree
+## Writing a tree
 
-Put these files in a datapack:
+### KubeJS (`kubejs/server_scripts`)
+
+```js
+ResearchLibEvents.define(event => {
+  event.tree('mypack:my_tree').name('My Tree').icon('minecraft:book')
+
+  event.node('mypack:blast_furnace')
+    .tree('mypack:my_tree')
+    .name('Blast Furnace')
+    .description('Smelt ores twice as fast.')
+    .icon('minecraft:blast_furnace')
+    .cost('research_lib:primitive_pack', 10, 5) // pack(s), seconds per cycle, cycles
+    .lockRecipes('minecraft:blast_furnace')
+
+  event.node('mypack:beds')
+    .tree('mypack:my_tree')
+    .name('Beds')
+    .icon('minecraft:red_bed')
+    .requires('mypack:blast_furnace')
+    .cost('research_lib:primitive_pack', 10, 3)
+    .lockRecipes({ output: '#minecraft:beds' })
+    .lockActions('research_lib:villager_trading')
+    .fireEvent('beds_done')
+})
+
+// runs when mypack:beds is researched
+ResearchLibEvents.fireEvent('beds_done', event => {
+  event.players.forEach(p => p.tell('You can make beds now!'))
+})
+```
+
+`/reload` applies changes. `event.remove('id')` and `event.removeTree('id')` remove nodes and trees that come from datapacks.
+
+### Datapack
 
 `data/mypack/research_tree/my_tree.json`
 
 ```json
-{
-  "display_name": "My Tree",
-  "icon": "minecraft:book",
-  "default_enabled": true
-}
+{ "name": "My Tree", "icon": "minecraft:book" }
 ```
 
 `data/mypack/research_node/blast_furnace.json`
 
 ```json
 {
-  "prerequisites": [],
-  "science_pack_cost": {
-    "packs": ["research_lib:primitive_pack"],
-    "processing_ticks": 200,
-    "times": 5
-  },
-  "locks": [
-    { "type": "research_lib:recipe", "recipes": ["minecraft:blast_furnace"] }
-  ],
-  "display": {
-    "title": "Blast Furnace",
-    "description": "Smelt ores twice as fast.",
-    "icon": "minecraft:blast_furnace",
-    "category": "mypack:my_tree"
-  }
+  "tree": "mypack:my_tree",
+  "name": "Blast Furnace",
+  "description": "Smelt ores twice as fast.",
+  "icon": "minecraft:blast_furnace",
+  "cost": { "packs": ["research_lib:primitive_pack"], "seconds": 10, "times": 5 },
+  "locks": { "recipes": ["minecraft:blast_furnace"] }
 }
 ```
 
 The blast furnace can't be crafted until this research is done. It takes 5 primitive science packs, 10 seconds each, in a Research Bench or Research Lab.
+
+### Picking recipes, items and blocks (KubeJS style)
+
+- **Recipes** (`lockRecipes` / `"recipes"`): a recipe id, a regex on the id (`'/^minecraft:.*_stairs$/'`), or a filter object — `{ output: '#minecraft:beds' }`, `{ input: 'minecraft:diamond' }`, `{ type: 'minecraft:smelting' }`, `{ mod: 'create' }`, `{ id: '...' }`, `{ group: '...' }`, `{ not: {...} }`. Keys in one object must all match; a list matches any of its entries. `{ type: '...' }` locks a whole machine.
+- **Items and blocks** (`lockItems`, `lockBlocks`, triggers): `'minecraft:stone'`, a tag `'#forge:ingots'`, a whole mod `'@create'`, or a regex `'/_ore$/'`.
+
+### Node reference
+
+| KubeJS | JSON | |
+|---|---|---|
+| `.tree(id)` | `tree` | tree the node belongs to |
+| `.name(text)` `.description(text)` `.icon(item)` | `name` `description` `icon` | text or translation key |
+| `.requires(ids)` | `requires` | prerequisites |
+| `.cost(packs, seconds, times)` | `cost: { packs, seconds, times }` | packs are used together, one set per cycle |
+| `.trigger(type, target)` | `trigger: { type, item/block/entity/dimension }` | `craft_item` `pickup_item` `smelt_item` `mine_block` `place_block` `kill_entity` `enter_dimension` |
+| `.levels({...})` | `levels` | levelled / infinite research |
+| `.lockRecipes(...)` `.lockItems(...)` `.lockBlocks(...)` | `locks: { recipes, items, blocks }` | |
+| `.hideFromJei()` | `locks: { hide_from_jei: true }` | hide the locked items/blocks in JEI |
+| `.lockActions(ids)` | `locks: { actions }` | e.g. `research_lib:elytra_flight` |
+| `.lockBrewing(ingredient, input, output)` | `locks: { brewing: [{ ingredient, input, output }] }` | |
+| `.fireEvent(names)` | `events` | names for `ResearchLibEvents.fireEvent` |
+| `.effect({...})` | `effects` | e.g. `{ type: 'research_lib:attribute_bonus', ... }` |
+| `.sort(n)` `.silent()` `.tags(list)` `.position(x, y)` | `sort` `silent` `tags` `position` | |
+
+Trees: `.name()` `.icon()` `.enabled(false)` `.dependencies(ids)` / `name` `icon` `enabled` `dependencies`.
+
+`ResearchLibEvents.fireEvent` gives `name`, `nodeId`, `scopeKey`, `data`, `players` and `server`. Other events: `nodeUnlocked`, `nodeSelected`, `queueChanged`, `treeSelectionFinalized`. The `ResearchLib` binding checks unlock state from scripts.
 
 ## Requirements
 
@@ -154,66 +191,103 @@ ResearchLib は**ライブラリ**で、研究ツリーは**同梱していま�
 
 ### パック制作者向け
 
-- **データパックで定義**: ツリー・ノード・通貨・パックの変換は JSON で書きます。コードは不要です。
+- **KubeJS でもデータパックでも**: ツリーは KubeJS のサーバースクリプトでも、データパックの JSON でも書けます。どちらも同じ名前で書け、レシピ・アイテム・ブロックの指定は KubeJS と同じ書き方です(下記)。
 - **研究に必要なもの**: 前提、サイエンスパックのコスト、またはトリガー(作る・拾う・掘る・倒す・置く・製錬する・ディメンションに入る)。レベル制や無限研究も作れます。
 - **ロックできるもの**:
-  - 作業台・かまど類・石切台・鍛冶台・醸造台のレシピ
-  - 他MODの機械の種類ごとのレシピすべて(`research_lib:recipe_type`)
+  - 作業台・かまど類・石切台・鍛冶台・醸造台のレシピと、他MODの機械のレシピ
   - アイテムとブロック
   - 組み込みの41種類の行動(ネザーへの移動、繁殖、村人との取引、手懐け、エリトラでの滑空、エンチャントなど)
-- **研究で得られるもの**: 属性ボーナスや、KubeJS スクリプトへ送る名前付きのイベント(下記)。
-- **ゲーム内エディタ**: OP は研究ツリー画面からノードを編集できます。ノードが送るスクリプトイベントも設定できます。変更はワールド内のデータパックに保存されます。
+- **研究で得られるもの**: 属性ボーナスや、KubeJS スクリプトへ送る名前付きのイベント。
+- **ゲーム内エディタ**: OP は研究ツリー画面からデータパックのノードを編集できます。変更はワールド内のデータパックに保存されます。KubeJS で作ったノードはスクリプト側で編集します。
 - **ワールド作成時の選択**: 有効にするツリーをワールド作成画面で選べます。後から `/research tree` で変えられます。
 - **進捗の共有単位**: サーバー全体(既定)、プレイヤーごと(設定)、FTB Teams のチームごと。
-- **KubeJS**: 研究が終わったときに自分のスクリプトを動かせます。エディタでノードにスクリプトイベントの名前を付け(または解禁効果 `research_lib:fire_event` に `"data": { "event": "open_gate" }` を書き)、スクリプト側で受け取ります。
-
-  ```js
-  ResearchLibEvents.fireEvent('open_gate', event => {
-    event.players.forEach(p => p.tell('門が開いた!'))
-  })
-  ```
-
-  `event` からは `name`・`nodeId`・`scopeKey`・`data`・`players`・`server` が使えます。ほかのイベント: `nodeUnlocked`・`nodeSelected`・`queueChanged`・`treeSelectionFinalized`。`ResearchLib` バインディングで解禁状況も確認できます。
 - **AE2**: ロック中のレシピはオートクラフトの要求を止めます。
 - **管理者コマンド**: `/research grant`・`revoke`・`reset`・`query`・`tree`・`locks`(権限レベル2)。
 
-## 最小のツリー
+## ツリーの書き方
 
-次のファイルをデータパックに入れます。
+### KubeJS(`kubejs/server_scripts`)
+
+```js
+ResearchLibEvents.define(event => {
+  event.tree('mypack:my_tree').name('My Tree').icon('minecraft:book')
+
+  event.node('mypack:blast_furnace')
+    .tree('mypack:my_tree')
+    .name('溶鉱炉')
+    .description('鉱石を2倍の速さで製錬する。')
+    .icon('minecraft:blast_furnace')
+    .cost('research_lib:primitive_pack', 10, 5) // パック, 1回の秒数, 回数
+    .lockRecipes('minecraft:blast_furnace')
+
+  event.node('mypack:beds')
+    .tree('mypack:my_tree')
+    .name('ベッド')
+    .icon('minecraft:red_bed')
+    .requires('mypack:blast_furnace')
+    .cost('research_lib:primitive_pack', 10, 3)
+    .lockRecipes({ output: '#minecraft:beds' })
+    .lockActions('research_lib:villager_trading')
+    .fireEvent('beds_done')
+})
+
+// mypack:beds の研究が終わったときに動く
+ResearchLibEvents.fireEvent('beds_done', event => {
+  event.players.forEach(p => p.tell('ベッドが作れるようになった!'))
+})
+```
+
+変更は `/reload` で反映されます。`event.remove('id')`・`event.removeTree('id')` で、データパックのノードやツリーを取り除けます。
+
+### データパック
 
 `data/mypack/research_tree/my_tree.json`
 
 ```json
-{
-  "display_name": "My Tree",
-  "icon": "minecraft:book",
-  "default_enabled": true
-}
+{ "name": "My Tree", "icon": "minecraft:book" }
 ```
 
 `data/mypack/research_node/blast_furnace.json`
 
 ```json
 {
-  "prerequisites": [],
-  "science_pack_cost": {
-    "packs": ["research_lib:primitive_pack"],
-    "processing_ticks": 200,
-    "times": 5
-  },
-  "locks": [
-    { "type": "research_lib:recipe", "recipes": ["minecraft:blast_furnace"] }
-  ],
-  "display": {
-    "title": "Blast Furnace",
-    "description": "Smelt ores twice as fast.",
-    "icon": "minecraft:blast_furnace",
-    "category": "mypack:my_tree"
-  }
+  "tree": "mypack:my_tree",
+  "name": "Blast Furnace",
+  "description": "Smelt ores twice as fast.",
+  "icon": "minecraft:blast_furnace",
+  "cost": { "packs": ["research_lib:primitive_pack"], "seconds": 10, "times": 5 },
+  "locks": { "recipes": ["minecraft:blast_furnace"] }
 }
 ```
 
 この研究が終わるまで溶鉱炉は作れません。研究台か研究所で、原始サイエンスパック5個(1個10秒)を使って研究します。
+
+### レシピ・アイテム・ブロックの指定(KubeJS と同じ書き方)
+
+- **レシピ**(`lockRecipes` / `"recipes"`): レシピID、IDの正規表現(`'/^minecraft:.*_stairs$/'`)、またはフィルタ — `{ output: '#minecraft:beds' }`、`{ input: 'minecraft:diamond' }`、`{ type: 'minecraft:smelting' }`、`{ mod: 'create' }`、`{ id: '...' }`、`{ group: '...' }`、`{ not: {...} }`。1つのオブジェクトのキーはすべて満たすもの、リストはどれかを満たすものになります。`{ type: '...' }` は機械1種類のレシピ全部です。
+- **アイテム・ブロック**(`lockItems`・`lockBlocks`・トリガー): `'minecraft:stone'`、タグ `'#forge:ingots'`、MOD 単位 `'@create'`、正規表現 `'/_ore$/'`。
+
+### ノードの項目
+
+| KubeJS | JSON | |
+|---|---|---|
+| `.tree(id)` | `tree` | 所属するツリー |
+| `.name(文字)` `.description(文字)` `.icon(アイテム)` | `name` `description` `icon` | 文字列か翻訳キー |
+| `.requires(ID)` | `requires` | 前提 |
+| `.cost(パック, 秒, 回数)` | `cost: { packs, seconds, times }` | パックは1回ごとに1組ずつ同時に使う |
+| `.trigger(種類, 対象)` | `trigger: { type, item/block/entity/dimension }` | `craft_item` `pickup_item` `smelt_item` `mine_block` `place_block` `kill_entity` `enter_dimension` |
+| `.levels({...})` | `levels` | レベル制・無限研究 |
+| `.lockRecipes(...)` `.lockItems(...)` `.lockBlocks(...)` | `locks: { recipes, items, blocks }` | |
+| `.hideFromJei()` | `locks: { hide_from_jei: true }` | ロック中のアイテム・ブロックを JEI から隠す |
+| `.lockActions(ID)` | `locks: { actions }` | 例: `research_lib:elytra_flight` |
+| `.lockBrewing(材料, 元, 結果)` | `locks: { brewing: [{ ingredient, input, output }] }` | |
+| `.fireEvent(名前)` | `events` | `ResearchLibEvents.fireEvent` へ送る名前 |
+| `.effect({...})` | `effects` | 例: `{ type: 'research_lib:attribute_bonus', ... }` |
+| `.sort(n)` `.silent()` `.tags(一覧)` `.position(x, y)` | `sort` `silent` `tags` `position` | |
+
+ツリー: `.name()` `.icon()` `.enabled(false)` `.dependencies(ID)` / `name` `icon` `enabled` `dependencies`。
+
+`ResearchLibEvents.fireEvent` の `event` からは `name`・`nodeId`・`scopeKey`・`data`・`players`・`server` が使えます。ほかのイベント: `nodeUnlocked`・`nodeSelected`・`queueChanged`・`treeSelectionFinalized`。`ResearchLib` バインディングで解禁状況も確認できます。
 
 ## 必要なもの
 

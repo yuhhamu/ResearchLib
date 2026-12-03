@@ -1,27 +1,22 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.amethyst_geology.title",
+  "description": "research_lib.research.amethyst_geology.desc",
+  "icon": "minecraft:spyglass",
+  "requires": [
     "research_lib:copper_processing"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:processed_pack"
     ],
-    "processing_ticks": 200,
+    "seconds": 10,
     "times": 8
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:spyglass"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.amethyst_geology.title",
-    "description": "research_lib.research.amethyst_geology.desc",
-    "icon": "minecraft:spyglass",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 2
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:spyglass"
+    ]
+  },
+  "sort": 2
 }

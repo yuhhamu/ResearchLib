@@ -1,38 +1,29 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.ocean_exploration.title",
+  "description": "research_lib.research.ocean_exploration.desc",
+  "icon": "minecraft:prismarine_shard",
+  "requires": [
     "research_lib:foundations"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:processed_pack"
     ],
-    "processing_ticks": 200,
+    "seconds": 10,
     "times": 9
   },
-  "locks": [
-    {
-      "type": "research_lib:element",
-      "items": [
-        "minecraft:heart_of_the_sea"
-      ],
-      "hide_from_jei": false
-    },
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:prismarine",
-        "minecraft:prismarine_bricks",
-        "minecraft:dark_prismarine",
-        "minecraft:sea_lantern",
-        "minecraft:turtle_helmet"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.ocean_exploration.title",
-    "description": "research_lib.research.ocean_exploration.desc",
-    "icon": "minecraft:prismarine_shard",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 6
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:prismarine",
+      "minecraft:prismarine_bricks",
+      "minecraft:dark_prismarine",
+      "minecraft:sea_lantern",
+      "minecraft:turtle_helmet"
+    ],
+    "items": [
+      "minecraft:heart_of_the_sea"
+    ]
+  },
+  "sort": 6
 }

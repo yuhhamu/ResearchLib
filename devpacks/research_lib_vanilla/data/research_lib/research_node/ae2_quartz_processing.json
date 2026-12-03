@@ -1,24 +1,30 @@
 [
   {
-    "conditions": [{ "type": "forge:mod_loaded", "modid": "ae2" }],
-    "prerequisites": [],
-    "cost": [
-      { "currency": "research_lib:mechanical", "amount": 60 }
+    "tree": "research_lib:ae2_automation",
+    "name": "research_lib.research.ae2_quartz_processing.title",
+    "description": "research_lib.research.ae2_quartz_processing.desc",
+    "icon": "ae2:certus_quartz_crystal",
+    "requires": [],
+    "currency_cost": [
+      {
+        "currency": "research_lib:mechanical",
+        "amount": 60
+      }
     ],
-    "locks": [
-      { "type": "research_lib:recipe", "recipes": [
+    "locks": {
+      "recipes": [
         "ae2:blasting/silicon_from_certus_quartz_dust",
         "ae2:inscriber/silicon_press",
         "ae2:inscriber/silicon_print",
         "ae2:inscriber/fluix_dust"
-      ] }
-    ],
-    "display": {
-      "title": "research_lib.research.ae2_quartz_processing.title",
-      "description": "research_lib.research.ae2_quartz_processing.desc",
-      "icon": "ae2:certus_quartz_crystal",
-      "category": "research_lib:ae2_automation",
-      "sort_hint": 0
-    }
+      ]
+    },
+    "sort": 0,
+    "conditions": [
+      {
+        "type": "forge:mod_loaded",
+        "modid": "ae2"
+      }
+    ]
   }
 ]

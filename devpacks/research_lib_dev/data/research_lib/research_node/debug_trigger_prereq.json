@@ -1,29 +1,24 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:debug_test",
+  "name": "research_lib.research.debug_trigger_prereq.title",
+  "description": "research_lib.research.debug_trigger_prereq.desc",
+  "icon": "minecraft:ladder",
+  "requires": [
     "research_lib:debug_trigger_mine"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:primitive_pack"
     ],
-    "processing_ticks": 20,
+    "seconds": 1,
     "times": 2
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:ladder"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.debug_trigger_prereq.title",
-    "description": "research_lib.research.debug_trigger_prereq.desc",
-    "icon": "minecraft:ladder",
-    "category": "research_lib:debug_test",
-    "sort_hint": 22
+  "locks": {
+    "recipes": [
+      "minecraft:ladder"
+    ]
   },
+  "sort": 22,
   "tags": [
     "debug",
     "trigger",

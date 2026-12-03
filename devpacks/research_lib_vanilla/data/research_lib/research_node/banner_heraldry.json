@@ -1,25 +1,24 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.banner_heraldry.title",
+  "description": "research_lib.research.banner_heraldry.desc",
+  "icon": "minecraft:white_banner",
+  "requires": [
     "research_lib:wool_dyeing"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:metal_pack"
     ],
-    "processing_ticks": 300,
+    "seconds": 15,
     "times": 3
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "group": "research_lib:banners"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.banner_heraldry.title",
-    "description": "research_lib.research.banner_heraldry.desc",
-    "icon": "minecraft:white_banner",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 28
-  }
+  "locks": {
+    "recipes": [
+      {
+        "lock_group": "research_lib:banners"
+      }
+    ]
+  },
+  "sort": 28
 }

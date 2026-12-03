@@ -195,6 +195,24 @@ public record SaveEditorDataPacket(List<EditorSyncPacket.NodeEntry> upserts, Lis
                 conditionalBlocked.add(id.toString());
             }
         }
+        // §96: a node defined in a KubeJS script is rebuilt from that script on every reload, so an
+        // editor file for it would never take effect. Point the operator at the script instead.
+        List<String> scriptBlocked = new ArrayList<>();
+        for (ResourceLocation id : upsertIds) {
+            if (com.yuhhamu.researchlib.core.spec.ScriptDefinitions.isScriptNode(id)) {
+                scriptBlocked.add(id.toString());
+            }
+        }
+        for (ResourceLocation deleted : packet.deletes()) {
+            if (com.yuhhamu.researchlib.core.spec.ScriptDefinitions.isScriptNode(deleted)) {
+                scriptBlocked.add(deleted.toString());
+            }
+        }
+        if (!scriptBlocked.isEmpty()) {
+            fail(player, "defined in a KubeJS script (ResearchLibEvents.define), edit the script instead: "
+                    + String.join(", ", scriptBlocked));
+            return;
+        }
         if (!conditionalBlocked.isEmpty()) {
             fail(player, "read-only (conditional/array-form research_node file, see design doc §13.7): "
                     + String.join(", ", conditionalBlocked));
@@ -298,7 +316,10 @@ public record SaveEditorDataPacket(List<EditorSyncPacket.NodeEntry> upserts, Lis
             ResearchNode node = parsed.get(entry.id());
             JsonElement canonical = ResearchNode.CODEC.encodeStart(JsonOps.INSTANCE, node)
                     .result().orElseGet(() -> JsonParser.parseString(entry.json()));
-            writes.put(requireInsidePack(packRoot, nodeFile(nodeDir, entry.id()), entry.id()), GSON.toJson(canonical));
+            // §96: files are written in the published format (the same one a KubeJS script builds).
+            JsonElement file = canonical.isJsonObject()
+                    ? com.yuhhamu.researchlib.core.spec.NodeFormat.toFile(canonical.getAsJsonObject()) : canonical;
+            writes.put(requireInsidePack(packRoot, nodeFile(nodeDir, entry.id()), entry.id()), GSON.toJson(file));
         }
         List<Path> deletions = new ArrayList<>();
         for (ResourceLocation deleted : packet.deletes()) {

@@ -1,25 +1,24 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.terracotta_arts.title",
+  "description": "research_lib.research.terracotta_arts.desc",
+  "icon": "minecraft:white_terracotta",
+  "requires": [
     "research_lib:architectural_engineering"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:metal_pack"
     ],
-    "processing_ticks": 300,
+    "seconds": 15,
     "times": 3
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "group": "research_lib:dyed_terracotta"
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.terracotta_arts.title",
-    "description": "research_lib.research.terracotta_arts.desc",
-    "icon": "minecraft:white_terracotta",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 26
-  }
+  "locks": {
+    "recipes": [
+      {
+        "lock_group": "research_lib:dyed_terracotta"
+      }
+    ]
+  },
+  "sort": 26
 }

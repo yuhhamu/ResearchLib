@@ -1,28 +1,23 @@
 {
-  "prerequisites": [
+  "tree": "research_lib:vanilla_progress",
+  "name": "research_lib.research.archive_of_knowledge.title",
+  "description": "research_lib.research.archive_of_knowledge.desc",
+  "icon": "minecraft:writable_book",
+  "requires": [
     "research_lib:anvil_repair_mastery",
     "research_lib:experience_farming"
   ],
-  "science_pack_cost": {
+  "cost": {
     "packs": [
       "research_lib:dimensional_pack"
     ],
-    "processing_ticks": 400,
+    "seconds": 20,
     "times": 2
   },
-  "locks": [
-    {
-      "type": "research_lib:recipe",
-      "recipes": [
-        "minecraft:writable_book"
-      ]
-    }
-  ],
-  "display": {
-    "title": "research_lib.research.archive_of_knowledge.title",
-    "description": "research_lib.research.archive_of_knowledge.desc",
-    "icon": "minecraft:writable_book",
-    "category": "research_lib:vanilla_progress",
-    "sort_hint": 20
-  }
+  "locks": {
+    "recipes": [
+      "minecraft:writable_book"
+    ]
+  },
+  "sort": 20
 }
