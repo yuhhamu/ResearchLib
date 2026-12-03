@@ -4,7 +4,7 @@
 
 **Requires [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere).**
 
-**This is a Beta.** Back up your world before using it.
+**This is a Beta.** Back up your world before using it. The data formats (datapacks, KubeJS scripts, saved progress) will stay compatible in future versions.
 
 ## What does this mod do?
 
@@ -166,7 +166,7 @@ Copyright (c) 2026 yuhhamu
 
 **前提MOD: [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere)**
 
-**Beta版です。** 使う前にワールドのバックアップを取ってください。
+**Beta版です。** 使う前にワールドのバックアップを取ってください。データ形式(データパック・KubeJS スクリプト・保存された進捗)の互換性は今後の版でも維持します。
 
 ## これは何をするMODですか?
 
