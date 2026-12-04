@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-04
+
+### Fixed
+
+- With FTB Teams installed, each team now has its own research progress. Before, everyone shared one server-wide progress.
+
+---
+
+- FTB Teams を入れたとき、チームごとに研究の進捗が分かれるようになりました。以前は全員がサーバー全体で同じ進捗を共有していました。
+
 ## [0.1.0] - 2026-12-03
 
 ### Added
