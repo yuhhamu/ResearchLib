@@ -48,8 +48,7 @@ final class ResearchGraphResolver {
 
     private enum Color {WHITE, GRAY, BLACK}
 
-    static ResolvedResearchGraph resolve(Map<ResourceLocation, ResearchNode> nodes, Map<ResourceLocation, ResearchCurrency> currencies,
-                                          Map<ResourceLocation, ResearchTree> trees) {
+    static ResolvedResearchGraph resolve(Map<ResourceLocation, ResearchNode> nodes, Map<ResourceLocation, ResearchTree> trees) {
         List<ResourceLocation> sortedIds = new ArrayList<>(nodes.keySet());
         Collections.sort(sortedIds);
 
@@ -64,7 +63,6 @@ final class ResearchGraphResolver {
         Set<ResourceLocation> excluded = propagateExclusions(sortedIds, nodes, cyclic);
 
         Map<ResourceLocation, List<ResourceLocation>> effectivePrereqs = new HashMap<>();
-        Map<ResourceLocation, List<ResearchNode.CostEntry>> effectiveCost = new HashMap<>();
         Map<ResourceLocation, ResourceLocation> effectiveIcon = new HashMap<>();
 
         for (ResourceLocation id : sortedIds) {
@@ -93,16 +91,6 @@ final class ResearchGraphResolver {
             }
             effectivePrereqs.put(id, List.copyOf(filteredPrereqs));
 
-            List<ResearchNode.CostEntry> filteredCost = new ArrayList<>();
-            for (ResearchNode.CostEntry entry : node.cost()) {
-                if (!currencies.containsKey(entry.currency())) {
-                    LOGGER.warn("research_lib: node {} has a cost entry referencing currency {} that does not exist; treating that entry as already satisfied", id, entry.currency());
-                    continue;
-                }
-                filteredCost.add(entry);
-            }
-            effectiveCost.put(id, List.copyOf(filteredCost));
-
             ResourceLocation icon = node.display().icon();
             if (!isRegisteredItemOrBlock(icon)) {
                 LOGGER.warn("research_lib: node {} display icon {} does not resolve to a registered item or block; falling back to {}", id, icon, FALLBACK_ICON);
@@ -110,21 +98,20 @@ final class ResearchGraphResolver {
             }
         }
 
-        validateTreeDependencies(sortedIds, nodes, currencies, trees, excluded);
+        validateTreeDependencies(sortedIds, nodes, trees, excluded);
 
-        return new ResolvedResearchGraph(Map.copyOf(effectivePrereqs), Map.copyOf(effectiveCost), Map.copyOf(effectiveIcon), Set.copyOf(excluded));
+        return new ResolvedResearchGraph(Map.copyOf(effectivePrereqs), Map.copyOf(effectiveIcon), Set.copyOf(excluded));
     }
 
     /**
      * ツリーパック依存関係検証 (added 2026-08-15)。各ノードについて、{@code prerequisites}が指す別
-     * ノードの所属ツリー({@code display.category})と、{@code cost}が指す{@code research_currency}の
-     * {@code tree}を調べ、それが参照元ノードの所属ツリーと異なる場合は、参照元ツリーの
+     * ノードの所属ツリー({@code display.category})を調べ、それが参照元ノードの所属ツリーと異なる場合は、参照元ツリーの
      * {@code research_tree}定義の{@code dependencies}にその参照先ツリーIDが宣言されているかを確認する。
-     * 宣言されていなければWARN-logged。{@code research_lib:recipe}等ノード/通貨以外を指すロック
-     * ターゲットはこの検証の対象外(ノード間参照とcurrency参照のみが対象)。
+     * 宣言されていなければWARN-logged。{@code research_lib:recipe}等ノード以外を指すロック
+     * ターゲットはこの検証の対象外(ノード間参照のみが対象)。
      */
     private static void validateTreeDependencies(List<ResourceLocation> sortedIds, Map<ResourceLocation, ResearchNode> nodes,
-                                                   Map<ResourceLocation, ResearchCurrency> currencies, Map<ResourceLocation, ResearchTree> trees,
+                                                   Map<ResourceLocation, ResearchTree> trees,
                                                    Set<ResourceLocation> cyclic) {
         for (ResourceLocation id : sortedIds) {
             if (cyclic.contains(id)) {
@@ -139,18 +126,6 @@ final class ResearchGraphResolver {
                     continue; // already reported as a dangling/cyclic reference above
                 }
                 checkCrossTreeReference(id, sourceTree, prereqNode.display().category(), prereq, trees);
-            }
-
-            for (ResearchNode.CostEntry entry : node.cost()) {
-                ResearchCurrency currency = currencies.get(entry.currency());
-                if (currency == null) {
-                    continue; // already reported as a dangling reference above
-                }
-                Optional<ResourceLocation> currencyTree = currency.tree();
-                if (currencyTree.isEmpty()) {
-                    continue; // global currency (no tree declared) - always referenceable
-                }
-                checkCrossTreeReference(id, sourceTree, currencyTree.get(), entry.currency(), trees);
             }
         }
     }

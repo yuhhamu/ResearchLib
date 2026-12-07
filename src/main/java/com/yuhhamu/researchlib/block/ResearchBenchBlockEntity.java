@@ -482,29 +482,22 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         // supports only single-pack science-pack-cost nodes (§6.12's "one science pack only"
         // restriction) - a multi-pack node, or one whose single required pack isn't this bench's
         // own accepted conversion, simply cannot be processed here and the bench idles.
-        boolean scienceMode = node.scienceCost().isPresent();
-        int cycleTicks;
-        if (scienceMode) {
-            ResearchNode.ScienceProcessing sp = node.scienceCost().get();
-            ResearchBench bench = benchData();
-            if (sp.packs().size() != 1 || bench == null || !sp.packs().get(0).equals(bench.acceptedConversion())) {
-                lastCycleTicksTarget = 0;
-                clearScienceCharge(); // §81 [2]: this bench cannot work on the new head at all
-                return; // structurally unsupported at the bench (§6.12/§42) - stays idle
-            }
-            // §71 (F-7): the current level's cycle length - identical to sp.processingTicks() for a
-            // node without `levels`, so the bench is unchanged for every pre-§71 node.
-            cycleTicks = Math.max(1, node.effectiveProcessingTicks(currentLevel));
-        } else {
-            Set<ResourceLocation> neededCurrencies = node.cost().stream()
-                    .map(ResearchNode.CostEntry::currency)
-                    .collect(java.util.stream.Collectors.toSet());
-            if (!neededCurrencies.contains(conversion.currency())) {
-                lastCycleTicksTarget = 0;
-                return; // §6.3: the selected node has no use for this currency right now
-            }
-            cycleTicks = Math.max(1, conversion.processingTicks());
+        // §102 (2026-12-07): only science_pack_cost nodes exist now (the legacy currency cost is gone).
+        if (node.scienceCost().isEmpty()) {
+            lastCycleTicksTarget = 0;
+            clearScienceCharge();
+            return;
         }
+        ResearchNode.ScienceProcessing sp = node.scienceCost().get();
+        ResearchBench bench = benchData();
+        if (sp.packs().size() != 1 || bench == null || !sp.packs().get(0).equals(bench.acceptedConversion())) {
+            lastCycleTicksTarget = 0;
+            clearScienceCharge(); // §81 [2]: this bench cannot work on the new head at all
+            return; // structurally unsupported at the bench (§6.12/§42) - stays idle
+        }
+        // §71 (F-7): the current level's cycle length - identical to sp.processingTicks() for a
+        // node without `levels`, so the bench is unchanged for every pre-§71 node.
+        int cycleTicks = Math.max(1, node.effectiveProcessingTicks(currentLevel));
         lastCycleTicksTarget = cycleTicks; // §43: mirrored to the client for the progress bar denominator
 
         // §93 (2026-12-03, 実機: 研究が完了して「研究が選択されていません」の研究台でも QTE が出続けた):
@@ -518,67 +511,46 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         }
 
         // §69 (F-4): a hand-cranked bench counts toward the completion estimate exactly like a lab
-        // does, but only in §42 cycle mode (the legacy currency path has no cycle count to estimate
-        // against). Reported at the base 1 tick/tick rate: the QTE speed boost (§6.12, 1.5x) depends
+        // does. Reported at the base 1 tick/tick rate: the QTE speed boost (§6.12, 1.5x) depends
         // on a player continuing to hit the timing window, so folding it in would promise a finish
         // time that only holds while somebody keeps playing the minigame. Reaching this line already
         // means viewers != empty and a valid item is in the slot, i.e. genuinely supplied.
-        if (scienceMode) {
-            ResearchEtaTracker.report(scopeKey, level, worldPosition, selectedOpt.get(), cycleTicks, true);
-            // §81 [4]: publish this bench's prepaid work - see ResearchEtaTracker#inFlightWorkFor.
-            ResearchEtaTracker.updateInFlight(scopeKey, level, worldPosition, 0L); // §84: nothing held in flight
-        }
+        ResearchEtaTracker.report(scopeKey, level, worldPosition, selectedOpt.get(), cycleTicks, true);
+        // §81 [4]: publish this bench's prepaid work - see ResearchEtaTracker#inFlightWorkFor.
+        ResearchEtaTracker.updateInFlight(scopeKey, level, worldPosition, 0L); // §84: nothing held in flight
 
         double increment = speedBoostActive ? SPEED_BOOST_MULTIPLIER : 1.0;
         progressedThisTick = true; // 2026-09-10: drives the blockstate ACTIVE flag / writing animation
 
-        if (scienceMode) {
-            // §74: the bench contributes to the scope's SHARED work pool exactly like a research lab
-            // does, which is what lets a bench and a lab work on one research together.
-            // §75: and it prepays, exactly like the lab - the pack leaves the slot when the cycle
-            // starts, not when it ends.
-            ResourceLocation activeId = selectedOpt.get();
-            long unit = ResearchWork.unitWork(cycleTicks);
-            this.lastUnitWork = unit;
-            // §84: the pack in the slot is worn down directly - see PackWear. The contribution is
-            // capped by what the stack can still pay for, and only what the shared pool actually
-            // absorbed is billed (rounded up), so a clamped or rejected contribution costs nothing.
-            long contribution = Math.max(1L, Math.round(increment * ResearchWork.SCALE));
-            contribution = Math.min(contribution, PackWear.availableWork(slot.getStackInSlot(0), unit));
-            if (contribution <= 0) {
-                return;
-            }
-            // The bench has no module slots at all (§6.12), so it never earns free productivity work.
-            ResearchProgressStore.WorkResult result = ResearchProgressStore.contributeScienceWork(
-                    overworld, scopeKey, activeId, currentLevel, contribution, 0L);
-            long wear = PackWear.wearFor(result.absorbedWork(), unit);
-            if (wear > 0) {
-                slot.setStackInSlot(0, PackWear.consume(slot.getStackInSlot(0), wear));
-            }
-            currentWearPermille = (int) (PackWear.get(slot.getStackInSlot(0)) * 1000L / PackWear.SCALE);
-            // §81 [1]: completion / level-up / queue changes are broadcast by ResearchProgressStore
-            // itself; this only covers the mid-research cycle notches, which change no queue.
-            if (result.boundariesCrossed() > 0) {
-                NetworkHandler.syncToScope(overworld, scopeKey);
-            }
-            setChanged();
+        // §74: the bench contributes to the scope's SHARED work pool exactly like a research lab
+        // does, which is what lets a bench and a lab work on one research together.
+        // §75: and it prepays, exactly like the lab - the pack leaves the slot when the cycle
+        // starts, not when it ends.
+        ResourceLocation activeId = selectedOpt.get();
+        long unit = ResearchWork.unitWork(cycleTicks);
+        this.lastUnitWork = unit;
+        // §84: the pack in the slot is worn down directly - see PackWear. The contribution is
+        // capped by what the stack can still pay for, and only what the shared pool actually
+        // absorbed is billed (rounded up), so a clamped or rejected contribution costs nothing.
+        long contribution = Math.max(1L, Math.round(increment * ResearchWork.SCALE));
+        contribution = Math.min(contribution, PackWear.availableWork(slot.getStackInSlot(0), unit));
+        if (contribution <= 0) {
             return;
         }
-        clearScienceCharge(); // §81 [2]: a legacy currency node cannot spend a §75 science charge
-
-        // Legacy per-currency cost path (§6.3), unchanged: it still owns progressAccumulator, and
-        // with it the §53/§71 "discard the in-flight cycle when the node or level changed" guard
-        // above - that guard is meaningless for the shared-pool path and applies only here now.
-        progressAccumulator += increment;
-        if (progressAccumulator >= cycleTicks) {
-            progressAccumulator -= cycleTicks;
-            // §86: one pack's worth from the top - with "take the worn one first" a plain extract
-            // would eat the partly-used pack whole and lose what was left of it.
-            slot.setStackInSlot(0, PackWear.consume(slot.getStackInSlot(0), PackWear.SCALE));
-            ResearchProgressStore.addCurrencyAndCheckUnlock(overworld, scopeKey, conversion.currency(), conversion.amount());
-            NetworkHandler.syncToScope(overworld, scopeKey);
-            setChanged();
+        // The bench has no module slots at all (§6.12), so it never earns free productivity work.
+        ResearchProgressStore.WorkResult result = ResearchProgressStore.contributeScienceWork(
+                overworld, scopeKey, activeId, currentLevel, contribution, 0L);
+        long wear = PackWear.wearFor(result.absorbedWork(), unit);
+        if (wear > 0) {
+            slot.setStackInSlot(0, PackWear.consume(slot.getStackInSlot(0), wear));
         }
+        currentWearPermille = (int) (PackWear.get(slot.getStackInSlot(0)) * 1000L / PackWear.SCALE);
+        // §81 [1]: completion / level-up / queue changes are broadcast by ResearchProgressStore
+        // itself; this only covers the mid-research cycle notches, which change no queue.
+        if (result.boundariesCrossed() > 0) {
+            NetworkHandler.syncToScope(overworld, scopeKey);
+        }
+        setChanged();
     }
 
     /** §84: resets the GUI's cycle figure when the bench has no §42 science target. (Before §84 this

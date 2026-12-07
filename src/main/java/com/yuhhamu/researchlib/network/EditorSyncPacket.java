@@ -31,7 +31,7 @@ import java.util.function.Supplier;
  * successful {@link SaveEditorDataPacket} (so the editor's drafts reset to the freshly-persisted
  * canonical state) - see {@code NetworkHandler#buildEditorSyncPacket}.</p>
  */
-public record EditorSyncPacket(List<NodeEntry> nodes, List<ResourceLocation> categories, List<ResourceLocation> currencies) {
+public record EditorSyncPacket(List<NodeEntry> nodes, List<ResourceLocation> categories) {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -47,7 +47,7 @@ public record EditorSyncPacket(List<NodeEntry> nodes, List<ResourceLocation> cat
 
     /** §81: S2C のノード件数上限（decode の初期容量を入力任せにしないためのガード）。 */
     private static final int MAX_NODES = 8192;
-    /** §81: S2C のカテゴリ/通貨件数上限。 */
+    /** §81: S2C のカテゴリ件数上限。 */
     private static final int MAX_IDS = 4096;
 
     public record NodeEntry(ResourceLocation id, String json) {
@@ -70,15 +70,13 @@ public record EditorSyncPacket(List<NodeEntry> nodes, List<ResourceLocation> cat
             b.writeUtf(n.json(), MAX_NODE_JSON_CHARS);
         });
         buf.writeCollection(packet.categories, FriendlyByteBuf::writeResourceLocation);
-        buf.writeCollection(packet.currencies, FriendlyByteBuf::writeResourceLocation);
     }
 
     public static EditorSyncPacket decode(FriendlyByteBuf buf) {
         List<NodeEntry> nodes = readCapped(buf, MAX_NODES, "editor sync nodes",
                 b -> new NodeEntry(b.readResourceLocation(), b.readUtf(MAX_NODE_JSON_CHARS)));
         List<ResourceLocation> categories = readCapped(buf, MAX_IDS, "editor sync categories", FriendlyByteBuf::readResourceLocation);
-        List<ResourceLocation> currencies = readCapped(buf, MAX_IDS, "editor sync currencies", FriendlyByteBuf::readResourceLocation);
-        return new EditorSyncPacket(nodes, categories, currencies);
+        return new EditorSyncPacket(nodes, categories);
     }
 
     /**

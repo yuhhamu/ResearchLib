@@ -21,7 +21,6 @@ public final class ResearchDataManager {
     /** §53: how many individual science-pack-cost problems to name before summarizing. */
     private static final int MAX_DETAILED_PACK_WARNINGS = 10;
 
-    public static final ResearchCurrencyReloadListener CURRENCIES = new ResearchCurrencyReloadListener();
     public static final ResearchConversionReloadListener CONVERSIONS = new ResearchConversionReloadListener();
     // §24.2.2: must be registered (see onAddReloadListeners below) - and therefore fully applied -
     // before NODES, since research_lib:recipe's Codec resolves "group" references against
@@ -45,7 +44,6 @@ public final class ResearchDataManager {
     // /reload の片方が取りこぼされる)。世代カウンタは内容に依存しないので必ず無効化できる。
     private static volatile ResolvedResearchGraph graphCache = ResolvedResearchGraph.EMPTY;
     private static volatile int graphCacheNodesGeneration = -1;
-    private static volatile int graphCacheCurrenciesGeneration = -1;
     private static volatile int graphCacheTreesGeneration = -1;
 
     public static void onAddReloadListeners(AddReloadListenerEvent event) {
@@ -53,7 +51,6 @@ public final class ResearchDataManager {
         // ICondition.IContext.EMPTY 固定だったため forge:tag_empty 等のタグ参照条件が
         // 正しく評価されていなかった(AbstractCodecReloadListener のフィールド Javadoc 参照)。
         AbstractCodecReloadListener.setConditionContext(event.getConditionContext());
-        event.addListener(CURRENCIES);
         event.addListener(CONVERSIONS);
         event.addListener(RECIPE_LOCK_GROUPS); // §24.2.2: must apply before NODES, see field javadoc above
         event.addListener(NODES);
@@ -61,10 +58,6 @@ public final class ResearchDataManager {
         event.addListener(LAB_TIERS);
         event.addListener(BENCHES);
         event.addListener(TREES);
-    }
-
-    public static Map<ResourceLocation, ResearchCurrency> currencies() {
-        return CURRENCIES.entries();
     }
 
     public static Map<ResourceLocation, ResearchConversion> conversions() {
@@ -105,14 +98,11 @@ public final class ResearchDataManager {
      */
     public static synchronized ResolvedResearchGraph graph() {
         int nodesGeneration = NODES.generation();
-        int currenciesGeneration = CURRENCIES.generation();
         int treesGeneration = TREES.generation();
         if (nodesGeneration != graphCacheNodesGeneration
-                || currenciesGeneration != graphCacheCurrenciesGeneration
                 || treesGeneration != graphCacheTreesGeneration) {
-            graphCache = ResearchGraphResolver.resolve(nodes(), currencies(), trees());
+            graphCache = ResearchGraphResolver.resolve(nodes(), trees());
             graphCacheNodesGeneration = nodesGeneration;
-            graphCacheCurrenciesGeneration = currenciesGeneration;
             graphCacheTreesGeneration = treesGeneration;
         }
         return graphCache;

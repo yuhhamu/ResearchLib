@@ -93,7 +93,6 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
      * and the slot refuses it. Server-side it comes from data, client-side from the menu open buffer. */
     private boolean[] inputSlotAllowed = new boolean[0];
     private ItemStackHandler inputSlots = new ItemStackHandler(0);
-    private int[] slotProgress = new int[0];
     // §74 (2026-09-28): `scienceCycleTicks` - this lab's PRIVATE elapsed-ticks counter for the
     // current synchronized cycle - is gone, and with it `lastProcessedNodeId`/`lastProcessedLevel`,
     // whose only job was to throw that counter away whenever the queue head or level changed. The
@@ -370,22 +369,17 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         // entirely has nowhere to go and is dropped rather than deleted.
         ItemStackHandler newHandler = createInputHandler(ids.size());
         List<ItemStack> homeless = new ArrayList<>();
-        int[] newProgress = new int[ids.size()];
         for (int oldIndex = 0; oldIndex < inputSlots.getSlots(); oldIndex++) {
             int newIndex = oldIndex < conversionOrder.size() ? ids.indexOf(conversionOrder.get(oldIndex)) : -1;
             ItemStack stack = inputSlots.getStackInSlot(oldIndex);
             if (newIndex >= 0) {
                 newHandler.setStackInSlot(newIndex, stack);
-                if (oldIndex < slotProgress.length) {
-                    newProgress[newIndex] = slotProgress[oldIndex];
-                }
             } else if (!stack.isEmpty()) {
                 homeless.add(stack);
             }
         }
         this.inputSlots = newHandler;
         this.conversionOrder = ids;
-        this.slotProgress = newProgress;
         // §81 [6]: start handing out the NEW handler - see the inputSlotsCap field comment.
         this.inputSlotsCap.invalidate();
         this.inputSlotsCap = LazyOptional.of(() -> inputSlots);
@@ -525,7 +519,6 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         this.inputSlotAllowed = allowed.clone();
         if (inputSlots.getSlots() != ids.size()) {
             this.inputSlots = createInputHandler(ids.size());
-            this.slotProgress = new int[ids.size()];
         }
         if (moduleSlots.getSlots() != moduleSlotCount) {
             this.moduleSlots = createModuleHandler(moduleSlotCount);
@@ -906,53 +899,10 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
             tickScienceSync(overworld, selectedOpt.get(), node, currentLevel);
             return;
         }
-        scienceCycleEffectiveTicks = 0; // §43: legacy currency-cost node, science progress bar not applicable
-        clearScienceCharge(); // §81 [2]: a legacy currency node cannot spend a §75 science charge
-        Set<ResourceLocation> neededCurrencies = node.cost().stream()
-                .map(ResearchNode.CostEntry::currency)
-                .collect(Collectors.toSet());
-
-        boolean anyRelevant = false;
-        for (int slot = 0; slot < inputSlots.getSlots(); slot++) {
-            if (isRelevantSlot(slot, neededCurrencies)) {
-                anyRelevant = true;
-                break;
-            }
-        }
-        if (!anyRelevant) {
-            return; // ﾂｧ6.3/ﾂｧ6.7: no relevant packs inserted, stay idle
-        }
-
-        ModuleEffects effects = computeModuleEffects();
-        ResearchLabTier tier = labTier();
-        long rawPower = Math.round(tier.basePowerUsagePerTick() * effects.powerMultiplier());
-        int powerDraw = (int) Math.min(rawPower, Integer.MAX_VALUE); // ﾂｧ7.4 safety clamp #2
-        if (energyStorage.getEnergyStored() < powerDraw) {
-            return; // energy-starved this tick
-        }
-        energyStorage.extractEnergy(powerDraw, false);
-
-        boolean changed = false;
-        for (int slot = 0; slot < inputSlots.getSlots(); slot++) {
-            if (!isRelevantSlot(slot, neededCurrencies)) {
-                continue;
-            }
-            ResearchConversion conversion = ResearchDataManager.conversions().get(conversionOrder.get(slot));
-            int effectiveTicks = Math.max(1, Math.round(conversion.processingTicks() / (float) effects.speedMultiplier())); // ﾂｧ7.4 clamp #1
-            slotProgress[slot]++;
-            progressedThisTick = true; // 2026-09-10: legacy currency path also counts as "researching"
-            if (slotProgress[slot] >= effectiveTicks) {
-                slotProgress[slot] = 0;
-                inputSlots.getStackInSlot(slot).shrink(1);
-                long producedAmount = Math.round(conversion.amount() * (1 + effects.productivityBonus()));
-                ResearchProgressStore.addCurrencyAndCheckUnlock(overworld, scopeKey, conversion.currency(), producedAmount);
-                changed = true;
-            }
-        }
-        if (changed) {
-            NetworkHandler.syncToScope(overworld, scopeKey);
-            setChanged();
-        }
+        // §102 (2026-12-07): a node without science_pack_cost (the legacy currency cost is gone) has
+        // nothing for a lab to do.
+        scienceCycleEffectiveTicks = 0;
+        clearScienceCharge();
     }
 
     /**
@@ -1157,15 +1107,6 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         setChanged();
     }
 
-    private boolean isRelevantSlot(int slot, Set<ResourceLocation> neededCurrencies) {
-        ItemStack stack = inputSlots.getStackInSlot(slot);
-        if (stack.isEmpty() || !isInputSlotAllowed(slot)) {
-            return false;
-        }
-        ResearchConversion conversion = ResearchDataManager.conversions().get(conversionOrder.get(slot));
-        return conversion != null && neededCurrencies.contains(conversion.currency());
-    }
-
     @Override
     public Component getDisplayName() {
         return Component.translatable("block.research_lib.research_lab");
@@ -1209,7 +1150,6 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         ListTag ids = new ListTag();
         conversionOrder.forEach(id -> ids.add(StringTag.valueOf(id.toString())));
         tag.put("conversion_order", ids);
-        tag.putIntArray("slot_progress", slotProgress);
         tag.putLong("productivity_work", productivityWork); // §75
         // §84: the productivity bank's target (these used to tag §75's prepaid charge).
         if (productivityNodeId != null) {
@@ -1275,13 +1215,6 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         // recompute exactly once, after which the per-tick short-circuit works as intended.
         this.lastConversionsRef = null;
         this.lastLabTiersRef = null; // §83
-        // §81 [19] (2026-10-31): normalized to the slot count rather than adopted verbatim. A saved
-        // array shorter than `conversion_order` (a pre-§53 save, or one written while fewer
-        // conversions were loaded) made the very first `slotProgress[slot]++` in the legacy currency
-        // path throw ArrayIndexOutOfBoundsException and take the whole chunk's tick with it.
-        this.slotProgress = tag.contains("slot_progress")
-                ? Arrays.copyOf(tag.getIntArray("slot_progress"), ids.size())
-                : new int[ids.size()];
         this.productivityWork = tag.getLong("productivity_work"); // §75
         this.productivityNodeId = tag.contains("productivity_node") // §84
                 ? ResourceLocation.tryParse(tag.getString("productivity_node"))

@@ -55,7 +55,6 @@ public final class EditSession {
 
     private static final Map<ResourceLocation, JsonObject> drafts = new LinkedHashMap<>();
     private static List<ResourceLocation> categories = List.of();
-    private static List<ResourceLocation> currencies = List.of();
     private static boolean loaded;
 
     private static boolean inFlight;
@@ -94,7 +93,6 @@ public final class EditSession {
             drafts.remove(id);
         }
         categories = List.copyOf(packet.categories());
-        currencies = List.copyOf(packet.currencies());
         loaded = true;
         version++;
 
@@ -158,7 +156,6 @@ public final class EditSession {
         awaitingDeleteCheck.clear();
         inFlightDeletes.clear();
         categories = List.of();
-        currencies = List.of();
         loaded = false;
         inFlight = false;
         version++;
@@ -182,10 +179,6 @@ public final class EditSession {
 
     public static List<ResourceLocation> categories() {
         return categories;
-    }
-
-    public static List<ResourceLocation> currencies() {
-        return currencies;
     }
 
     // ------------------------------------------------------------------ editing actions

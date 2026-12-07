@@ -7,12 +7,13 @@
     "requires": [
       "research_lib:ae2_quartz_processing"
     ],
-    "currency_cost": [
-      {
-        "currency": "research_lib:mechanical",
-        "amount": 150
-      }
-    ],
+    "cost": {
+      "packs": [
+        "research_lib:primitive_pack"
+      ],
+      "seconds": 10,
+      "times": 15
+    },
     "locks": {
       "recipes": [
         "ae2:inscriber/calculation_processor",

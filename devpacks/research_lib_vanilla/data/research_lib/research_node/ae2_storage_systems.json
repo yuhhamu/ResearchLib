@@ -8,12 +8,13 @@
       "research_lib:ae2_processor_fabrication",
       "research_lib:ae2_network_infrastructure"
     ],
-    "currency_cost": [
-      {
-        "currency": "research_lib:mechanical",
-        "amount": 250
-      }
-    ],
+    "cost": {
+      "packs": [
+        "research_lib:primitive_pack"
+      ],
+      "seconds": 10,
+      "times": 25
+    },
     "locks": {
       "recipes": [
         "ae2:network/cells/item_cell_housing",

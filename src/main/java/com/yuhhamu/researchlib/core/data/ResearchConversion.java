@@ -23,9 +23,6 @@ import java.util.Optional;
  */
 public record ResearchConversion(
         Either<ResourceLocation, TagKey<Item>> input,
-        ResourceLocation currency,
-        long amount,
-        int processingTicks,
         int tier,
         Optional<ResourceLocation> tree
 ) {
@@ -109,9 +106,6 @@ public record ResearchConversion(
      */
     public static final Codec<ResearchConversion> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             INPUT_CODEC.fieldOf("input").forGetter(ResearchConversion::input),
-            ResourceLocation.CODEC.fieldOf("currency").forGetter(ResearchConversion::currency),
-            Codec.LONG.fieldOf("amount").forGetter(ResearchConversion::amount),
-            Codec.INT.fieldOf("processing_ticks").forGetter(ResearchConversion::processingTicks),
             StrictOptionalFieldCodec.withDefault(Codec.INT, "tier", 1).forGetter(ResearchConversion::tier),
             StrictOptionalFieldCodec.of(ResourceLocation.CODEC, "tree").forGetter(ResearchConversion::tree)
     ).apply(instance, ResearchConversion::new));

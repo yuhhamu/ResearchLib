@@ -106,7 +106,6 @@
   "research_lib.ae2.locked_item": "%s は研究が完了するまで作れません",
   "research_lib.bench.no_selection": "研究が選択されていません",
   "research_lib.bench.qte_hint": "インジケーターが緑のゾーンにあるときにクランクをクリック!",
-  "research_lib.currency.mechanical": "機械研究ポイント",
   "research_lib.element.locked_block": "このブロックはResearchLibによってロックされています。関連する研究を完了してください",
   "research_lib.element.locked_item": "このアイテムはResearchLibによってロックされています。関連する研究を完了してください",
   "research_lib.jei.go_to_research": "研究へ",

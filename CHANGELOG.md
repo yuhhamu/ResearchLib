@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+### Changed
+
+- KubeJS `ResearchLib.getNodeProgress(player, nodeId)` and `ResearchLib.getCurrentResearchProgress(player)` now return the science-pack cycles finished on the current level. Before, they always returned 0 for science-pack research. The currency argument is gone.
+
+### Removed
+
+- The old currency cost (`currency_cost` and `research_currency`). Research costs science packs only. An old file that still has the field loads with a warning and the field is ignored.
+
+---
+
+- KubeJS の `ResearchLib.getNodeProgress(player, nodeId)` と `ResearchLib.getCurrentResearchProgress(player)` が、今のレベルで終えたサイエンスパックのサイクル数を返すようになりました。以前はサイエンスパック式の研究では常に 0 でした。通貨の引数はなくなりました。
+- 旧方式の通貨コスト(`currency_cost` と `research_currency`)を廃止しました。研究のコストはサイエンスパックだけです。この項目が残っている古いファイルは警告を出して読み込まれ、その項目は無視されます。
+
 ## [0.1.1] - 2026-12-04
 
 ### Fixed

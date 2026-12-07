@@ -4,12 +4,13 @@
   "description": "research_lib.research.brewing_lock_sample.desc",
   "icon": "minecraft:ghast_tear",
   "requires": [],
-  "currency_cost": [
-    {
-      "currency": "research_lib:mechanical",
-      "amount": 60
-    }
-  ],
+  "cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "seconds": 10,
+    "times": 6
+  },
   "locks": {
     "brewing": [
       {

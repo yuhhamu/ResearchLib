@@ -7,12 +7,13 @@
     "requires": [
       "research_lib:ae2_pattern_automation"
     ],
-    "currency_cost": [
-      {
-        "currency": "research_lib:mechanical",
-        "amount": 400
-      }
-    ],
+    "cost": {
+      "packs": [
+        "research_lib:primitive_pack"
+      ],
+      "seconds": 10,
+      "times": 40
+    },
     "locks": {
       "recipes": [
         "ae2:network/crafting/1k_cpu_crafting_storage",

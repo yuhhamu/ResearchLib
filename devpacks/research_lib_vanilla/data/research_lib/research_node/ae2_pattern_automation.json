@@ -8,12 +8,13 @@
       "research_lib:ae2_terminals_access",
       "research_lib:ae2_storage_systems"
     ],
-    "currency_cost": [
-      {
-        "currency": "research_lib:mechanical",
-        "amount": 300
-      }
-    ],
+    "cost": {
+      "packs": [
+        "research_lib:primitive_pack"
+      ],
+      "seconds": 10,
+      "times": 30
+    },
     "locks": {
       "recipes": [
         "ae2:network/crafting/patterns_blank",

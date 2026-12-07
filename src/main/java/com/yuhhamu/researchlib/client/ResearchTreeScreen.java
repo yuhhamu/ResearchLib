@@ -1911,10 +1911,6 @@ public class ResearchTreeScreen extends Screen implements TreeEditHost {
             }
         } else if (node.scienceCost().isPresent()) {
             headerLines.addAll(scienceCostLines(node, tooltipLevel));
-        } else if (!node.cost().isEmpty()) {
-            for (TreeSyncPacket.CostEntry cost : node.cost()) {
-                headerLines.add(costLineComponent(node, cost));
-            }
         }
 
         // §69 (F-4): the completion estimate, only on the node actually being researched (§60's
@@ -2159,26 +2155,6 @@ public class ResearchTreeScreen extends Screen implements TreeEditHost {
     }
 
     /**
-     * Factorio-style "{@code <pack item> <seconds>sec x <times>} (<done>/<times>)" when {@code
-     * cost.pack()} names a resolvable {@code research_conversion} with a plain item input (user
-     * request 2026-08-16: match Factorio's science-pack cost line instead of the raw currency
-     * total). Falls back to "<have> / <amount> <currency name>" - matches {@code
-     * ResearchBenchScreen}'s cost line format - when {@code pack} is absent or unresolvable (older
-     * data, tag-based conversion, or a currency with no single canonical pack).
-     */
-    private Component costLineComponent(TreeSyncPacket.NodeEntry node, TreeSyncPacket.CostEntry cost) {
-        Component factorio = factorioCostLine(node, cost);
-        if (factorio != null) {
-            return factorio;
-        }
-        TreeSyncPacket.CurrencyEntry currency = ClientResearchTreeData.currency(cost.currency());
-        String currencyName = currency != null ? I18n.get(currency.displayName()) : cost.currency().toString();
-        long have = ClientResearchProgress.getNodeCurrency(node.id(), cost.currency());
-        String text = formatAmount(have) + " / " + formatAmount(cost.amount()) + " " + currencyName;
-        return Component.literal(text).withStyle(ChatFormatting.GRAY);
-    }
-
-    /**
      * §71 (F-7): the "レベル N / M" (or "レベル N (∞)") line for a levelled node, or {@code null} for
      * an ordinary one. §72: level-explicit - a queue card names the level its own entry stands for.
      *
@@ -2239,29 +2215,6 @@ public class ResearchTreeScreen extends Screen implements TreeEditHost {
             lines.add(costCycleLine(packName, seconds, times, finished ? -1 : done));
         }
         return lines;
-    }
-
-    /**
-     * Builds the Factorio-style cost line for {@code cost}, or {@code null} when it has no {@code
-     * pack}, the referenced conversion isn't synced, the conversion's input is a tag (no single item
-     * to show), or its {@code amount} is non-positive (avoids a division by zero) - any of those
-     * fall back to the plain currency line in {@link #costLineComponent}.
-     */
-    private Component factorioCostLine(TreeSyncPacket.NodeEntry node, TreeSyncPacket.CostEntry cost) {
-        if (cost.pack().isEmpty()) {
-            return null;
-        }
-        TreeSyncPacket.ConversionEntry conversion = ClientResearchTreeData.conversion(cost.pack().get());
-        if (conversion == null || conversion.item().isEmpty() || conversion.amount() <= 0) {
-            return null;
-        }
-        Item item = BuiltInRegistries.ITEM.get(conversion.item().get());
-        String packName = new ItemStack(item).getHoverName().getString();
-        String seconds = formatSeconds(conversion.processingTicks()); // §81
-        long times = (cost.amount() + conversion.amount() - 1) / conversion.amount();
-        long have = ClientResearchProgress.getNodeCurrency(node.id(), cost.currency());
-        long done = Math.min(times, have / conversion.amount());
-        return costCycleLine(packName, seconds, times, researchFinished(node) ? -1 : done); // §81, §94
     }
 
     /**
@@ -2404,9 +2357,6 @@ public class ResearchTreeScreen extends Screen implements TreeEditHost {
         }
 
         String badge = null;
-        if (!node.trigger() && !node.cost().isEmpty() && state != NodeState.UNLOCKED) {
-            badge = formatAmount(node.cost().get(0).amount());
-        }
 
         // Section 39 (2026-08-17): delegates the actual cell drawing to the shared primitive reused
         // by the research node editor's card list (design doc Section 39) - this method now only
@@ -2615,9 +2565,6 @@ public class ResearchTreeScreen extends Screen implements TreeEditHost {
             borders.add(new IconGridCell.Border(0xFFFFD700, 2));
         }
         String badge = null;
-        if (!node.trigger() && !node.cost().isEmpty() && state != NodeState.UNLOCKED) {
-            badge = formatAmount(node.cost().get(0).amount());
-        }
         // §81: icon stack / badge cells / pack strip from the per-sync caches, not freshly allocated.
         IconGridCell.draw(graphics, font, iconStackOf(node), slot.x(), slot.y(), QUEUE_CARD_SIZE,
                 backgroundColorFor(state), borders, badge, dimmed,
@@ -2931,18 +2878,6 @@ public class ResearchTreeScreen extends Screen implements TreeEditHost {
             }
             if (shown < lines.size()) {
                 graphics.drawString(font, "+" + (lines.size() - shown) + " more", DETAIL_CONTENT_X, lineY, 0xFF888888);
-                lineY += 10;
-            }
-        } else if (!node.cost().isEmpty()) {
-            List<TreeSyncPacket.CostEntry> costs = node.cost(); // §79: no「コスト」header, see above
-            int shown = Math.min(costs.size(), DETAIL_MAX_COST_ROWS);
-            for (int i = 0; i < shown; i++) {
-                String line = costLineComponent(node, costs.get(i)).getString();
-                graphics.drawString(font, truncate(line, maxLineWidth), DETAIL_CONTENT_X, lineY, 0xCCCCCC);
-                lineY += 10;
-            }
-            if (shown < costs.size()) {
-                graphics.drawString(font, "+" + (costs.size() - shown) + " more", DETAIL_CONTENT_X, lineY, 0xFF888888);
                 lineY += 10;
             }
         }

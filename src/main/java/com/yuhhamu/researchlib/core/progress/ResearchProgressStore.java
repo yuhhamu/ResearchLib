@@ -587,59 +587,6 @@ public final class ResearchProgressStore {
     }
 
     /**
-     * Adds currency produced by the lab to the <b>node currently being researched</b>
-     * (design doc §6.3, 2026-08-14再改訂; §60: that node is the queue's head), then auto-unlocks it
-     * if its full cost is now met (§6.3), advancing the queue (§6.4) and firing unlock
-     * effects/events.
-     *
-     * <p><b>2026-08-14再改訂</b>: this used to add {@code amount} into a scope-wide shared currency
-     * pool and compare that pool's balance against the selected node's cost. That let progress
-     * banked while node A was selected silently count toward node B too, whenever both required the
-     * same currency - which contradicts Factorio's actual behavior (progress is tracked per
-     * technology and never transfers between technologies, confirmed against the official wiki, see
-     * design doc §6.3). Currency is now credited directly to the head node's own progress bucket
-     * ({@link ScopeProgress#addNodeCurrency}), never to a shared pool.
-     */
-    public static void addCurrencyAndCheckUnlock(ServerLevel overworld, UUID scopeKey, ResourceLocation currency, long amount) {
-        ResearchProgressSavedData data = ResearchProgressSavedData.get(overworld);
-        ScopeProgress progress = data.getOrCreate(scopeKey);
-
-        Optional<ResourceLocation> selected = progress.activeNode();
-        if (selected.isEmpty()) {
-            return; // defensive: the lab gates production on a selection already being present
-        }
-        ResourceLocation nodeId = selected.get();
-        ResearchNode node = ResearchDataManager.nodes().get(nodeId);
-        ResolvedResearchGraph graph = ResearchDataManager.graph();
-        if (node == null || graph.isExcluded(nodeId) || !ResearchTreeState.isNodeTreeEnabled(overworld, nodeId)) {
-            return;
-        }
-        // §60: the head may be a node the player deliberately dragged to the front before its
-        // prerequisites were met - it must not progress (the lab/bench already refuse to consume
-        // packs for it; this is the same gate one level deeper, so no other caller can bypass it).
-        if (!prerequisitesMet(overworld, scopeKey, nodeId)) {
-            return;
-        }
-
-        progress.addNodeCurrency(nodeId, currency, amount);
-        data.markDirty();
-
-        List<ResearchNode.CostEntry> effectiveCost = graph.costOf(nodeId);
-        boolean allMet = effectiveCost.stream()
-                .allMatch(entry -> progress.getNodeCurrency(nodeId, entry.currency()) >= entry.amount());
-        if (!allMet) {
-            return;
-        }
-
-        progress.clearNodeProgress(nodeId);
-        progress.unlockedNodes().add(nodeId);
-        popActiveAndAdvance(overworld, scopeKey, progress);
-        data.markDirty();
-
-        applyUnlockEffects(overworld, scopeKey, nodeId, node, 1);
-    }
-
-    /**
      * §74 (2026-09-28) - replaces §42's {@code addScienceCycleAndCheckUnlock}. Pumps {@code amount}
      * work (in {@link ResearchWork} units) into the <b>shared</b> pool of the node the scope is
      * currently researching, and unlocks it once the pool reaches that level's whole cost.
@@ -692,7 +639,7 @@ public final class ResearchProgressStore {
             return WorkResult.NONE;
         }
         if (!prerequisitesMet(overworld, scopeKey, nodeId)) {
-            return WorkResult.NONE; // §60, see addCurrencyAndCheckUnlock
+            return WorkResult.NONE; // §60: prerequisites not met yet
         }
         // §71 (F-7): everything below is scoped to the level being researched right now. A caller
         // that computed its contribution against the previous level (a level-up happened earlier in
@@ -811,7 +758,7 @@ public final class ResearchProgressStore {
 
     /**
      * Attempts to unlock {@code nodeId} via its trigger condition (design doc §6.10, ユーザー要望
-     * 2026-08-14): unlike {@link #addCurrencyAndCheckUnlock}, this bypasses the single-selection
+     * 2026-08-14): unlike {@link #contributeScienceWork}, this bypasses the single-selection
      * queue (§6.4) entirely - a trigger node unlocks the instant its prerequisites are met and the
      * trigger fires, whether or not it is "selected" (it never can be - see
      * {@code SelectNodePacket}/{@code EnqueueNodePacket}, which refuse trigger nodes). Safe to call
@@ -844,11 +791,11 @@ public final class ResearchProgressStore {
 
     /**
      * §15.2 admin {@code /research grant}: force-unlocks {@code nodeId} for {@code scopeKey}
-     * without consuming any currency cost. No-op (returns {@code false}) if the node doesn't
+     * without consuming any science packs. No-op (returns {@code false}) if the node doesn't
      * exist, is cycle-excluded (§13.8), belongs to a currently-disabled tree (§13.4), or is
      * already unlocked. Clears any partial progress on the node and removes it from the queue -
      * which, when it was the queue's head, is exactly the "advance to the next research" step the
-     * normal unlock path ({@link #addCurrencyAndCheckUnlock}) performs - then fires the same
+     * normal unlock path ({@link #contributeScienceWork}) performs - then fires the same
      * {@code unlocks} effects and {@link ResearchNodeUnlockedEvent} a normal unlock would, so
      * downstream side effects (item grants, {@code locks}/{@code reveals} gating via
      * {@code core.lock}, vanilla recipe-book sync) apply exactly as they would through ordinary play.

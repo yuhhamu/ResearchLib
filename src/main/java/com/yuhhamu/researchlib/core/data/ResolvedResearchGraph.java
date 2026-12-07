@@ -19,8 +19,6 @@ import java.util.Set;
  *                               removed (design doc §13.2: missing reference = treated as already
  *                               satisfied, not blocking) and any reference to a node excluded for
  *                               being part of a cycle also removed (§13.8)
- * @param effectiveCost          {@code cost} with any entry referencing a nonexistent currency
- *                               removed (§13.2, same "already satisfied" treatment)
  * @param effectiveIcon          only contains an entry for nodes whose {@code display.icon} does
  *                               NOT resolve to a registered item/block - the fallback icon
  *                               ({@code minecraft:barrier}) to use instead (§13.10). Nodes with a
@@ -34,13 +32,12 @@ import java.util.Set;
  */
 public record ResolvedResearchGraph(
         Map<ResourceLocation, List<ResourceLocation>> effectivePrerequisites,
-        Map<ResourceLocation, List<ResearchNode.CostEntry>> effectiveCost,
         Map<ResourceLocation, ResourceLocation> effectiveIcon,
         Set<ResourceLocation> excludedNodes
 ) {
 
     public static final ResolvedResearchGraph EMPTY =
-            new ResolvedResearchGraph(Map.of(), Map.of(), Map.of(), Set.of());
+            new ResolvedResearchGraph(Map.of(), Map.of(), Set.of());
 
     /**
      * §81 (2026-10-31): the prerequisite {@link #prerequisitesOf} reports for an
@@ -74,10 +71,6 @@ public record ResolvedResearchGraph(
             return List.of(UNSATISFIABLE_PREREQUISITE);
         }
         return effectivePrerequisites.getOrDefault(nodeId, List.of());
-    }
-
-    public List<ResearchNode.CostEntry> costOf(ResourceLocation nodeId) {
-        return effectiveCost.getOrDefault(nodeId, List.of());
     }
 
     /** Returns the icon to actually display for {@code nodeId}, applying the §13.10 fallback if needed. */

@@ -20,14 +20,11 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Mutable per-scope research progress (design doc §6.9): currency progress, unlocked node set and
- * the research queue.
+ * Mutable per-scope research progress (design doc §6.9): per-node science work, unlocked node set
+ * and the research queue.
  *
- * <p><b>2026-08-14再改訂</b>: 通貨進捗は当初スコープ共有の単一{@code currencyPool}（{@code Map<currency,
- * amount>}）として保持していたが、これはFactorio本家の実際の挙動（技術ごとに投入済み科学パックの消費
- * 進捗を個別保存し、他の技術には一切流用しない、design doc §6.3引用参照）と食い違うことが判明したため、
- * ノードIDをキーとする{@link #nodeProgress}へ構造を改めた。あるノードに投入された通貨は、そのノード
- * 専用の進捗としてのみ記録され、同じ通貨を要求する別のノードには一切流用されない。
+ * <p>§102 (2026-12-07): the legacy per-node currency progress ({@code node_progress}) was removed
+ * with the currency-cost research it served. Old saves still carrying the tag simply ignore it.</p>
  *
  * <p><b>§60 (2026-09-08, ユーザー要望「研究中の物はキューの先頭にしてください」)</b>: 「現在選択中の
  * ノード」を保持していた独立フィールド {@code selectedNode} を<b>廃止</b>し、
@@ -41,10 +38,8 @@ public final class ScopeProgress {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    /** nodeId -> (currencyId -> そのノードに投入済みの蓄積量)。§6.3・§6.9参照。 */
-    private final Map<ResourceLocation, Map<ResourceLocation, Long>> nodeProgress = new HashMap<>();
     /** nodeId -> 投入済みの<b>共有ワーク量</b>({@link ResearchWork}単位。§74, 2026-09-28)。
-     * {@code science_pack_cost}を持つノード専用で、{@link #nodeProgress}の通貨蓄積とは別物。
+     * {@code science_pack_cost}を持つノード専用。
      *
      * <p>§42〜§73では「完了済みサイクル数(整数)」だけをここで共有し、サイクル内の端数は各研究所・
      * 研究台のローカル変数({@code scienceCycleTicks} / {@code progressAccumulator})が持っていた。
@@ -97,8 +92,6 @@ public final class ScopeProgress {
     private final Map<String, Long> orphanScienceWork = new LinkedHashMap<>();
     /** §81: 孤児の {@code node_levels} エントリ。{@link #orphanScienceWork} 参照。 */
     private final Map<String, Integer> orphanNodeLevels = new LinkedHashMap<>();
-    /** §81: 孤児の {@code node_progress} エントリ(通貨進捗)。{@link #orphanScienceWork} 参照。 */
-    private final Map<String, CompoundTag> orphanNodeProgress = new LinkedHashMap<>();
     /** §81: 孤児のキューエントリ。位置は復元できないので、保存時に生きている
      * キューの<b>末尾</b>へ連結する - ノードが戻るとキューの最後尾に再登場する。 */
     private final List<String> orphanQueue = new ArrayList<>();
@@ -203,30 +196,6 @@ public final class ScopeProgress {
         return queue;
     }
 
-    /** Read-only view of the full node-progress map (used by the S2C sync packet, §6.9). */
-    public Map<ResourceLocation, Map<ResourceLocation, Long>> nodeProgress() {
-        return nodeProgress;
-    }
-
-    /**
-     * Adds {@code amount} of {@code currency} to {@code nodeId}'s own progress, clamping on
-     * overflow (§7.4 safety clamp #3). This is the only place currency progress is recorded -
-     * it is never shared with, or drawn from, any other node's progress.
-     */
-    public void addNodeCurrency(ResourceLocation nodeId, ResourceLocation currency, long amount) {
-        Map<ResourceLocation, Long> perCurrency = nodeProgress.computeIfAbsent(nodeId, k -> new HashMap<>());
-        perCurrency.merge(currency, amount, (existing, added) -> {
-            long sum = existing + added;
-            return sum < existing ? Long.MAX_VALUE : sum;
-        });
-    }
-
-    /** {@code nodeId}'s own accumulated progress for {@code currency} (0 if never contributed to). */
-    public long getNodeCurrency(ResourceLocation nodeId, ResourceLocation currency) {
-        Map<ResourceLocation, Long> perCurrency = nodeProgress.get(nodeId);
-        return perCurrency == null ? 0L : perCurrency.getOrDefault(currency, 0L);
-    }
-
     /**
      * Discards {@code nodeId}'s progress entry entirely (called once a non-levelled node unlocks -
      * §6.3, no longer needed - and by {@code adminGrant}/{@code adminRevoke}/{@code adminReset}).
@@ -237,7 +206,6 @@ public final class ScopeProgress {
      * deliberately does <em>not</em> come through here - it uses {@link #clearCycleProgress}.</p>
      */
     public void clearNodeProgress(ResourceLocation nodeId) {
-        nodeProgress.remove(nodeId);
         scienceWork.remove(nodeId);
         nodeLevels.remove(nodeId);
     }
@@ -315,13 +283,12 @@ public final class ScopeProgress {
 
     /**
      * §15.2 admin {@code /research reset}: wipes every field back to a fresh scope's state
-     * (unlocked nodes, per-node currency progress, queue - which per §60 also clears whatever was
+     * (unlocked nodes, per-node science work, queue - which per §60 also clears whatever was
      * being researched). Does not itself mark the backing {@link ResearchProgressSavedData} dirty
      * or trigger a client resync - the caller ({@link ResearchProgressStore#adminReset}) is
      * responsible for that.
      */
     public void resetAll() {
-        nodeProgress.clear();
         scienceWork.clear();
         nodeLevels.clear();
         repeatNodes.clear();
@@ -340,29 +307,17 @@ public final class ScopeProgress {
         int count = orphanCount();
         orphanScienceWork.clear();
         orphanNodeLevels.clear();
-        orphanNodeProgress.clear();
         orphanQueue.clear();
         return count;
     }
 
     /** §81: 現在持ち越している孤児エントリの総数(管理コマンドの表示用)。 */
     public int orphanCount() {
-        return orphanScienceWork.size() + orphanNodeLevels.size() + orphanNodeProgress.size() + orphanQueue.size();
+        return orphanScienceWork.size() + orphanNodeLevels.size() + orphanQueue.size();
     }
 
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
-
-        CompoundTag progressTag = new CompoundTag();
-        nodeProgress.forEach((nodeId, perCurrency) -> {
-            CompoundTag perCurrencyTag = new CompoundTag();
-            perCurrency.forEach((currency, amount) -> perCurrencyTag.putLong(currency.toString(), amount));
-            progressTag.put(nodeId.toString(), perCurrencyTag);
-        });
-        // §81: 孤児を同じタグへ書き戻す。生きているエントリとキーが衝突することはない -
-        // ロード時に「ノードが存在する/しない」のどちらか一方にしか入らない。
-        orphanNodeProgress.forEach(progressTag::put);
-        tag.put("node_progress", progressTag);
 
         // §74: the shared work pool replaces the pre-§74 `science_cycles` integer map. The old key
         // is no longer written; load() still reads it and converts (see there), so a world saved
@@ -438,29 +393,6 @@ public final class ScopeProgress {
      */
     public static ScopeProgress load(CompoundTag tag) {
         ScopeProgress progress = new ScopeProgress();
-
-        CompoundTag progressTag = tag.getCompound("node_progress");
-        for (String nodeKey : progressTag.getAllKeys()) {
-            ResourceLocation nodeId = ResourceLocation.tryParse(nodeKey);
-            if (nodeId == null) {
-                continue;
-            }
-            if (!ResearchDataManager.nodes().containsKey(nodeId)) {
-                // §81: 捨てるのではなく孤児として持ち越す({@link #orphanScienceWork} 参照)。
-                progress.orphanNodeProgress.put(nodeKey, progressTag.getCompound(nodeKey).copy());
-                LOGGER.info("research_lib: node {} is not in the loaded data - keeping its stored currency progress as an orphan (§81)", nodeId);
-                continue;
-            }
-            CompoundTag perCurrencyTag = progressTag.getCompound(nodeKey);
-            Map<ResourceLocation, Long> perCurrency = new HashMap<>();
-            for (String currencyKey : perCurrencyTag.getAllKeys()) {
-                ResourceLocation currencyId = ResourceLocation.tryParse(currencyKey);
-                if (currencyId != null) {
-                    perCurrency.put(currencyId, perCurrencyTag.getLong(currencyKey));
-                }
-            }
-            progress.nodeProgress.put(nodeId, perCurrency);
-        }
 
         CompoundTag scienceWorkTag = tag.getCompound("science_work");
         for (String nodeKey : scienceWorkTag.getAllKeys()) {

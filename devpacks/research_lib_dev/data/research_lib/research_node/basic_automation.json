@@ -4,12 +4,13 @@
   "description": "research_lib.research.basic_automation.desc",
   "icon": "minecraft:redstone",
   "requires": [],
-  "currency_cost": [
-    {
-      "currency": "research_lib:mechanical",
-      "amount": 100
-    }
-  ],
+  "cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "seconds": 10,
+    "times": 10
+  },
   "effects": [
     {
       "type": "research_lib:fire_event",

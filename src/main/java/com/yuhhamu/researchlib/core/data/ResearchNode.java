@@ -28,22 +28,21 @@ import java.util.Optional;
  */
 public record ResearchNode(
         List<ResourceLocation> prerequisites,
-        List<CostEntry> cost,
         /** {@code science_pack_cost} (design doc §42, added 2026-08-19, replaces §41's per-pack
          * "seconds are pack-fixed, only try-count is per-node" model): when present, this node's
          * cost is a set of {@code research_conversion} packs that must ALL be inserted at once,
          * consumed 1-of-each per cycle, {@link ScienceProcessing#processingTicks()} ticks per cycle,
          * {@link ScienceProcessing#times()} cycles total to unlock - see {@link ScienceProcessing}.
-         * Mutually exclusive with a non-empty {@code cost} and with {@code trigger} (validated
-         * below), exactly like {@code cost}/{@code trigger} were already mutually exclusive. */
+         * Mutually exclusive with {@code trigger} (validated below). §102 (2026-12-07): the legacy
+         * currency {@code cost} it used to sit beside is gone. */
         Optional<ScienceProcessing> scienceCost,
         /** {@code levels} (design doc §71 / F-7, added 2026-09-10): when present, this node is a
          * Factorio-style levelled / infinite research - it can be completed over and over, each
          * level scaling the {@code science_pack_cost} above by {@link ResearchLevels#multiplierAt}.
          * Absent (the default, and the state of every node written before §71) means the node is
          * researched exactly once, i.e. a permanent single "level 1". Requires
-         * {@code science_pack_cost} and is therefore mutually exclusive with {@code trigger} and the
-         * legacy currency {@code cost} - see {@link #validate}. */
+         * {@code science_pack_cost} and is therefore mutually exclusive with {@code trigger} - see
+         * {@link #validate}. */
         Optional<ResearchLevels> levels,
         Optional<ResearchTriggerCondition> trigger,
         List<ResearchUnlockEffect> unlocks,
@@ -72,7 +71,6 @@ public record ResearchNode(
      */
     private static final Codec<ResearchNode> BASE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             StrictOptionalFieldCodec.listOrEmpty(ResourceLocation.CODEC, "prerequisites").forGetter(ResearchNode::prerequisites),
-            StrictOptionalFieldCodec.listOrEmpty(CostEntry.CODEC, "cost").forGetter(ResearchNode::cost),
             StrictOptionalFieldCodec.of(ScienceProcessing.CODEC, "science_pack_cost").forGetter(ResearchNode::scienceCost),
             StrictOptionalFieldCodec.of(ResearchLevels.CODEC, "levels").forGetter(ResearchNode::levels),
             StrictOptionalFieldCodec.of(ResearchTriggerConditions.CODEC, "trigger").forGetter(ResearchNode::trigger),
@@ -85,9 +83,9 @@ public record ResearchNode(
     ).apply(instance, ResearchNode::new));
 
     /**
-     * {@code cost} (§6.3/§6.4) and {@code trigger} (§6.10, Factorio-style craft/obtain unlocks) are
-     * mutually exclusive per node (ユーザー確認、2026-08-14): a node unlocks either by accumulating
-     * currency while selected, or the instant a matching trigger fires, never both.
+     * {@code science_pack_cost} (§42) and {@code trigger} (§6.10, Factorio-style craft/obtain unlocks)
+     * are mutually exclusive per node: a node unlocks either by being researched with science packs,
+     * or the instant a matching trigger fires, never both.
      *
      * <p>{@code reveals} (§14.2), when present, must be a subset of {@code locks} - a node cannot
      * reveal a lock target it never declared managing.</p>
@@ -95,14 +93,8 @@ public record ResearchNode(
     public static final Codec<ResearchNode> CODEC = BASE_CODEC.flatXmap(ResearchNode::validate, DataResult::success);
 
     private static DataResult<ResearchNode> validate(ResearchNode node) {
-        if (!node.cost().isEmpty() && node.trigger().isPresent()) {
-            return DataResult.error(() -> "research_node cannot declare both 'cost' and 'trigger' (design doc §6.10) - pick exactly one");
-        }
         if (node.scienceCost().isPresent() && node.trigger().isPresent()) {
             return DataResult.error(() -> "research_node cannot declare both 'science_pack_cost' and 'trigger' (design doc §42) - pick exactly one");
-        }
-        if (node.scienceCost().isPresent() && !node.cost().isEmpty()) {
-            return DataResult.error(() -> "research_node cannot declare both 'science_pack_cost' and 'cost' (design doc §42) - a node's science-pack cost is expressed entirely by 'science_pack_cost' now, 'cost' is only for legacy/manual currency costs");
         }
         if (node.scienceCost().isPresent()) {
             ScienceProcessing sp = node.scienceCost().get();
@@ -140,7 +132,7 @@ public record ResearchNode(
         }
         if (node.levels().isPresent()) {
             // §71 (F-7): a level IS one §42 run, so there has to be a run to repeat. Without this
-            // check a `levels` block on a trigger node or a legacy currency-cost node would parse
+            // check a `levels` block on a trigger node or a node without a cost would parse
             // fine and then do nothing at all - the exact class of silent breakage §52 exists to
             // stop, only one layer up from the codec.
             if (node.scienceCost().isEmpty()) {
@@ -206,23 +198,6 @@ public record ResearchNode(
     }
 
     /**
-     * {@code pack} (Factorio-style cost display, added 2026-08-16): the {@code research_conversion}
-     * ID whose input item the client should show as this cost's "science pack" (design doc user
-     * request: match Factorio's "N seconds x M times" cost line instead of the generic
-     * "<have> / <amount> <currency name>" text). Optional and purely presentational - the amount
-     * actually owed is always {@link #amount} of {@link #currency}; when absent (older data, or a
-     * currency fed by more than one conversion with no single canonical one for display purposes),
-     * the client falls back to the raw currency display.
-     */
-    public record CostEntry(ResourceLocation currency, long amount, Optional<ResourceLocation> pack) {
-        public static final Codec<CostEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("currency").forGetter(CostEntry::currency),
-                Codec.LONG.fieldOf("amount").forGetter(CostEntry::amount),
-                ResourceLocation.CODEC.optionalFieldOf("pack").forGetter(CostEntry::pack)
-        ).apply(instance, CostEntry::new));
-    }
-
-    /**
      * {@code science_pack_cost} (design doc §42, added 2026-08-19, replaces §41's design which
      * incorrectly treated each science pack's processing time as read-only/pack-specific data
      * copied off {@code research_conversion.processing_ticks}). Correct semantics (§42, ユーザー
@@ -239,10 +214,7 @@ public record ResearchNode(
      * @param packs           the {@code research_conversion} ids this node requires - every one of
      *                        them must be inserted before any cycle can progress (design doc §42's
      *                        "全パック同時消費" requirement, modeled on Factorio's own research lab)
-     * @param processingTicks ticks per cycle, shared by every pack in {@link #packs()} - NOT read
-     *                        from the referenced {@code research_conversion}'s own {@code
-     *                        processing_ticks} (that field is only meaningful for the legacy
-     *                        currency-cost path now, see design doc §42)
+     * @param processingTicks ticks per cycle, shared by every pack in {@link #packs()}
      * @param times           number of cycles required to unlock this node
      */
     public record ScienceProcessing(List<ResourceLocation> packs, int processingTicks, int times) {

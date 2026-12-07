@@ -5,12 +5,13 @@
     "description": "research_lib.research.ae2_quartz_processing.desc",
     "icon": "ae2:certus_quartz_crystal",
     "requires": [],
-    "currency_cost": [
-      {
-        "currency": "research_lib:mechanical",
-        "amount": 60
-      }
-    ],
+    "cost": {
+      "packs": [
+        "research_lib:primitive_pack"
+      ],
+      "seconds": 10,
+      "times": 6
+    },
     "locks": {
       "recipes": [
         "ae2:blasting/silicon_from_certus_quartz_dust",

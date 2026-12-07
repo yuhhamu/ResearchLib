@@ -12,7 +12,6 @@ public final class ClientResearchTreeData {
 
     private static volatile List<TreeSyncPacket.NodeEntry> nodes = List.of();
     private static volatile Map<ResourceLocation, TreeSyncPacket.NodeEntry> nodesById = Map.of();
-    private static volatile Map<ResourceLocation, TreeSyncPacket.CurrencyEntry> currencies = Map.of();
     private static volatile Map<ResourceLocation, TreeSyncPacket.ConversionEntry> conversions = Map.of();
     private static volatile Map<ResourceLocation, ResourceLocation> recipeToNode = Map.of();
     /**
@@ -34,8 +33,6 @@ public final class ClientResearchTreeData {
         // tree screen) rather than losing one entry. Keep the first, matching §63's rationale.
         nodesById = packet.nodes().stream()
                 .collect(Collectors.toMap(TreeSyncPacket.NodeEntry::id, n -> n, (first, second) -> first));
-        currencies = packet.currencies().stream()
-                .collect(Collectors.toMap(TreeSyncPacket.CurrencyEntry::id, c -> c, (first, second) -> first));
         conversions = packet.conversions().stream()
                 .collect(Collectors.toMap(TreeSyncPacket.ConversionEntry::id, c -> c, (first, second) -> first));
         recipeToNode = packet.recipeLinks().stream()
@@ -70,7 +67,6 @@ public final class ClientResearchTreeData {
     public static void reset() {
         nodes = List.of();
         nodesById = Map.of();
-        currencies = Map.of();
         conversions = Map.of();
         recipeToNode = Map.of();
         generation++;
@@ -87,10 +83,6 @@ public final class ClientResearchTreeData {
 
     public static TreeSyncPacket.NodeEntry node(ResourceLocation id) {
         return nodesById.get(id);
-    }
-
-    public static TreeSyncPacket.CurrencyEntry currency(ResourceLocation id) {
-        return currencies.get(id);
     }
 
     /** The synced {@code research_conversion} for {@code id}, or {@code null} if not found (Factorio-style cost display, 2026-08-16). */

@@ -13,10 +13,10 @@ import java.util.function.Supplier;
 
 /**
  * S2C: node definitions + server-computed layout positions (design doc §6.6: layout is computed
- * once server-side and delivered to clients, rather than each client recomputing it) and currency
- * display info, sent on login and whenever server data reloads.
+ * once server-side and delivered to clients, rather than each client recomputing it) and science
+ * pack info, sent on login and whenever server data reloads.
  */
-public record TreeSyncPacket(List<NodeEntry> nodes, List<CurrencyEntry> currencies, List<ConversionEntry> conversions, List<RecipeLinkEntry> recipeLinks) {
+public record TreeSyncPacket(List<NodeEntry> nodes, List<ConversionEntry> conversions, List<RecipeLinkEntry> recipeLinks) {
 
     /** {@code recipeId -> nodeId} that unlocks it (design doc §12.2), for the JEI "研究へ" button. */
     public record RecipeLinkEntry(ResourceLocation recipeId, ResourceLocation nodeId) {
@@ -24,11 +24,10 @@ public record TreeSyncPacket(List<NodeEntry> nodes, List<CurrencyEntry> currenci
 
     /**
      * @param trigger true if this node unlocks via a Factorio-style trigger (§6.10) rather than
-     *                currency cost - {@code cost} is always empty in that case (mutual exclusivity
-     *                enforced server-side by {@code ResearchNode#validate}). The client uses this to
-     *                skip the progress bar (already implied by an empty {@code cost}) and to refuse
-     *                select/enqueue clicks locally rather than round-tripping to the server just to
-     *                be told no.
+     *                science packs - {@code scienceCost} is always empty in that case (mutual
+     *                exclusivity enforced server-side by {@code ResearchNode#validate}). The client
+     *                uses this to skip the progress bar and to refuse select/enqueue clicks locally
+     *                rather than round-tripping to the server just to be told no.
      * @param reveals §35 (2026-08-17, user request "コストの下に解禁されるものの一覧を表示して
      *                ください"/"検索の対象に解禁されるものを含めるようにしてください"): this node's
      *                {@code ResearchNode#effectiveReveals()} ({@code locks}/{@code reveals}, design
@@ -41,7 +40,6 @@ public record TreeSyncPacket(List<NodeEntry> nodes, List<CurrencyEntry> currenci
     public record NodeEntry(
             ResourceLocation id,
             List<ResourceLocation> prerequisites,
-            List<CostEntry> cost,
             boolean trigger,
             /** §70 (F-6, 2026-09-10): translation key of the "how does this node unlock" hint line
              * for {@code trigger} nodes ({@code ResearchTriggerCondition#hintTranslationKey}), or
@@ -63,8 +61,7 @@ public record TreeSyncPacket(List<NodeEntry> nodes, List<CurrencyEntry> currenci
             int sortHint,
             List<RevealEntry> reveals,
             /** §42 (2026-08-19): this node's {@code science_pack_cost} (design doc §42, replacing
-             * §41's per-pack-fixed-seconds model), if it uses the synchronized multi-pack cost model
-             * instead of (or in addition to being empty alongside) {@code cost}. */
+             * §41's per-pack-fixed-seconds model). */
             Optional<ScienceCostEntry> scienceCost,
             /** §71 (F-7, 2026-09-10): this node's {@code levels} progression, or empty for an
              * ordinary one-shot node. Synced because the client has to be able to work out the
@@ -76,24 +73,17 @@ public record TreeSyncPacket(List<NodeEntry> nodes, List<CurrencyEntry> currenci
     ) {
     }
 
-    public record CostEntry(ResourceLocation currency, long amount, Optional<ResourceLocation> pack) {
-    }
-
     /** §42: wire form of {@code ResearchNode.ScienceProcessing} - see that class's Javadoc for the semantics. */
     public record ScienceCostEntry(List<ResourceLocation> packs, int processingTicks, int times) {
     }
 
-    public record CurrencyEntry(ResourceLocation id, String displayName, ResourceLocation icon) {
-    }
-
     /**
      * Synced {@code research_conversion} entries (Factorio-style cost display, added 2026-08-16),
-     * keyed by conversion id so a {@code CostEntry.pack()} reference can be resolved client-side.
-     * {@code item} is present only when the conversion's {@code input} is a plain item id (not an
-     * item tag) - a tag has no single item to show as the "science pack" icon/name, so the client
-     * falls back to the plain currency display for those.
+     * keyed by conversion id so a {@code science_pack_cost} pack reference can be resolved
+     * client-side. {@code item} is present only when the conversion's {@code input} is a plain item
+     * id (not an item tag) - a tag has no single item to show as the "science pack" icon/name.
      */
-    public record ConversionEntry(ResourceLocation id, Optional<ResourceLocation> item, ResourceLocation currency, long amount, int processingTicks) {
+    public record ConversionEntry(ResourceLocation id, Optional<ResourceLocation> item) {
     }
 
     /** §35: which built-in {@code LockTarget} kind a flattened {@link RevealEntry} came from - one
@@ -137,11 +127,6 @@ public record TreeSyncPacket(List<NodeEntry> nodes, List<CurrencyEntry> currenci
         buf.writeCollection(packet.nodes, (b, n) -> {
             b.writeResourceLocation(n.id());
             b.writeCollection(n.prerequisites(), FriendlyByteBuf::writeResourceLocation);
-            b.writeCollection(n.cost(), (bb, c) -> {
-                bb.writeResourceLocation(c.currency());
-                bb.writeVarLong(c.amount());
-                bb.writeOptional(c.pack(), FriendlyByteBuf::writeResourceLocation);
-            });
             b.writeBoolean(n.trigger());
             b.writeUtf(n.triggerHint());
             b.writeUtf(n.title());
@@ -171,17 +156,9 @@ public record TreeSyncPacket(List<NodeEntry> nodes, List<CurrencyEntry> currenci
                 bb.writeEnum(lv.appliesTo());
             });
         });
-        buf.writeCollection(packet.currencies, (b, c) -> {
-            b.writeResourceLocation(c.id());
-            b.writeUtf(c.displayName());
-            b.writeResourceLocation(c.icon());
-        });
         buf.writeCollection(packet.conversions, (b, c) -> {
             b.writeResourceLocation(c.id());
             b.writeOptional(c.item(), FriendlyByteBuf::writeResourceLocation);
-            b.writeResourceLocation(c.currency());
-            b.writeVarLong(c.amount());
-            b.writeVarInt(c.processingTicks());
         });
         buf.writeCollection(packet.recipeLinks, (b, l) -> {
             b.writeResourceLocation(l.recipeId());
@@ -193,7 +170,6 @@ public record TreeSyncPacket(List<NodeEntry> nodes, List<CurrencyEntry> currenci
         List<NodeEntry> nodes = new ArrayList<>(buf.readList(b -> {
             ResourceLocation id = b.readResourceLocation();
             List<ResourceLocation> prereqs = new ArrayList<>(b.readList(FriendlyByteBuf::readResourceLocation));
-            List<CostEntry> cost = new ArrayList<>(b.readList(bb -> new CostEntry(bb.readResourceLocation(), bb.readVarLong(), bb.readOptional(FriendlyByteBuf::readResourceLocation))));
             boolean trigger = b.readBoolean();
             String triggerHint = b.readUtf();
             String title = b.readUtf();
@@ -219,15 +195,13 @@ public record TreeSyncPacket(List<NodeEntry> nodes, List<CurrencyEntry> currenci
                     bb.readEnum(ResearchLevels.ScalingMode.class),
                     bb.readDouble(),
                     bb.readEnum(ResearchLevels.ScalingTarget.class)));
-            return new NodeEntry(id, prereqs, cost, trigger, triggerHint, title, description, icon, category, column, row, tags, sortHint, reveals, scienceCost, levels);
+            return new NodeEntry(id, prereqs, trigger, triggerHint, title, description, icon, category, column, row, tags, sortHint, reveals, scienceCost, levels);
         }));
-        List<CurrencyEntry> currencies = new ArrayList<>(
-                buf.readList(b -> new CurrencyEntry(b.readResourceLocation(), b.readUtf(), b.readResourceLocation())));
         List<ConversionEntry> conversions = new ArrayList<>(buf.readList(b -> new ConversionEntry(
-                b.readResourceLocation(), b.readOptional(FriendlyByteBuf::readResourceLocation), b.readResourceLocation(), b.readVarLong(), b.readVarInt())));
+                b.readResourceLocation(), b.readOptional(FriendlyByteBuf::readResourceLocation))));
         List<RecipeLinkEntry> recipeLinks = new ArrayList<>(
                 buf.readList(b -> new RecipeLinkEntry(b.readResourceLocation(), b.readResourceLocation())));
-        return new TreeSyncPacket(nodes, currencies, conversions, recipeLinks);
+        return new TreeSyncPacket(nodes, conversions, recipeLinks);
     }
 
     public static void handle(TreeSyncPacket packet, Supplier<NetworkEvent.Context> ctx) {

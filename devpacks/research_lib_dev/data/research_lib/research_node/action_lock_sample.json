@@ -4,12 +4,13 @@
   "description": "research_lib.research.action_lock_sample.desc",
   "icon": "minecraft:bone_meal",
   "requires": [],
-  "currency_cost": [
-    {
-      "currency": "research_lib:mechanical",
-      "amount": 30
-    }
-  ],
+  "cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "seconds": 10,
+    "times": 3
+  },
   "locks": {
     "actions": [
       "research_lib:bonemeal_use"

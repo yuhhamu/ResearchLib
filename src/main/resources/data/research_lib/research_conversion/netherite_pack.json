@@ -1,7 +1,4 @@
 {
   "input": "research_lib:netherite_science_pack",
-  "currency": "research_lib:mechanical",
-  "amount": 200,
-  "processing_ticks": 600,
   "tier": 5
 }

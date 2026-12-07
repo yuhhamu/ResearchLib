@@ -13,12 +13,10 @@ import java.util.Set;
 /**
  * Client-side cache of the last {@code SyncProgressPacket} received (design doc §6.9).
  *
- * <p><b>2026-08-14再改訂</b>: tracks progress per node (matching Factorio's per-technology progress
- * retention, §6.3) rather than a single scope-wide currency pool.
+ * <p>Tracks progress per node (matching Factorio's per-technology progress retention, §6.3).</p>
  */
 public final class ClientResearchProgress {
 
-    private static volatile Map<ResourceLocation, Map<ResourceLocation, Long>> nodeProgress = Map.of();
     /** §74: nodeId -> the scope's shared accumulated work ({@code ResearchWork} units). The
      * authoritative baseline; {@link ClientResearchEta} carries the bar forward between snapshots. */
     private static volatile Map<ResourceLocation, Long> scienceWork = Map.of();
@@ -41,7 +39,6 @@ public final class ClientResearchProgress {
     private static volatile int generation;
 
     public static void apply(SyncProgressPacket packet) {
-        nodeProgress = packet.nodeProgress();
         scienceWork = packet.scienceWork();
         // §74: an authoritative snapshot supersedes whatever the ETA packet was interpolating from -
         // in particular right after a level completes, where the last estimate still describes the
@@ -68,7 +65,6 @@ public final class ClientResearchProgress {
      * the old save's research as already unlocked until its first sync arrived.
      */
     public static void reset() {
-        nodeProgress = Map.of();
         scienceWork = Map.of();
         nodeLevels = Map.of();
         unlockedNodes = Set.of();
@@ -115,12 +111,6 @@ public final class ClientResearchProgress {
             }
         }
         return getCompletedLevels(id) + before + 1;
-    }
-
-    /** {@code nodeId}'s own accumulated progress for {@code currency} (0 if never contributed to, §6.3). */
-    public static long getNodeCurrency(ResourceLocation nodeId, ResourceLocation currency) {
-        Map<ResourceLocation, Long> perCurrency = nodeProgress.get(nodeId);
-        return perCurrency == null ? 0L : perCurrency.getOrDefault(currency, 0L);
     }
 
     /** §74: {@code nodeId}'s last authoritative shared work total ({@code ResearchWork} units). */
@@ -317,10 +307,8 @@ public final class ClientResearchProgress {
     /**
      * §69 (F-3): how far {@code node} has got through its own cost, 0..1 - the single source of
      * truth behind both the tree screen's §68 (F-8) progress ring and the HUD's progress bar, so the
-     * two can never show a different fraction for the same node. Handles both cost models: the §42
-     * cycle count for a {@code science_pack_cost} node, and the minimum per-currency completion
-     * ratio for a legacy {@code cost} node. A node with neither (a trigger node, or a costless one)
-     * is 0.
+     * two can never show a different fraction for the same node: the §42 cycle count of a
+     * {@code science_pack_cost} node. A node without one (a trigger node, or a costless one) is 0.
      *
      * <p>Note this is the raw "how much work is banked" figure; the caller decides whether to show
      * it at all (the ring, for instance, suppresses it for unlocked nodes - see
@@ -333,13 +321,7 @@ public final class ClientResearchProgress {
             long total = totalWork(node);
             return total <= 0 ? 0 : Math.min(1.0, smoothScienceWork(node) / (double) total);
         }
-        if (node.cost().isEmpty()) {
-            return 0;
-        }
-        return node.cost().stream()
-                .mapToDouble(c -> c.amount() <= 0 ? 1.0
-                        : Math.min(1.0, getNodeCurrency(node.id(), c.currency()) / (double) c.amount()))
-                .min().orElse(0);
+        return 0;
     }
 
     public static List<ResourceLocation> queue() {

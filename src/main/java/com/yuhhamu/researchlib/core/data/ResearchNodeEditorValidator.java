@@ -31,9 +31,6 @@ import java.util.TreeSet;
  */
 public final class ResearchNodeEditorValidator {
 
-    /** §81: {@code cost.amount} の上限。GUIは9桁入力だが細工パケットなら {@code Long.MAX_VALUE} も通るため、
-     * 後段の累計計算がオーバーフローしない範囲にサーバー側でも落とす。 */
-    private static final long MAX_COST_AMOUNT = 1_000_000_000L;
     /** §81: {@code display.sort_hint} の範囲。並び順のヒントなのでこの幅で十分。 */
     private static final int MAX_SORT_HINT = 1_000_000;
     /** §81: タイトル/説明文の文字数上限（GUIの EditBox は 1024 制限）。 */
@@ -102,7 +99,6 @@ public final class ResearchNodeEditorValidator {
     public static Result validate(Map<ResourceLocation, ResearchNode> mergedNodes,
                                    Map<ResourceLocation, ResearchNode> baseNodes,
                                    Set<ResourceLocation> editedIds,
-                                   Map<ResourceLocation, ResearchCurrency> currencies,
                                    Map<ResourceLocation, ResearchTree> trees) {
         List<String> errors = new ArrayList<>();
         List<String> warnings = new ArrayList<>();
@@ -118,11 +114,6 @@ public final class ResearchNodeEditorValidator {
                     sink.add(id + ": prerequisite " + prereq + " does not exist");
                 }
             }
-            for (ResearchNode.CostEntry cost : node.cost()) {
-                if (!currencies.containsKey(cost.currency())) {
-                    sink.add(id + ": cost currency " + cost.currency() + " does not exist");
-                }
-            }
             if (!trees.containsKey(node.display().category())) {
                 sink.add(id + ": category (research_tree) " + node.display().category() + " does not exist");
             }
@@ -134,9 +125,9 @@ public final class ResearchNodeEditorValidator {
 
         // §81: 循環は「この保存で新たに発生したもの」だけをエラーにする。既存データに元から循環がある場合、
         // 以前はそれを理由にいかなる保存も通らなかった。
-        Set<ResourceLocation> excludedAfter = excludedIds(mergedNodes, currencies, trees);
+        Set<ResourceLocation> excludedAfter = excludedIds(mergedNodes, trees);
         if (!excludedAfter.isEmpty()) {
-            Set<ResourceLocation> excludedBefore = excludedIds(baseNodes, currencies, trees);
+            Set<ResourceLocation> excludedBefore = excludedIds(baseNodes, trees);
             Set<ResourceLocation> newlyExcluded = new TreeSet<>(excludedAfter);
             newlyExcluded.removeAll(excludedBefore);
             if (!newlyExcluded.isEmpty()) {
@@ -150,17 +141,6 @@ public final class ResearchNodeEditorValidator {
     }
 
     private static void validateRanges(ResourceLocation id, ResearchNode node, List<String> errors, List<String> warnings) {
-        for (ResearchNode.CostEntry cost : node.cost()) {
-            if (cost.amount() < 0) {
-                errors.add(id + ": cost amount for " + cost.currency() + " must not be negative (was " + cost.amount() + ")");
-            } else if (cost.amount() == 0) {
-                // §81: 「+ コスト追加」の初期値が 0 なのでこれをエラーにすると普通の操作が止まる。警告に留める。
-                warnings.add(id + ": cost amount for " + cost.currency() + " is 0 (this cost entry has no effect)");
-            } else if (cost.amount() > MAX_COST_AMOUNT) {
-                errors.add(id + ": cost amount for " + cost.currency() + " must be <= " + MAX_COST_AMOUNT
-                        + " (was " + cost.amount() + ")");
-            }
-        }
         ResearchNode.DisplayInfo display = node.display();
         if (display.title().isBlank()) {
             errors.add(id + ": display.title must not be empty");
@@ -181,9 +161,8 @@ public final class ResearchNodeEditorValidator {
     }
 
     private static Set<ResourceLocation> excludedIds(Map<ResourceLocation, ResearchNode> nodes,
-                                                     Map<ResourceLocation, ResearchCurrency> currencies,
                                                      Map<ResourceLocation, ResearchTree> trees) {
-        ResolvedResearchGraph graph = ResearchGraphResolver.resolve(nodes, currencies, trees);
+        ResolvedResearchGraph graph = ResearchGraphResolver.resolve(nodes, trees);
         Set<ResourceLocation> excluded = new TreeSet<>();
         for (ResourceLocation id : nodes.keySet()) {
             if (graph.isExcluded(id)) {

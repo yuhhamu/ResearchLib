@@ -37,7 +37,7 @@ import java.util.UUID;
 /** 設訁Eoc §6.9「クライアントへの同期、E custom S2C sync + C2S action packets. */
 public final class NetworkHandler {
 
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "2"; // §102: tree sync / progress sync lost the currency fields
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ResearchLib.MODID, "main"),
@@ -226,8 +226,7 @@ public final class NetworkHandler {
                     return new EditorSyncPacket.NodeEntry(e.getKey(), json);
                 }).toList();
         List<ResourceLocation> categories = ResearchDataManager.trees().keySet().stream().sorted().toList();
-        List<ResourceLocation> currencies = ResearchDataManager.currencies().keySet().stream().sorted().toList();
-        return new EditorSyncPacket(nodeEntries, categories, currencies);
+        return new EditorSyncPacket(nodeEntries, categories);
     }
 
     /** §6.12 QTE: announces an upcoming bench crank timing challenge to {@code player}. 2026-09-11:
@@ -279,13 +278,10 @@ public final class NetworkHandler {
                     ResourceLocation id = e.getKey();
                     ResearchNode node = e.getValue();
                     ResearchTreeLayout.Position pos = layout.getOrDefault(id, new ResearchTreeLayout.Position(0, 0));
-                    List<TreeSyncPacket.CostEntry> cost = graph.costOf(id).stream()
-                            .map(c -> new TreeSyncPacket.CostEntry(c.currency(), c.amount(), c.pack()))
-                            .toList();
                     ResourceLocation icon = graph.iconOf(id, node.display().icon());
                     // §42: science_pack_cost is read straight off the raw node (not soft-dependency-
-                    // resolved through ResolvedResearchGraph, which only ever tracked 'cost' - see
-                    // design doc §42's decision to keep this simple: a pack id that doesn't resolve
+                    // resolved through ResolvedResearchGraph - see design doc §42's decision to keep
+                    // this simple: a pack id that doesn't resolve
                     // to a loaded research_conversion just never gets a lab input slot, so that node
                     // can never complete a cycle rather than crashing or silently substituting).
                     Optional<TreeSyncPacket.ScienceCostEntry> scienceCost = node.scienceCost()
@@ -295,24 +291,20 @@ public final class NetworkHandler {
                     String triggerHint = node.trigger()
                             .map(com.yuhhamu.researchlib.core.trigger.ResearchTriggerCondition::hintTranslationKey)
                             .orElse("");
-                    return new TreeSyncPacket.NodeEntry(id, graph.prerequisitesOf(id), cost, node.trigger().isPresent(), triggerHint, node.display().title(),
+                    return new TreeSyncPacket.NodeEntry(id, graph.prerequisitesOf(id), node.trigger().isPresent(), triggerHint, node.display().title(),
                             node.display().description(), icon, node.display().category(), pos.column(), pos.row(),
                             node.tags(), node.display().sortHint(), flattenReveals(node), scienceCost,
                             node.levels()); // §71 (F-7): levelled/infinite progression, read straight off the raw node like scienceCost
                 }).toList();
-        List<TreeSyncPacket.CurrencyEntry> currencyEntries = ResearchDataManager.currencies().entrySet().stream()
-                .map(e -> new TreeSyncPacket.CurrencyEntry(e.getKey(), e.getValue().displayName(), e.getValue().icon()))
-                .toList();
         // Factorio-style cost display (added 2026-08-16): every research_conversion, synced so the
-        // client can resolve a cost entry's 'pack' reference to a processing_ticks/amount/item.
+        // client can resolve a science_pack_cost pack id to its item.
         List<TreeSyncPacket.ConversionEntry> conversionEntries = ResearchDataManager.conversions().entrySet().stream()
-                .map(e -> new TreeSyncPacket.ConversionEntry(e.getKey(), e.getValue().input().left(), e.getValue().currency(),
-                        e.getValue().amount(), e.getValue().processingTicks()))
+                .map(e -> new TreeSyncPacket.ConversionEntry(e.getKey(), e.getValue().input().left()))
                 .toList();
         List<TreeSyncPacket.RecipeLinkEntry> recipeLinkEntries = ResearchRecipeIndex.asMap().entrySet().stream()
                 .map(e -> new TreeSyncPacket.RecipeLinkEntry(e.getKey(), e.getValue()))
                 .toList();
-        return new TreeSyncPacket(nodeEntries, currencyEntries, conversionEntries, recipeLinkEntries);
+        return new TreeSyncPacket(nodeEntries, conversionEntries, recipeLinkEntries);
     }
 
     /**

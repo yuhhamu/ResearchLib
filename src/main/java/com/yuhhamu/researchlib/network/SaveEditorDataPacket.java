@@ -244,7 +244,7 @@ public record SaveEditorDataPacket(List<EditorSyncPacket.NodeEntry> upserts, Lis
         // §81: 厳格検査は upserts に含まれるノードのみ。既存ノード起因の dangling 参照は警告扱いにする
         // （ランタイムはそれを WARN で許容しているので §13.2、そういうデータは普通に存在しうる）。
         ResearchNodeEditorValidator.Result validation = ResearchNodeEditorValidator.validate(
-                merged, base, upsertIds, ResearchDataManager.currencies(), ResearchDataManager.trees());
+                merged, base, upsertIds, ResearchDataManager.trees());
         if (!validation.success()) {
             fail(player, String.join("; ", validation.errors()));
             return;

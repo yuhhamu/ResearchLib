@@ -5,12 +5,13 @@
     "description": "research_lib.research.conditional_sample.ae2.desc",
     "icon": "minecraft:redstone",
     "requires": [],
-    "currency_cost": [
-      {
-        "currency": "research_lib:mechanical",
-        "amount": 10
-      }
-    ],
+    "cost": {
+      "packs": [
+        "research_lib:primitive_pack"
+      ],
+      "seconds": 10,
+      "times": 1
+    },
     "sort": 5,
     "conditions": [
       {
@@ -25,12 +26,13 @@
     "description": "research_lib.research.conditional_sample.fallback.desc",
     "icon": "minecraft:redstone",
     "requires": [],
-    "currency_cost": [
-      {
-        "currency": "research_lib:mechanical",
-        "amount": 10
-      }
-    ],
+    "cost": {
+      "packs": [
+        "research_lib:primitive_pack"
+      ],
+      "seconds": 10,
+      "times": 1
+    },
     "sort": 5,
     "conditions": [
       {

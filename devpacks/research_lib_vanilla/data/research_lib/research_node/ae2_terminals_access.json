@@ -7,12 +7,13 @@
     "requires": [
       "research_lib:ae2_network_infrastructure"
     ],
-    "currency_cost": [
-      {
-        "currency": "research_lib:mechanical",
-        "amount": 120
-      }
-    ],
+    "cost": {
+      "packs": [
+        "research_lib:primitive_pack"
+      ],
+      "seconds": 10,
+      "times": 12
+    },
     "locks": {
       "recipes": [
         "ae2:network/parts/terminals",

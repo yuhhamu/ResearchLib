@@ -561,7 +561,7 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         graphics.drawString(font, GuiText.truncate(font, cacheTitle, Math.max(0, titleRight - titleX)),
                 titleX, y + NODE_ROW_Y, 0x404040, false);
 
-        if (node.cost().isEmpty() && node.scienceCost().isEmpty()) {
+        if (node.scienceCost().isEmpty()) {
             return;
         }
 

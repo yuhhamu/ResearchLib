@@ -1,9 +1,13 @@
 package com.yuhhamu.researchlib.core.compat.kubejs;
 
 import dev.latvian.mods.kubejs.typings.Info;
+import dev.latvian.mods.kubejs.typings.Param;
+import com.yuhhamu.researchlib.core.data.ResearchDataManager;
+import com.yuhhamu.researchlib.core.data.ResearchNode;
 import com.yuhhamu.researchlib.core.lock.ActionLockSupport;
 import com.yuhhamu.researchlib.core.progress.ResearchProgressStore;
 import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
+import com.yuhhamu.researchlib.core.progress.ResearchWork;
 import com.yuhhamu.researchlib.core.progress.ScopeProgress;
 import com.yuhhamu.researchlib.core.recipe.ResearchLockedRecipeSupport;
 import net.minecraft.resources.ResourceLocation;
@@ -21,7 +25,7 @@ import java.util.UUID;
  * 汎用的な足がかりであり、特定Modに依存しない。</p>
  *
  * <p>スクリプト側から緩い形式の文字列が渡されることを前提に、ID解析に失敗した場合は例外を投げず
- * 「未追跡として扱う」(アンロック済み扱い/通貨0)側に倒す。</p>
+ * 「未追跡として扱う」(アンロック済み扱い/進捗0)側に倒す。</p>
  */
 @Info("ResearchLib queries for server scripts. Bad ids count as not tracked (unlocked / 0).")
 public final class ResearchLibJS {
@@ -62,36 +66,38 @@ public final class ResearchLibJS {
     }
 
     /**
-     * {@code player}のスコープが{@code nodeId}自身に投入済みの{@code currencyId}進捗(未追跡なら0)。
-     * <b>2026-08-14再改訂</b>: 旧{@code getCurrency(player, currencyId)}(スコープ共有プールの残高を
-     * 返す想定だったAPI)を撤廃し、ノード単位で問い合わせる形に置き換えた(design doc §6.3・§6.9 -
-     * Factorio同様、進捗は技術＝ノードごとに個別保持され、他のノードには一切流用されない)。
+     * {@code player}のスコープが{@code nodeId}の今のレベルで終えたサイクル数(研究していなければ0)。
+     * §102 (2026-12-07): 以前は旧方式の通貨コストの進捗を通貨IDで問い合わせる形で、サイエンスパック式の
+     * ノードでは常に0だった。通貨コストの廃止に合わせて通貨IDの引数を外した。
      */
-    @Info("Progress of this currency put into this node by the player's scope (0 if none).")
-    public long getNodeProgress(ServerPlayer player, String nodeId, String currencyId) {
+    @Info(value = "Science-pack cycles the player's scope has completed on this node's current level (0 if none).",
+            params = {@Param(name = "player", value = "The player"), @Param(name = "nodeId", value = "Research node id")})
+    public long getNodeProgress(ServerPlayer player, String nodeId) {
         ResourceLocation nId = ResourceLocation.tryParse(nodeId);
-        ResourceLocation cId = ResourceLocation.tryParse(currencyId);
-        if (nId == null || cId == null) {
+        if (nId == null) {
             return 0L;
         }
         UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
         ScopeProgress progress = ResearchProgressStore.get(player.serverLevel().getServer().overworld(), scopeKey);
-        return progress.getNodeCurrency(nId, cId);
+        return cyclesOf(progress, nId);
     }
 
-    /**
-     * {@code player}が現在選択中の研究ノードにおける{@code currencyId}進捗(未選択なら0)。
-     * Factorioの「現在アクティブな研究の進捗」に相当する簡易版({@link #getNodeProgress}の糖衣)。
-     */
-    @Info("Progress of this currency in the player's current research (0 if none).")
-    public long getCurrentResearchProgress(ServerPlayer player, String currencyId) {
-        ResourceLocation cId = ResourceLocation.tryParse(currencyId);
-        if (cId == null) {
-            return 0L;
-        }
+    /** {@code player}が現在研究中のノードで終えたサイクル数(研究中でなければ0)。 */
+    @Info(value = "Science-pack cycles completed on the player's current research (0 if nothing is being researched).",
+            params = {@Param(name = "player", value = "The player")})
+    public long getCurrentResearchProgress(ServerPlayer player) {
         UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
         ScopeProgress progress = ResearchProgressStore.get(player.serverLevel().getServer().overworld(), scopeKey);
-        return progress.activeNode().map(nodeId -> progress.getNodeCurrency(nodeId, cId)).orElse(0L);
+        return progress.activeNode().map(nodeId -> cyclesOf(progress, nodeId)).orElse(0L);
+    }
+
+    private static long cyclesOf(ScopeProgress progress, ResourceLocation nodeId) {
+        ResearchNode node = ResearchDataManager.nodes().get(nodeId);
+        if (node == null || node.scienceCost().isEmpty()) {
+            return 0L;
+        }
+        int level = progress.getCompletedLevels(nodeId) + 1;
+        return ResearchWork.cycles(progress.getScienceWork(nodeId), node.effectiveProcessingTicks(level));
     }
 
     /**

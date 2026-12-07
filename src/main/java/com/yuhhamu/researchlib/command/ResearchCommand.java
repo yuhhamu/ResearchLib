@@ -356,16 +356,6 @@ public final class ResearchCommand {
                 sb.append(" (packs=").append(sp.packs()).append(", ")
                         .append(ResearchWork.cycles(cmdWork, cmdTicksPerUnit)).append("/").append(node.effectiveTimes(currentLevel))
                         .append(" cycles, ").append(Math.round(ResearchWork.unitFraction(cmdWork, cmdTicksPerUnit) * 100)).append("% into the next)");
-            } else {
-                ResolvedResearchGraph graph = ResearchDataManager.graph();
-                List<ResearchNode.CostEntry> cost = graph.costOf(nodeId);
-                if (!cost.isEmpty()) {
-                    sb.append(" (");
-                    sb.append(cost.stream()
-                            .map(c -> c.currency() + ": " + progress.getNodeCurrency(nodeId, c.currency()) + "/" + c.amount())
-                            .collect(Collectors.joining(", ")));
-                    sb.append(")");
-                }
             }
         }
         return Component.translatable("research_lib.command.query.node_line", player.getGameProfile().getName(), nodeId.toString(),

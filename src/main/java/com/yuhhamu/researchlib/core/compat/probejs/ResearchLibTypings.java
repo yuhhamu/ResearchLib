@@ -55,7 +55,6 @@ public final class ResearchLibTypings {
     private static final String RECIPE = s("RecipeFilter");
     private static final String ACTION = s("Action");
     private static final String PACK = s("Pack");
-    private static final String CURRENCY = s("Currency");
     private static final String TREE = s("TreeId");
     private static final String NODE = s("NodeId");
     private static final String TRIGGER = s("TriggerType");
@@ -120,8 +119,7 @@ public final class ResearchLibTypings {
                     m("isRecipeUnlocked", p("player"), p("recipeId", "Special.RecipeId | " + ANY_STRING)),
                     m("isRecipeUnlockedForScope", p("contextPlayer"), p("scopeKey"), p("recipeId", "Special.RecipeId | " + ANY_STRING)),
                     m("isNodeUnlocked", p("player"), p("nodeId", NODE)),
-                    m("getNodeProgress", p("player"), p("nodeId", NODE), p("currencyId", CURRENCY)),
-                    m("getCurrentResearchProgress", p("player"), p("currencyId", CURRENCY)),
+                    m("getNodeProgress", p("player"), p("nodeId", NODE)),
                     m("isActionLocked", p("player"), p("actionId", ACTION)),
                     m("getScopeKey", p("player"))));
 
@@ -155,7 +153,6 @@ public final class ResearchLibTypings {
         actions.addAll(ResearchActionIndex.gatedActionIds());
         out.put("ResearchLibAction", literals(actions));
         out.put("ResearchLibPack", literals(ResearchDataManager.conversions().keySet()));
-        out.put("ResearchLibCurrency", literals(ResearchDataManager.currencies().keySet()));
         out.put("ResearchLibTreeId", literals(ResearchDataManager.trees().keySet()));
         out.put("ResearchLibNodeId", literals(ResearchDataManager.nodes().keySet()));
         out.put("ResearchLibRecipeLockGroup", literals(ResearchDataManager.recipeLockGroups().keySet()));

@@ -106,7 +106,6 @@
   "research_lib.ae2.locked_item": "%s is locked by ResearchLib - complete the related research first",
   "research_lib.bench.no_selection": "No research selected",
   "research_lib.bench.qte_hint": "Click Crank when the indicator is in the green zone!",
-  "research_lib.currency.mechanical": "Mechanical Research",
   "research_lib.element.locked_block": "This block is locked by ResearchLib - complete the related research first",
   "research_lib.element.locked_item": "This item is locked by ResearchLib - complete the related research first",
   "research_lib.jei.go_to_research": "Go to research",

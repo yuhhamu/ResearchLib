@@ -6,11 +6,12 @@
   "requires": [
     "research_lib:basic_automation"
   ],
-  "currency_cost": [
-    {
-      "currency": "research_lib:mechanical",
-      "amount": 250
-    }
-  ],
+  "cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "seconds": 10,
+    "times": 25
+  },
   "sort": 0
 }

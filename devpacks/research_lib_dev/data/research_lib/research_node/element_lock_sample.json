@@ -4,12 +4,13 @@
   "description": "research_lib.research.element_lock_sample.desc",
   "icon": "minecraft:diamond",
   "requires": [],
-  "currency_cost": [
-    {
-      "currency": "research_lib:mechanical",
-      "amount": 50
-    }
-  ],
+  "cost": {
+    "packs": [
+      "research_lib:primitive_pack"
+    ],
+    "seconds": 10,
+    "times": 5
+  },
   "locks": {
     "recipes": [
       "minecraft:diamond_pickaxe"

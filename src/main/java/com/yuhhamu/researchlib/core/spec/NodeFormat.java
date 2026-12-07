@@ -61,7 +61,6 @@ public final class NodeFormat {
         if (in.has("cost")) {
             out.add("science_pack_cost", costToInternal(in.get("cost")));
         }
-        copy(in, "currency_cost", out, "cost");
         copy(in, "levels", out, "levels");
         if (in.has("trigger") && in.get("trigger").isJsonObject()) {
             JsonObject trigger = in.getAsJsonObject("trigger").deepCopy();
@@ -111,7 +110,6 @@ public final class NodeFormat {
         if (in.has("science_pack_cost")) {
             out.add("cost", costToFile(in.getAsJsonObject("science_pack_cost")));
         }
-        copy(in, "cost", out, "currency_cost");
         copy(in, "levels", out, "levels");
         if (in.has("trigger") && in.get("trigger").isJsonObject()) {
             JsonObject trigger = in.getAsJsonObject("trigger").deepCopy();
@@ -423,12 +421,14 @@ public final class NodeFormat {
     /** Used by the KubeJS bridge to check every key of a builder's object is known (typo guard). */
     public static final java.util.Set<String> NODE_KEYS = java.util.Set.of(
             "tree", "name", "description", "icon", "sort", "silent", "tags", "position", "requires", "cost",
-            "currency_cost", "levels", "trigger", "locks", "reveals", "events", "effects", "conditions");
+            "levels", "trigger", "locks", "reveals", "events", "effects", "conditions");
 
     /** Unknown top-level keys of a file-format node (a typo such as {@code "lock"} is otherwise silently ignored). */
     public static java.util.List<String> unknownKeys(JsonObject node) {
         if (node.has("display")) {
-            return java.util.List.of();
+            // §102 (2026-12-07): the legacy currency cost was removed; an old internal-shape file's
+            // "cost" list is ignored, so say so instead of dropping it silently.
+            return node.has("cost") ? java.util.List.of("cost") : java.util.List.of();
         }
         java.util.List<String> unknown = new java.util.ArrayList<>();
         for (Map.Entry<String, JsonElement> e : node.entrySet()) {

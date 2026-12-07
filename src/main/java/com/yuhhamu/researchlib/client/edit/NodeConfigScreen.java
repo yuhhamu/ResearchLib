@@ -1200,7 +1200,7 @@ public final class NodeConfigScreen extends EditChildScreen {
         List<TreeSyncPacket.ConversionEntry> found = new ArrayList<>();
         for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(SCIENCE_PACK_TAG)) {
             TreeSyncPacket.ConversionEntry conversion = byItem.get(BuiltInRegistries.ITEM.getKey(holder.value()));
-            if (conversion != null && conversion.amount() > 0 && !found.contains(conversion)) {
+            if (conversion != null && !found.contains(conversion)) {
                 found.add(conversion);
             }
         }
