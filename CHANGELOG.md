@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
 ### Changed
 
 - KubeJS `ResearchLib.getNodeProgress(player, nodeId)` and `ResearchLib.getCurrentResearchProgress(player)` now return the science-pack cycles finished on the current level. Before, they always returned 0 for science-pack research. The currency argument is gone.

@@ -4,7 +4,7 @@
 
 **Requires [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere).**
 
-**This is a Beta.** Back up your world before using it. The data formats (datapacks, KubeJS scripts, saved progress) will stay compatible in future versions.
+**This is a Beta.** Back up your world before using it. The data formats (datapacks, KubeJS scripts, saved progress) will stay compatible in future versions. Exception: 0.2.0 removed the old currency cost, and `getNodeProgress` / `getCurrentResearchProgress` lost their currency argument.
 
 ## What does this mod do?
 
@@ -166,7 +166,7 @@ Copyright (c) 2026 yuhhamu
 
 **前提MOD: [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere)**
 
-**Beta版です。** 使う前にワールドのバックアップを取ってください。データ形式(データパック・KubeJS スクリプト・保存された進捗)の互換性は今後の版でも維持します。
+**Beta版です。** 使う前にワールドのバックアップを取ってください。データ形式(データパック・KubeJS スクリプト・保存された進捗)の互換性は今後の版でも維持します。例外: 0.2.0 で旧方式の通貨コストを廃止し、`getNodeProgress` / `getCurrentResearchProgress` の通貨の引数をなくしました。
 
 ## これは何をするMODですか?
 
