@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-09
+
+### Fixed
+
+- The Primitive Science Pack can now be crafted. Its recipe takes any log (`#minecraft:logs`); before, it asked for a log tag that does not exist, so no log was accepted.
+
+---
+
+- 原始サイエンスパックのレシピが作れるようになりました。原木は `#minecraft:logs` のどれでも使えます。以前は存在しない原木のタグを指定していたため、どの原木も受け付けませんでした。
+
 ## [0.2.0] - 2026-12-07
 
 ### Changed
