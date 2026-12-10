@@ -1,10 +1,21 @@
 {
+  "conditions": [
+    {
+      "type": "research_lib:default_recipes_enabled"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    { "item": "minecraft:ender_pearl" },
-    { "item": "minecraft:blaze_powder" },
-    { "item": "minecraft:obsidian" }
+    {
+      "item": "minecraft:ender_pearl"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:obsidian"
+    }
   ],
   "result": {
     "item": "research_lib:dimensional_science_pack",

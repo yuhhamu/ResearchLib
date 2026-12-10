@@ -1,10 +1,21 @@
 {
+  "conditions": [
+    {
+      "type": "research_lib:default_recipes_enabled"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    { "item": "minecraft:netherite_scrap" },
-    { "item": "minecraft:diamond" },
-    { "item": "minecraft:ancient_debris" }
+    {
+      "item": "minecraft:netherite_scrap"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:ancient_debris"
+    }
   ],
   "result": {
     "item": "research_lib:netherite_science_pack",

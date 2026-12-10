@@ -1,5 +1,6 @@
 package com.yuhhamu.researchlib.block;
 
+import com.yuhhamu.researchlib.config.ResearchLibCommonConfig;
 import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
 import com.yuhhamu.researchlib.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -7,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -82,6 +84,9 @@ public class ResearchBenchBlock extends Block implements EntityBlock {
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
+        if (ResearchLibCommonConfig.defaultItemsDisabled()) {
+            return null;
+        }
         // the front (the side the player stands at) faces the placer, like a furnace
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
@@ -115,7 +120,7 @@ public class ResearchBenchBlock extends Block implements EntityBlock {
     @Override
     @SuppressWarnings("unchecked")
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide) {
+        if (level.isClientSide || ResearchLibCommonConfig.defaultItemsDisabled()) {
             return null;
         }
         return type == ModBlockEntities.RESEARCH_BENCH.get()
@@ -125,6 +130,12 @@ public class ResearchBenchBlock extends Block implements EntityBlock {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (ResearchLibCommonConfig.defaultItemsDisabled()) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(Component.translatable("research_lib.message.default_items_disabled"), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!level.isClientSide
                 && level.getBlockEntity(pos) instanceof ResearchBenchBlockEntity benchBlockEntity
                 && player instanceof ServerPlayer serverPlayer) {

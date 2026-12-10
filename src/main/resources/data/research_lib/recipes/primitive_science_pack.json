@@ -1,10 +1,21 @@
 {
+  "conditions": [
+    {
+      "type": "research_lib:default_recipes_enabled"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    { "item": "minecraft:paper" },
-    { "tag": "minecraft:logs" },
-    { "tag": "forge:stone" }
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "tag": "minecraft:logs"
+    },
+    {
+      "item": "minecraft:cobblestone"
+    }
   ],
   "result": {
     "item": "research_lib:primitive_science_pack",

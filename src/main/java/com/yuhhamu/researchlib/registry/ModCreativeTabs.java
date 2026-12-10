@@ -1,6 +1,7 @@
 package com.yuhhamu.researchlib.registry;
 
 import com.yuhhamu.researchlib.ResearchLib;
+import com.yuhhamu.researchlib.config.ResearchLibCommonConfig;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -18,6 +19,9 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup." + ResearchLib.MODID))
                     .icon(() -> new ItemStack(ModItems.RESEARCH_LAB.get()))
                     .displayItems((params, output) -> {
+                        if (ResearchLibCommonConfig.defaultItemsDisabled()) {
+                            return;
+                        }
                         output.accept(ModItems.RESEARCH_LAB.get());
                         output.accept(ModItems.RESEARCH_BENCH.get());
                         output.accept(ModItems.SPEED_MODULE_1.get());

@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- `config/research_lib-common.toml` can turn off ResearchLib's own recipes (`disable_default_recipes`) or its own items (`disable_default_items`). With the items off, they are hidden from the creative tab and JEI, their recipes are removed, and the Research Bench and Research Lab cannot be placed, opened or run.
+
+### Changed
+
+- The Primitive Science Pack now takes cobblestone. Before, it took stone (`#forge:stone`), which does not include cobblestone, so you needed stone, granite, diorite or andesite.
+
+---
+
+- `config/research_lib-common.toml` で ResearchLib のレシピ(`disable_default_recipes`)やアイテム(`disable_default_items`)を無効にできるようになりました。アイテムを無効にすると、クリエイティブタブと JEI から消え、レシピもなくなり、研究台と研究所は置くことも開くことも動かすこともできなくなります。
+- 原始サイエンスパックの材料を丸石にしました。以前は石の類(`#forge:stone`)で丸石が含まれず、石・花崗岩・閃緑岩・安山岩が必要でした。
+
 ## [0.2.1] - 2026-12-09
 
 ### Fixed

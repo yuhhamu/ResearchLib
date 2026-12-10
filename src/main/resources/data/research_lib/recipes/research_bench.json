@@ -1,11 +1,24 @@
 {
+  "conditions": [
+    {
+      "type": "research_lib:default_recipes_enabled"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": { "item": "minecraft:crafting_table" },
-    "B": { "tag": "minecraft:planks" },
-    "C": { "item": "minecraft:paper" },
-    "D": { "item": "minecraft:stick" }
+    "A": {
+      "item": "minecraft:crafting_table"
+    },
+    "B": {
+      "tag": "minecraft:planks"
+    },
+    "C": {
+      "item": "minecraft:paper"
+    },
+    "D": {
+      "item": "minecraft:stick"
+    }
   },
   "pattern": [
     " CD",

@@ -1,5 +1,7 @@
 package com.yuhhamu.researchlib.client.jei;
 
+import com.yuhhamu.researchlib.config.ResearchLibCommonConfig;
+import com.yuhhamu.researchlib.registry.ModItems;
 import com.yuhhamu.researchlib.ResearchLib;
 import com.yuhhamu.researchlib.core.lock.ResearchElementIndex;
 import mezz.jei.api.IModPlugin;
@@ -169,6 +171,10 @@ public final class ResearchLibJeiPlugin implements IModPlugin {
                     hiddenStacks.add(new ItemStack(blockItem));
                 }
             }
+        }
+
+        if (ResearchLibCommonConfig.defaultItemsDisabled()) {
+            ModItems.ITEMS.getEntries().forEach(entry -> hiddenStacks.add(new ItemStack(entry.get())));
         }
 
         if (!hiddenStacks.isEmpty()) {

@@ -34,6 +34,7 @@ A **library**: no research tree is included. Add trees with datapacks, KubeJS or
 - **Progress**: server-wide (default), per player, or per FTB Teams team.
 - **AE2**: autocrafting, Crafting Terminal, Inscriber, Charger, Entropy Manipulator and in-water crafting follow the locks.
 - **Commands**: `/research grant`, `revoke`, `reset`, `query`, `tree`, `locks` (level 2).
+- **Your own packs and machines**: `config/research_lib-common.toml` turns off ResearchLib's recipes (`disable_default_recipes`) or its items (`disable_default_items`).
 
 ## Writing a tree
 
@@ -196,6 +197,7 @@ Factorio のような研究を追加します。サイエンスパックで研�
 - **進捗**: サーバー全体(既定)、プレイヤー別、FTB Teams のチーム別。
 - **AE2**: 自動クラフト・クラフト端末・インスクライバー・チャージャー・エントロピー操作器・水中クラフトがロックに従います。
 - **コマンド**: `/research grant`・`revoke`・`reset`・`query`・`tree`・`locks`(権限2)。
+- **独自のパック・機械**: `config/research_lib-common.toml` で ResearchLib のレシピ(`disable_default_recipes`)やアイテム(`disable_default_items`)を無効にできます。
 
 ## ツリーの書き方
 

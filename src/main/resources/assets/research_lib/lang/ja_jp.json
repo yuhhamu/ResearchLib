@@ -619,5 +619,6 @@
   "research_lib.command.query.empty": "(空)",
   "gui.research_lib.edit.field.script_events": "スクリプト",
   "gui.research_lib.edit.script_events.hint": "例: open_gate, give_reward",
-  "gui.research_lib.edit.script_events.tooltip": "この研究が終わったときに KubeJS へ送る名前(カンマ区切り)。サーバースクリプトで受け取ります:\nResearchLibEvents.fireEvent('open_gate', event => { ... })"
+  "gui.research_lib.edit.script_events.tooltip": "この研究が終わったときに KubeJS へ送る名前(カンマ区切り)。サーバースクリプトで受け取ります:\nResearchLibEvents.fireEvent('open_gate', event => { ... })",
+  "research_lib.message.default_items_disabled": "ResearchLib の設定で無効になっています。"
 }

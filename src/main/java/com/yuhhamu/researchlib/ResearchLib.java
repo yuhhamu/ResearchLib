@@ -2,11 +2,13 @@ package com.yuhhamu.researchlib;
 
 import com.yuhhamu.researchlib.client.ClientSetup;
 import com.yuhhamu.researchlib.config.ResearchLibClientConfig;
+import com.yuhhamu.researchlib.config.ResearchLibCommonConfig;
 import com.yuhhamu.researchlib.config.ResearchLibServerConfig;
 import com.yuhhamu.researchlib.core.lock.ModLockTargets;
 import com.yuhhamu.researchlib.core.module.ModModuleEffects;
 import com.yuhhamu.researchlib.core.progress.DefaultScopeResolver;
 import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
+import com.yuhhamu.researchlib.core.recipe.DefaultRecipesEnabledCondition;
 import com.yuhhamu.researchlib.core.trigger.ModTriggerConditions;
 import com.yuhhamu.researchlib.core.unlock.ModUnlockEffects;
 import com.yuhhamu.researchlib.network.NetworkHandler;
@@ -16,6 +18,7 @@ import com.yuhhamu.researchlib.registry.ModCreativeTabs;
 import com.yuhhamu.researchlib.registry.ModItems;
 import com.yuhhamu.researchlib.registry.ModMenuTypes;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
@@ -72,6 +75,8 @@ public class ResearchLib {
         }
 
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ResearchLibServerConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, ResearchLibCommonConfig.SPEC);
+        CraftingHelper.register(DefaultRecipesEnabledCondition.Serializer.INSTANCE);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
