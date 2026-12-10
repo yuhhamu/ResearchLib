@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-11
+
 ### Added
 
 - `config/research_lib-common.toml` can turn off ResearchLib's own recipes (`disable_default_recipes`) or its own items (`disable_default_items`). With the items off, they are hidden from the creative tab and JEI, their recipes are removed, and the Research Bench and Research Lab cannot be placed, opened or run.
