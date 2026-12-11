@@ -29,7 +29,7 @@ public enum ItemLockKind {
                 return DataResult.success(kind);
             }
         }
-        return DataResult.error(() -> "unknown item lock kind '" + raw + "' (use "
+        return DataResult.error(() -> "unknown item lock kind '" + raw + "' (expected one of: "
                 + String.join(", ", Arrays.stream(values()).map(ItemLockKind::id).toList()) + ")");
     }
 }

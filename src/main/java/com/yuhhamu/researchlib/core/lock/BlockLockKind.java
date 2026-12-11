@@ -28,7 +28,7 @@ public enum BlockLockKind {
                 return DataResult.success(kind);
             }
         }
-        return DataResult.error(() -> "unknown block lock kind '" + raw + "' (use "
+        return DataResult.error(() -> "unknown block lock kind '" + raw + "' (expected one of: "
                 + String.join(", ", Arrays.stream(values()).map(BlockLockKind::id).toList()) + ")");
     }
 }

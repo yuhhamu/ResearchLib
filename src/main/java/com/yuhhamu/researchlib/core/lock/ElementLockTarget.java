@@ -5,6 +5,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.RecordBuilder;
+import com.mojang.serialization.MapLike;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.yuhhamu.researchlib.ResearchLib;
 import com.yuhhamu.researchlib.core.data.StrictOptionalFieldCodec;
@@ -16,6 +18,8 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
+import java.util.Optional;
 
 /**
  * Built-in lock target {@code research_lib:element} (design doc §14.3) - "existence-level" locking
@@ -70,18 +74,43 @@ public record ElementLockTarget(List<Entry<ItemLockKind>> itemEntries, List<Entr
         Codec<Entry<K>> objectCodec = RecordCodecBuilder.<Entry<K>>create(instance -> instance.group(
                 SPEC_CODEC.fieldOf(key).forGetter(Entry::spec),
                 kindCodec.listOf().fieldOf("kinds").forGetter(e -> List.copyOf(e.kinds()))
-        ).apply(instance, (spec, kinds) -> new Entry<>(spec, kindSet(kinds, kindClass)))).flatXmap(
-                e -> e.kinds().isEmpty()
-                        ? DataResult.error(() -> "'kinds' is empty for '" + e.spec() + "'")
-                        : DataResult.success(e),
-                DataResult::success);
+        ).apply(instance, (spec, kinds) -> new Entry<>(spec, kindSet(kinds, kindClass))));
         return new Codec<>() {
             @Override
             public <T> DataResult<Pair<Entry<K>, T>> decode(DynamicOps<T> ops, T input) {
                 if (ops.getStringValue(input).result().isPresent()) {
                     return SPEC_CODEC.decode(ops, input).map(p -> p.mapFirst(spec -> new Entry<>(spec, defaults)));
                 }
-                return objectCodec.decode(ops, input);
+                Optional<MapLike<T>> map = ops.getMap(input).result();
+                if (map.isEmpty()) {
+                    return DataResult.error(() -> "expected a selector string or {\"" + key + "\": ..., \"kinds\": [...]}, got " + input);
+                }
+                T selectorValue = map.get().get(key);
+                if (selectorValue == null) {
+                    return DataResult.error(() -> "missing '" + key + "' in " + input);
+                }
+                DataResult<ItemSpec> spec = SPEC_CODEC.parse(ops, selectorValue);
+                if (spec.error().isPresent()) {
+                    String message = spec.error().get().message();
+                    return DataResult.error(() -> message);
+                }
+                ItemSpec selector = spec.result().orElseThrow();
+                T kindsValue = map.get().get("kinds");
+                if (kindsValue == null) {
+                    return DataResult.error(() -> "missing 'kinds' for '" + selector + "'");
+                }
+                DataResult<List<K>> kinds = ops.getStringValue(kindsValue).result().isPresent()
+                        ? kindCodec.parse(ops, kindsValue).map(List::of)
+                        : kindCodec.listOf().parse(ops, kindsValue);
+                if (kinds.error().isPresent()) {
+                    String message = kinds.error().get().message();
+                    return DataResult.error(() -> "'" + selector + "': " + message);
+                }
+                List<K> kindList = kinds.result().orElseThrow();
+                if (kindList.isEmpty()) {
+                    return DataResult.error(() -> "'kinds' is empty for '" + selector + "'");
+                }
+                return DataResult.success(Pair.of(new Entry<>(selector, kindSet(kindList, kindClass)), input));
             }
 
             @Override
@@ -121,8 +150,29 @@ public record ElementLockTarget(List<Entry<ItemLockKind>> itemEntries, List<Entr
             StrictOptionalFieldCodec.withDefault(Codec.BOOL, "hide_from_jei", false).forGetter(ElementLockTarget::hideFromJei)
     ).apply(instance, ElementLockTarget::new));
 
-    public static final Codec<ElementLockTarget> CODEC =
-            MAP_CODEC.flatXmap(ElementLockTarget::validate, DataResult::success).codec();
+    private static final MapCodec<ElementLockTarget> CHECKED_MAP_CODEC = new MapCodec<>() {
+        @Override
+        public <T> Stream<T> keys(DynamicOps<T> ops) {
+            return MAP_CODEC.keys(ops);
+        }
+
+        @Override
+        public <T> DataResult<ElementLockTarget> decode(DynamicOps<T> ops, MapLike<T> input) {
+            DataResult<ElementLockTarget> result = MAP_CODEC.decode(ops, input);
+            if (result.error().isPresent()) {
+                String message = result.error().get().message();
+                return DataResult.error(() -> message);
+            }
+            return result.flatMap(ElementLockTarget::validate);
+        }
+
+        @Override
+        public <T> RecordBuilder<T> encode(ElementLockTarget input, DynamicOps<T> ops, RecordBuilder<T> prefix) {
+            return MAP_CODEC.encode(input, ops, prefix);
+        }
+    };
+
+    public static final Codec<ElementLockTarget> CODEC = CHECKED_MAP_CODEC.codec();
 
     /**
      * §81: {@code items} と {@code blocks} が両方空なら何もゲートしないので拒否する
@@ -130,7 +180,7 @@ public record ElementLockTarget(List<Entry<ItemLockKind>> itemEntries, List<Entr
      */
     private static DataResult<ElementLockTarget> validate(ElementLockTarget target) {
         if (target.itemEntries().isEmpty() && target.blockEntries().isEmpty()) {
-            return DataResult.error(() -> "research_lib:element lock target declares neither 'items' nor 'blocks' - it would gate nothing (design doc §52 defensive check)");
+            return DataResult.error(() -> "research_lib:element lock target declares neither 'items' nor 'blocks' - it would gate nothing");
         }
         return DataResult.success(target);
     }
