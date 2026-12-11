@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-11
+
 ### Added
 
 - Item and block locks can name what they stop. Items: `use` (right-click), `pickup`, `equip` (armor, shield) and `tool` (attacking and mining with it). Blocks: `place`, `break` and `use` (opening or operating it). KubeJS: `.lockItems('minecraft:elytra', ['equip'])`, `.lockBlocks('minecraft:chest', 'use')`; datapacks: `{ "item": "...", "kinds": [...] }`.
