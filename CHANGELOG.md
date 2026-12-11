@@ -9,6 +9,10 @@
 - Item and block locks can name what they stop. Items: `use` (right-click), `pickup`, `equip` (armor, shield) and `tool` (attacking and mining with it). Blocks: `place`, `break` and `use` (opening or operating it). KubeJS: `.lockItems('minecraft:elytra', ['equip'])`, `.lockBlocks('minecraft:chest', 'use')`; datapacks: `{ "item": "...", "kinds": [...] }`.
 - Recipe filters take `and: [...]` to combine filters.
 
+### Fixed
+
+- The in-game editor offers all 41 built-in actions. Before, it listed only 5, plus the actions other nodes already used.
+
 ### Changed
 
 - An item lock without kinds no longer stops picking the item up. It stops using, equipping, and attacking or mining with it. A block lock without kinds still stops placing only.
@@ -17,6 +21,7 @@
 
 - アイテムとブロックのロックで、止める動作を選べるようになりました。アイテム: `use`(右クリックで使う)・`pickup`(拾う)・`equip`(防具・盾として装備)・`tool`(攻撃・採掘に使う)。ブロック: `place`(置く)・`break`(壊す)・`use`(開く・操作する)。KubeJS は `.lockItems('minecraft:elytra', ['equip'])`・`.lockBlocks('minecraft:chest', 'use')`、データパックは `{ "item": "...", "kinds": [...] }`。
 - レシピのフィルタで `and: [...]` を使って条件を重ねられるようになりました。
+- ゲーム内エディタの行動の選択肢に、組み込みの41種類がすべて出るようになりました。以前は5種類と、ほかのノードで使っている行動しか出ませんでした。
 - 種類を指定しないアイテムのロックは、拾うのを止めなくなりました。使う・装備する・攻撃や採掘に使うのを止めます。種類を指定しないブロックのロックは、今までどおり置くのだけを止めます。
 
 ## [0.2.2] - 2026-12-11
