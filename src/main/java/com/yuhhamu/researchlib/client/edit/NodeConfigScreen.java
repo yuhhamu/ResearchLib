@@ -108,9 +108,6 @@ public final class NodeConfigScreen extends EditChildScreen {
     }
 
     /** §88: the five Tier1 action ids (§14.4); everything else comes from the nodes or is typed in. */
-    private static final List<String> BUILTIN_ACTIONS = List.of(
-            "research_lib:nether_portal_creation", "research_lib:animal_breeding", "research_lib:crop_planting",
-            "research_lib:crop_harvest", "research_lib:bonemeal_use");
     private static final String ANY = "*";
 
     private record Label(int x, int y, Component text) {
@@ -1044,7 +1041,8 @@ public final class NodeConfigScreen extends EditChildScreen {
      * and anything typed into the search box (a Tier2/KubeJS action id need not be known here). */
     private void openActionPicker() {
         syncBoxes();
-        Set<String> ids = new LinkedHashSet<>(BUILTIN_ACTIONS);
+        Set<String> ids = new LinkedHashSet<>();
+        com.yuhhamu.researchlib.core.lock.BuiltinActions.ids().forEach(id -> ids.add(id.toString()));
         for (ResourceLocation id : EditSession.ids()) {
             JsonObject other = EditSession.copyOf(id);
             if (other != null && other.has("locks") && other.get("locks").isJsonArray()) {
