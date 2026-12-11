@@ -138,6 +138,8 @@ public final class NodeConfigScreen extends EditChildScreen {
     private final List<String> packs = new ArrayList<>();
     private final List<String> elementItems = new ArrayList<>();
     private final List<String> elementBlocks = new ArrayList<>();
+    private final Map<String, JsonArray> elementItemKinds = new HashMap<>();
+    private final Map<String, JsonArray> elementBlockKinds = new HashMap<>();
     private final List<String> recipeLocks = new ArrayList<>();
     private final List<String> actionLocks = new ArrayList<>();
     private final List<Brewing> brewingLocks = new ArrayList<>();
@@ -226,6 +228,8 @@ public final class NodeConfigScreen extends EditChildScreen {
                 } else if (type.equals("research_lib:element")) {
                     elementItems.addAll(strings(lock, "items"));
                     elementBlocks.addAll(strings(lock, "blocks"));
+                    keepKinds(lock, "items", "item", elementItems, elementItemKinds);
+                    keepKinds(lock, "blocks", "block", elementBlocks, elementBlockKinds);
                     elementHideFromJei |= lock.has("hide_from_jei") && lock.get("hide_from_jei").getAsBoolean();
                 } else if (type.equals("research_lib:action") && lock.has("action")) {
                     actionLocks.add(str(lock, "action", ""));
@@ -333,10 +337,10 @@ public final class NodeConfigScreen extends EditChildScreen {
             JsonObject lock = new JsonObject();
             lock.addProperty("type", "research_lib:element");
             if (!elementItems.isEmpty()) {
-                lock.add("items", toArray(elementItems));
+                lock.add("items", withKinds(elementItems, "item", elementItemKinds));
             }
             if (!elementBlocks.isEmpty()) {
-                lock.add("blocks", toArray(elementBlocks));
+                lock.add("blocks", withKinds(elementBlocks, "block", elementBlockKinds));
             }
             if (elementHideFromJei) {
                 lock.addProperty("hide_from_jei", true);
@@ -1615,6 +1619,37 @@ public final class NodeConfigScreen extends EditChildScreen {
         left.sort(null);
         right.sort(null);
         return left.equals(right);
+    }
+
+    private static void keepKinds(JsonObject lock, String listKey, String selectorKey, List<String> selectors, Map<String, JsonArray> kinds) {
+        if (!lock.has(listKey) || !lock.get(listKey).isJsonArray()) {
+            return;
+        }
+        for (JsonElement el : lock.getAsJsonArray(listKey)) {
+            if (el.isJsonObject() && el.getAsJsonObject().has(selectorKey) && el.getAsJsonObject().get(selectorKey).isJsonPrimitive()) {
+                String selector = el.getAsJsonObject().get(selectorKey).getAsString();
+                selectors.add(selector);
+                if (el.getAsJsonObject().has("kinds") && el.getAsJsonObject().get("kinds").isJsonArray()) {
+                    kinds.put(selector, el.getAsJsonObject().getAsJsonArray("kinds").deepCopy());
+                }
+            }
+        }
+    }
+
+    private static JsonArray withKinds(List<String> selectors, String selectorKey, Map<String, JsonArray> kinds) {
+        JsonArray array = new JsonArray();
+        for (String selector : selectors) {
+            JsonArray k = kinds.get(selector);
+            if (k == null) {
+                array.add(selector);
+            } else {
+                JsonObject entry = new JsonObject();
+                entry.addProperty(selectorKey, selector);
+                entry.add("kinds", k.deepCopy());
+                array.add(entry);
+            }
+        }
+        return array;
     }
 
     private static JsonArray toArray(List<String> values) {

@@ -5,6 +5,7 @@ import com.yuhhamu.researchlib.core.data.ResearchNode;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -26,33 +27,31 @@ import java.util.TreeMap;
  */
 public final class ResearchElementIndex {
 
+    private static volatile Map<ItemLockKind, Set<ResourceLocation>> gatedItemsByKind = Map.of();
+    private static volatile Map<ItemLockKind, Map<ResourceLocation, List<ResourceLocation>>> itemRevealersByKind = Map.of();
     private static volatile Set<ResourceLocation> gatedItems = Set.of();
     private static volatile Map<ResourceLocation, List<ResourceLocation>> itemRevealers = Map.of();
     private static volatile Set<ResourceLocation> itemsHiddenFromJei = Set.of();
 
+    private static volatile Map<BlockLockKind, Set<ResourceLocation>> gatedBlocksByKind = Map.of();
+    private static volatile Map<BlockLockKind, Map<ResourceLocation, List<ResourceLocation>>> blockRevealersByKind = Map.of();
     private static volatile Set<ResourceLocation> gatedBlocks = Set.of();
     private static volatile Map<ResourceLocation, List<ResourceLocation>> blockRevealers = Map.of();
     private static volatile Set<ResourceLocation> blocksHiddenFromJei = Set.of();
 
-    /**
-     * §52 (2026-09-08): {@code nodeFilter} (normally "does this node's tree count as enabled for
-     * this world", see {@link LockIndices#rebuildAll}) excludes nodes of disabled research trees
-     * from the index entirely. Design doc §13.4 defines a disabled tree's nodes as "resolved as if
-     * they did not exist"; before this change their {@code locks} still gated content that no
-     * enabled node could ever reveal (e.g. a debug-tree-only world would have had every
-     * {@code vanilla_progress} recipe permanently locked once the §52 codec fix made those locks
-     * actually load).
-     */
     public static void rebuild(java.util.function.Predicate<ResourceLocation> nodeFilter) {
+        Map<ItemLockKind, Set<ResourceLocation>> nextGatedItemsByKind = new EnumMap<>(ItemLockKind.class);
+        Map<ItemLockKind, Map<ResourceLocation, List<ResourceLocation>>> nextItemRevealersByKind = new EnumMap<>(ItemLockKind.class);
         Set<ResourceLocation> nextGatedItems = new HashSet<>();
         Map<ResourceLocation, List<ResourceLocation>> nextItemRevealers = new HashMap<>();
         Set<ResourceLocation> nextItemsHidden = new HashSet<>();
 
+        Map<BlockLockKind, Set<ResourceLocation>> nextGatedBlocksByKind = new EnumMap<>(BlockLockKind.class);
+        Map<BlockLockKind, Map<ResourceLocation, List<ResourceLocation>>> nextBlockRevealersByKind = new EnumMap<>(BlockLockKind.class);
         Set<ResourceLocation> nextGatedBlocks = new HashSet<>();
         Map<ResourceLocation, List<ResourceLocation>> nextBlockRevealers = new HashMap<>();
         Set<ResourceLocation> nextBlocksHidden = new HashSet<>();
 
-        // TreeMap for deterministic node iteration order, matching ResearchRecipeIndex (§14.6).
         Map<ResourceLocation, ResearchNode> sortedNodes = new TreeMap<>(ResearchDataManager.nodes());
 
         for (Map.Entry<ResourceLocation, ResearchNode> entry : sortedNodes.entrySet()) {
@@ -64,8 +63,16 @@ public final class ResearchElementIndex {
 
             for (LockTarget lock : node.locks()) {
                 if (lock instanceof ElementLockTarget elementLock) {
-                    nextGatedItems.addAll(elementLock.items());
-                    nextGatedBlocks.addAll(elementLock.blocks());
+                    for (ItemLockKind kind : ItemLockKind.values()) {
+                        List<ResourceLocation> ids = elementLock.items(kind);
+                        nextGatedItemsByKind.computeIfAbsent(kind, k -> new HashSet<>()).addAll(ids);
+                        nextGatedItems.addAll(ids);
+                    }
+                    for (BlockLockKind kind : BlockLockKind.values()) {
+                        List<ResourceLocation> ids = elementLock.blocks(kind);
+                        nextGatedBlocksByKind.computeIfAbsent(kind, k -> new HashSet<>()).addAll(ids);
+                        nextGatedBlocks.addAll(ids);
+                    }
                     if (elementLock.hideFromJei()) {
                         nextItemsHidden.addAll(elementLock.items());
                         nextBlocksHidden.addAll(elementLock.blocks());
@@ -75,23 +82,52 @@ public final class ResearchElementIndex {
 
             for (LockTarget reveal : node.effectiveReveals()) {
                 if (reveal instanceof ElementLockTarget elementLock) {
-                    for (ResourceLocation itemId : elementLock.items()) {
-                        nextItemRevealers.computeIfAbsent(itemId, id -> new ArrayList<>()).add(nodeId);
+                    for (ItemLockKind kind : ItemLockKind.values()) {
+                        for (ResourceLocation itemId : elementLock.items(kind)) {
+                            addRevealer(nextItemRevealersByKind.computeIfAbsent(kind, k -> new HashMap<>()), itemId, nodeId);
+                            addRevealer(nextItemRevealers, itemId, nodeId);
+                        }
                     }
-                    for (ResourceLocation blockId : elementLock.blocks()) {
-                        nextBlockRevealers.computeIfAbsent(blockId, id -> new ArrayList<>()).add(nodeId);
+                    for (BlockLockKind kind : BlockLockKind.values()) {
+                        for (ResourceLocation blockId : elementLock.blocks(kind)) {
+                            addRevealer(nextBlockRevealersByKind.computeIfAbsent(kind, k -> new HashMap<>()), blockId, nodeId);
+                            addRevealer(nextBlockRevealers, blockId, nodeId);
+                        }
                     }
                 }
             }
         }
 
+        gatedItemsByKind = freezeSets(nextGatedItemsByKind);
+        itemRevealersByKind = freezeByKind(nextItemRevealersByKind);
         gatedItems = Set.copyOf(nextGatedItems);
         itemRevealers = freeze(nextItemRevealers);
         itemsHiddenFromJei = Set.copyOf(nextItemsHidden);
 
+        gatedBlocksByKind = freezeSets(nextGatedBlocksByKind);
+        blockRevealersByKind = freezeByKind(nextBlockRevealersByKind);
         gatedBlocks = Set.copyOf(nextGatedBlocks);
         blockRevealers = freeze(nextBlockRevealers);
         blocksHiddenFromJei = Set.copyOf(nextBlocksHidden);
+    }
+
+    private static void addRevealer(Map<ResourceLocation, List<ResourceLocation>> map, ResourceLocation id, ResourceLocation nodeId) {
+        List<ResourceLocation> list = map.computeIfAbsent(id, key -> new ArrayList<>());
+        if (!list.contains(nodeId)) {
+            list.add(nodeId);
+        }
+    }
+
+    private static <K> Map<K, Set<ResourceLocation>> freezeSets(Map<K, Set<ResourceLocation>> source) {
+        Map<K, Set<ResourceLocation>> frozen = new HashMap<>();
+        source.forEach((kind, ids) -> frozen.put(kind, Set.copyOf(ids)));
+        return Map.copyOf(frozen);
+    }
+
+    private static <K> Map<K, Map<ResourceLocation, List<ResourceLocation>>> freezeByKind(Map<K, Map<ResourceLocation, List<ResourceLocation>>> source) {
+        Map<K, Map<ResourceLocation, List<ResourceLocation>>> frozen = new HashMap<>();
+        source.forEach((kind, map) -> frozen.put(kind, freeze(map)));
+        return Map.copyOf(frozen);
     }
 
     private static Map<ResourceLocation, List<ResourceLocation>> freeze(Map<ResourceLocation, List<ResourceLocation>> source) {
@@ -102,7 +138,6 @@ public final class ResearchElementIndex {
         return Map.copyOf(frozen);
     }
 
-    /** §28.4: every item id gated by at least one node's {@code locks} (lock-status debug tool enumeration). */
     public static Set<ResourceLocation> gatedItemIds() {
         return gatedItems;
     }
@@ -111,8 +146,16 @@ public final class ResearchElementIndex {
         return gatedItems.contains(itemId);
     }
 
+    public static boolean isItemGated(ItemLockKind kind, ResourceLocation itemId) {
+        return gatedItemsByKind.getOrDefault(kind, Set.of()).contains(itemId);
+    }
+
     public static List<ResourceLocation> itemRevealersFor(ResourceLocation itemId) {
         return itemRevealers.getOrDefault(itemId, List.of());
+    }
+
+    public static List<ResourceLocation> itemRevealersFor(ItemLockKind kind, ResourceLocation itemId) {
+        return itemRevealersByKind.getOrDefault(kind, Map.of()).getOrDefault(itemId, List.of());
     }
 
     public static boolean isItemHiddenFromJei(ResourceLocation itemId) {
@@ -123,7 +166,6 @@ public final class ResearchElementIndex {
         return itemsHiddenFromJei;
     }
 
-    /** §28.4: every block id gated by at least one node's {@code locks} (lock-status debug tool enumeration). */
     public static Set<ResourceLocation> gatedBlockIds() {
         return gatedBlocks;
     }
@@ -132,8 +174,16 @@ public final class ResearchElementIndex {
         return gatedBlocks.contains(blockId);
     }
 
+    public static boolean isBlockGated(BlockLockKind kind, ResourceLocation blockId) {
+        return gatedBlocksByKind.getOrDefault(kind, Set.of()).contains(blockId);
+    }
+
     public static List<ResourceLocation> blockRevealersFor(ResourceLocation blockId) {
         return blockRevealers.getOrDefault(blockId, List.of());
+    }
+
+    public static List<ResourceLocation> blockRevealersFor(BlockLockKind kind, ResourceLocation blockId) {
+        return blockRevealersByKind.getOrDefault(kind, Map.of()).getOrDefault(blockId, List.of());
     }
 
     public static boolean isBlockHiddenFromJei(ResourceLocation blockId) {

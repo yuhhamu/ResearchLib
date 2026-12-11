@@ -52,6 +52,8 @@ public final class ResearchLibTypings {
 
     private static final String ITEM = s("ItemSelector");
     private static final String BLOCK = s("BlockSelector");
+    private static final String ITEM_KIND = s("ItemLockKind");
+    private static final String BLOCK_KIND = s("BlockLockKind");
     private static final String RECIPE = s("RecipeFilter");
     private static final String ACTION = s("Action");
     private static final String PACK = s("Pack");
@@ -95,9 +97,13 @@ public final class ResearchLibTypings {
                     m("lockRecipes", p("filters", RECIPE)),
                     m("lockRecipe", p("filter", RECIPE)),
                     m("lockItems", p("items", orList(ITEM))),
+                    m("lockItems", p("items", orList(ITEM)), p("kinds", orList(ITEM_KIND))),
                     m("lockItem", p("item", ITEM)),
+                    m("lockItem", p("item", ITEM), p("kinds", orList(ITEM_KIND))),
                     m("lockBlocks", p("blocks", orList(BLOCK))),
+                    m("lockBlocks", p("blocks", orList(BLOCK)), p("kinds", orList(BLOCK_KIND))),
                     m("lockBlock", p("block", BLOCK)),
+                    m("lockBlock", p("block", BLOCK), p("kinds", orList(BLOCK_KIND))),
                     m("lockActions", p("actions", orList(ACTION))),
                     m("lockAction", p("action", ACTION)),
                     m("lockBrewing", p("ingredient", ITEM)),
@@ -142,8 +148,11 @@ public final class ResearchLibTypings {
                 + "group?: string, "
                 + "not?: " + RECIPE + ", "
                 + "or?: " + RECIPE + "[], "
+                + "and?: " + RECIPE + "[], "
                 + "lock_group?: " + s("RecipeLockGroup")
                 + "}");
+        out.put("ResearchLibItemLockKind", "\"use\" | \"pickup\" | \"equip\" | \"tool\"");
+        out.put("ResearchLibBlockLockKind", "\"place\" | \"break\" | \"use\"");
         out.put("ResearchLibRecipeFilter",
                 "Special.RecipeId | \"*\" | " + s("RecipeFilterObject") + " | " + RECIPE + "[] | " + ANY_STRING);
         out.put("ResearchLibRecipeType", literals(BuiltInRegistries.RECIPE_TYPE.keySet()));

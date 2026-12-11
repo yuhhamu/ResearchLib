@@ -96,7 +96,7 @@ Locks the blast furnace until researched: 5 primitive packs, 10 seconds each.
 
 ### Picking recipes, items and blocks (KubeJS style)
 
-- **Recipes**: an id, a regex (`'/_stairs$/'`), or a filter: `output`, `input`, `type`, `mod`, `id`, `group`, `not`. All keys in an object must match; a list matches any. `{ type: '...' }` locks a whole machine.
+- **Recipes**: an id, a regex (`'/_stairs$/'`), or a filter: `output`, `input`, `type`, `mod`, `id`, `group`, `not`, `or`, `and`. All keys in an object must match; a list matches any. `and: [...]` combines filters, e.g. `{ and: [{ output: '#minecraft:planks' }, { not: { output: 'minecraft:oak_planks' } }] }`. `{ type: '...' }` locks a whole machine.
 - **Items and blocks**: `'minecraft:stone'`, `'#forge:ingots'`, `'@create'`, `'/_ore$/'`.
 
 ### Node reference
@@ -109,7 +109,9 @@ Locks the blast furnace until researched: 5 primitive packs, 10 seconds each.
 | `.cost(packs, seconds, times)` | `cost: { packs, seconds, times }` | packs are used together, one set per cycle |
 | `.trigger(type, target)` | `trigger: { type, item/block/entity/dimension }` | `craft_item` `pickup_item` `smelt_item` `mine_block` `place_block` `kill_entity` `enter_dimension` |
 | `.levels({...})` | `levels` | levelled / infinite research |
-| `.lockRecipes(...)` `.lockItems(...)` `.lockBlocks(...)` | `locks: { recipes, items, blocks }` | |
+| `.lockRecipes(...)` | `locks: { recipes }` | |
+| `.lockItems(items, kinds?)` | `locks: { items: ['id', { item, kinds }] }` | kinds: `use` (right-click), `pickup`, `equip` (armor, shield), `tool` (attack, mining). Default: all but `pickup` |
+| `.lockBlocks(blocks, kinds?)` | `locks: { blocks: ['id', { block, kinds }] }` | kinds: `place`, `break`, `use` (open, operate). Default: `place` |
 | `.hideFromJei()` | `locks: { hide_from_jei: true }` | hide the locked items/blocks in JEI |
 | `.lockActions(ids)` | `locks: { actions }` | e.g. `research_lib:elytra_flight` |
 | `.lockBrewing(ingredient, input, output)` | `locks: { brewing: [{ ingredient, input, output }] }` | |
@@ -259,7 +261,7 @@ ResearchLibEvents.fireEvent('beds_done', event => {
 
 ### レシピ・アイテム・ブロックの指定(KubeJS と同じ書き方)
 
-- **レシピ**: ID、正規表現(`'/_stairs$/'`)、またはフィルタ(`output`・`input`・`type`・`mod`・`id`・`group`・`not`)。オブジェクトはすべて一致、リストはどれか一致。`{ type: '...' }` は機械1種類の全レシピ。
+- **レシピ**: ID、正規表現(`'/_stairs$/'`)、またはフィルタ(`output`・`input`・`type`・`mod`・`id`・`group`・`not`・`or`・`and`)。オブジェクトはすべて一致、リストはどれか一致。`and: [...]` で条件を重ねられます(例: `{ and: [{ output: '#minecraft:planks' }, { not: { output: 'minecraft:oak_planks' } }] }`)。`{ type: '...' }` は機械1種類の全レシピ。
 - **アイテム・ブロック**: `'minecraft:stone'`、`'#forge:ingots'`、`'@create'`、`'/_ore$/'`。
 
 ### ノードの項目
@@ -272,7 +274,9 @@ ResearchLibEvents.fireEvent('beds_done', event => {
 | `.cost(パック, 秒, 回数)` | `cost: { packs, seconds, times }` | パックは1回ごとに1組ずつ同時に使う |
 | `.trigger(種類, 対象)` | `trigger: { type, item/block/entity/dimension }` | `craft_item` `pickup_item` `smelt_item` `mine_block` `place_block` `kill_entity` `enter_dimension` |
 | `.levels({...})` | `levels` | レベル制・無限研究 |
-| `.lockRecipes(...)` `.lockItems(...)` `.lockBlocks(...)` | `locks: { recipes, items, blocks }` | |
+| `.lockRecipes(...)` | `locks: { recipes }` | |
+| `.lockItems(アイテム, 種類?)` | `locks: { items: ['ID', { item, kinds }] }` | 種類: `use`(右クリック)・`pickup`(拾う)・`equip`(防具・盾)・`tool`(攻撃・採掘)。省略時は `pickup` 以外すべて |
+| `.lockBlocks(ブロック, 種類?)` | `locks: { blocks: ['ID', { block, kinds }] }` | 種類: `place`(置く)・`break`(壊す)・`use`(開く・操作)。省略時は `place` |
 | `.hideFromJei()` | `locks: { hide_from_jei: true }` | ロック中のアイテム・ブロックを JEI から隠す |
 | `.lockActions(ID)` | `locks: { actions }` | 例: `research_lib:elytra_flight` |
 | `.lockBrewing(材料, 元, 結果)` | `locks: { brewing: [{ ingredient, input, output }] }` | |

@@ -30,7 +30,7 @@ import java.util.function.BiPredicate;
  *   <li>an object - every key must match: {@code id}, {@code type} (recipe type, e.g.
  *       {@code "minecraft:smelting"}), {@code mod} (namespace of the recipe id), {@code output} /
  *       {@code input} (item selectors, see {@link ItemSpec}), {@code group} (recipe book group),
- *       {@code not} (a nested filter), {@code or} (a list of filters). ResearchLib adds
+ *       {@code not} (a nested filter), {@code or} (a list of filters, any), {@code and} (a list of filters, all). ResearchLib adds
  *       {@code lock_group} (a {@code research_lib:recipe_lock_group} id)</li>
  *   <li>an array: any of the filters</li>
  * </ul>
@@ -163,6 +163,17 @@ public final class RecipeFilter {
                     all.add((r, a) -> !c.test.test(r, a));
                 }
                 case "or" -> all.add(compile(v.isJsonArray() ? v : wrap(v)).test);
+                case "and" -> {
+                    JsonArray parts = v.isJsonArray() ? v.getAsJsonArray() : wrap(v);
+                    if (parts.isEmpty()) {
+                        throw new IllegalArgumentException("'and' needs at least one filter");
+                    }
+                    List<BiPredicate<Recipe<?>, RegistryAccess>> every = new ArrayList<>();
+                    for (JsonElement part : parts) {
+                        every.add(compile(part).test);
+                    }
+                    all.add((r, a) -> every.stream().allMatch(p -> p.test(r, a)));
+                }
                 case "lock_group" -> {
                     ResourceLocation groupId = id(v, "lock_group");
                     RecipeLockGroup group = ResearchDataManager.recipeLockGroups().get(groupId);
@@ -176,7 +187,7 @@ public final class RecipeFilter {
                     }
                 }
                 default -> throw new IllegalArgumentException("unknown key '" + key
-                        + "' (use id, type, mod, group, output, input, not, or, lock_group)");
+                        + "' (use id, type, mod, group, output, input, not, or, and, lock_group)");
             }
         }
         return new Compiled((r, a) -> all.stream().allMatch(p -> p.test(r, a)), ids);

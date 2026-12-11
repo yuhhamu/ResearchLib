@@ -8,10 +8,18 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
@@ -58,7 +66,7 @@ public final class ElementLockEventHandler {
     /**
      * §81 (2026-10-31): {@link EntityItemPickupEvent} をキャンセルしてもアイテムは地面に残るので、
      * {@code ItemEntity#playerTouch} が接触中<b>毎tick</b>発火する。そのためアクションバーの
-     * メッセージが点滅し続け、進捗ストア参照({@link #isLockedForPlayer})も毎tick走っていた。
+     * メッセージが点滅し続け、進捗ストア参照({@link #isItemLocked})も毎tick走っていた。
      * (プレイヤー, アイテムID)ごとにこのクールダウンを置き、直近にロックと判定した組み合わせは
      * 進捗を引き直さずそのままキャンセルし、メッセージも出さない。
      *
@@ -88,7 +96,7 @@ public final class ElementLockEventHandler {
             event.setCanceled(true);
             return;
         }
-        if (isLockedForPlayer(player, itemId, true)) {
+        if (isItemLocked(player, itemId, ItemLockKind.PICKUP)) {
             event.setCanceled(true);
             markPickupBlocked(player, itemId);
             player.displayClientMessage(Component.translatable("research_lib.element.locked_item"), true);
@@ -134,7 +142,7 @@ public final class ElementLockEventHandler {
         if (blockId == null) {
             return;
         }
-        if (isLockedForPlayer(player, blockId, false)) {
+        if (isBlockLocked(player, blockId, BlockLockKind.PLACE)) {
             event.setCanceled(true);
             player.displayClientMessage(Component.translatable("research_lib.element.locked_block"), true);
         }
@@ -149,21 +157,147 @@ public final class ElementLockEventHandler {
         if (!(rawPlayer instanceof ServerPlayer player)) {
             return;
         }
-        Item item = event.getItemStack().getItem();
-        ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(item);
+        ItemStack stack = event.getItemStack();
+        ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
         if (itemId == null) {
             return;
         }
-        if (isLockedForPlayer(player, itemId, true)) {
+        if (isItemLocked(player, itemId, ItemLockKind.USE)) {
             event.setCanceled(true);
+            player.displayClientMessage(Component.translatable("research_lib.element.locked_item"), true);
+        } else if (Mob.getEquipmentSlotForItem(stack).getType() == EquipmentSlot.Type.ARMOR
+                && isItemLocked(player, itemId, ItemLockKind.EQUIP)) {
+            event.setCanceled(true);
+            player.displayClientMessage(Component.translatable("research_lib.element.locked_equip"), true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (!ResearchLibServerConfig.enableElementLock()) {
+            return;
+        }
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        boolean mainHand = event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND;
+        ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(event.getLevel().getBlockState(event.getPos()).getBlock());
+        if (blockId != null && isBlockLocked(player, blockId, BlockLockKind.USE)) {
+            event.setUseBlock(Event.Result.DENY);
+            if (mainHand) {
+                player.displayClientMessage(Component.translatable("research_lib.element.locked_block_use"), true);
+            }
+        }
+        ItemStack stack = event.getItemStack();
+        if (stack.isEmpty() || stack.getItem() instanceof BlockItem) {
+            return;
+        }
+        ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (itemId != null && isItemLocked(player, itemId, ItemLockKind.USE)) {
+            event.setUseItem(Event.Result.DENY);
             player.displayClientMessage(Component.translatable("research_lib.element.locked_item"), true);
         }
     }
 
-    private static boolean isLockedForPlayer(ServerPlayer player, ResourceLocation id, boolean isItem) {
+    @SubscribeEvent
+    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+        if (!ResearchLibServerConfig.enableElementLock()) {
+            return;
+        }
+        if (!(event.getPlayer() instanceof ServerPlayer player)) {
+            return;
+        }
+        BlockState state = event.getState();
+        ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(state.getBlock());
+        if (blockId != null && isBlockLocked(player, blockId, BlockLockKind.BREAK)) {
+            event.setCanceled(true);
+            player.displayClientMessage(Component.translatable("research_lib.element.locked_block_break"), true);
+            return;
+        }
+        ItemStack tool = player.getMainHandItem();
+        if (isToolFor(tool, state) && isItemLocked(player, ForgeRegistries.ITEMS.getKey(tool.getItem()), ItemLockKind.TOOL)) {
+            event.setCanceled(true);
+            player.displayClientMessage(Component.translatable("research_lib.element.locked_tool"), true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onAttackEntity(AttackEntityEvent event) {
+        if (!ResearchLibServerConfig.enableElementLock()) {
+            return;
+        }
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        ItemStack weapon = player.getMainHandItem();
+        if (isWeapon(weapon) && isItemLocked(player, ForgeRegistries.ITEMS.getKey(weapon.getItem()), ItemLockKind.TOOL)) {
+            event.setCanceled(true);
+            player.displayClientMessage(Component.translatable("research_lib.element.locked_tool"), true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)
+                || player.tickCount % EQUIP_CHECK_INTERVAL_TICKS != 0
+                || !ResearchLibServerConfig.enableElementLock()) {
+            return;
+        }
+        boolean moved = false;
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (slot.getType() == EquipmentSlot.Type.HAND && slot != EquipmentSlot.OFFHAND) {
+                continue;
+            }
+            ItemStack stack = player.getItemBySlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            if (slot == EquipmentSlot.OFFHAND && Mob.getEquipmentSlotForItem(stack) != EquipmentSlot.OFFHAND) {
+                continue;
+            }
+            ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
+            if (itemId == null || !ResearchElementIndex.isItemGated(ItemLockKind.EQUIP, itemId)
+                    || !isItemLocked(player, itemId, ItemLockKind.EQUIP)) {
+                continue;
+            }
+            player.setItemSlot(slot, ItemStack.EMPTY);
+            if (!player.getInventory().add(stack)) {
+                player.drop(stack, false);
+            }
+            moved = true;
+        }
+        if (moved) {
+            player.displayClientMessage(Component.translatable("research_lib.element.locked_equip"), true);
+        }
+    }
+
+    private static final int EQUIP_CHECK_INTERVAL_TICKS = 10;
+
+    private static boolean isWeapon(ItemStack stack) {
+        return !stack.isEmpty()
+                && stack.getAttributeModifiers(EquipmentSlot.MAINHAND).containsKey(Attributes.ATTACK_DAMAGE);
+    }
+
+    private static boolean isToolFor(ItemStack stack, BlockState state) {
+        return !stack.isEmpty() && (stack.getDestroySpeed(state) > 1.0F || stack.isCorrectToolForDrops(state));
+    }
+
+    private static boolean isItemLocked(ServerPlayer player, ResourceLocation itemId, ItemLockKind kind) {
+        if (itemId == null || !ResearchElementIndex.isItemGated(kind, itemId)) {
+            return false;
+        }
         ServerLevel overworld = player.getServer().overworld();
         UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
-        return isItem ? ElementLockSupport.isItemLocked(overworld, scopeKey, id) : ElementLockSupport.isBlockLocked(overworld, scopeKey, id);
+        return ElementLockSupport.isItemLocked(overworld, scopeKey, itemId, kind);
+    }
+
+    private static boolean isBlockLocked(ServerPlayer player, ResourceLocation blockId, BlockLockKind kind) {
+        if (!ResearchElementIndex.isBlockGated(kind, blockId)) {
+            return false;
+        }
+        ServerLevel overworld = player.getServer().overworld();
+        UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
+        return ElementLockSupport.isBlockLocked(overworld, scopeKey, blockId, kind);
     }
 
     private ElementLockEventHandler() {

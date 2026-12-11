@@ -167,10 +167,22 @@ public class NodeBuilderJS {
         return lockRecipes(filter);
     }
 
-    /** Items that cannot be picked up or used until this research is done. */
-    @Info(value = "Items that cannot be picked up or used until this research is done: 'minecraft:stone', '#forge:ingots', '@create', '/regex/'.", params = {@Param(name = "items", value = "One selector or a list")})
+    /** Items that cannot be used until this research is done (use, equip, tool; pickup only when asked). */
+    @Info(value = "Items that cannot be used until this research is done: 'minecraft:stone', '#forge:ingots', '@create', '/regex/'. Without kinds this locks use, equip and tool, not pickup.", params = {@Param(name = "items", value = "One selector or a list")})
     public NodeBuilderJS lockItems(Object items) {
         Json.array(items).forEach(Json.arrayIn(locks(), "items")::add);
+        return this;
+    }
+
+    @Info(value = "Items locked only for the given kinds: 'use' (right-click), 'pickup', 'equip' (armor, shield), 'tool' (attack, mining).", params = {@Param(name = "items", value = "One selector or a list"), @Param(name = "kinds", value = "One kind or a list")})
+    public NodeBuilderJS lockItems(Object items, Object kinds) {
+        JsonArray kindList = Json.array(kinds);
+        for (JsonElement item : Json.array(items)) {
+            JsonObject entry = new JsonObject();
+            entry.add("item", item);
+            entry.add("kinds", kindList.deepCopy());
+            Json.arrayIn(locks(), "items").add(entry);
+        }
         return this;
     }
 
@@ -179,16 +191,38 @@ public class NodeBuilderJS {
         return lockItems(item);
     }
 
-    /** Blocks that cannot be placed until this research is done. */
-    @Info(value = "Blocks that cannot be placed until this research is done: 'minecraft:stone', '#minecraft:logs', '@create', '/regex/'.", params = {@Param(name = "blocks", value = "One selector or a list")})
+    @Info("One item selector, locked only for the given kinds (see lockItems).")
+    public NodeBuilderJS lockItem(Object item, Object kinds) {
+        return lockItems(item, kinds);
+    }
+
+    /** Blocks that cannot be placed until this research is done (place; break and use only when asked). */
+    @Info(value = "Blocks that cannot be placed until this research is done: 'minecraft:stone', '#minecraft:logs', '@create', '/regex/'. Without kinds this locks placing only.", params = {@Param(name = "blocks", value = "One selector or a list")})
     public NodeBuilderJS lockBlocks(Object blocks) {
         Json.array(blocks).forEach(Json.arrayIn(locks(), "blocks")::add);
+        return this;
+    }
+
+    @Info(value = "Blocks locked only for the given kinds: 'place', 'break', 'use' (right-click to open or operate).", params = {@Param(name = "blocks", value = "One selector or a list"), @Param(name = "kinds", value = "One kind or a list")})
+    public NodeBuilderJS lockBlocks(Object blocks, Object kinds) {
+        JsonArray kindList = Json.array(kinds);
+        for (JsonElement block : Json.array(blocks)) {
+            JsonObject entry = new JsonObject();
+            entry.add("block", block);
+            entry.add("kinds", kindList.deepCopy());
+            Json.arrayIn(locks(), "blocks").add(entry);
+        }
         return this;
     }
 
     @Info("One block selector (see lockBlocks).")
     public NodeBuilderJS lockBlock(Object block) {
         return lockBlocks(block);
+    }
+
+    @Info("One block selector, locked only for the given kinds (see lockBlocks).")
+    public NodeBuilderJS lockBlock(Object block, Object kinds) {
+        return lockBlocks(block, kinds);
     }
 
     /** Also hide this node's locked items and blocks from JEI. */

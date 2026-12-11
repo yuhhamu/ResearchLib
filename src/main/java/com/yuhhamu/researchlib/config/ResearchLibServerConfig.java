@@ -83,7 +83,7 @@ public final class ResearchLibServerConfig {
                 .define("enable_ae2_crafting_terminal_lock", true);
 
         ENABLE_ELEMENT_LOCK = builder
-                .comment("Item and block locks (research_lib:element): stop picking up and using locked items and placing locked blocks.")
+                .comment("Item and block locks (research_lib:element): using, picking up, equipping or attacking and mining with locked items, and placing, breaking or using locked blocks - each as the node asks.")
                 .define("enable_element_lock", true);
 
         ENABLE_ACTION_LOCK = builder

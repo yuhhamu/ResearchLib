@@ -21,14 +21,38 @@ public final class ElementLockSupport {
         if (!ResearchElementIndex.isItemGated(itemId)) {
             return false;
         }
-        return !anyRevealerUnlocked(overworld, scopeKey, ResearchElementIndex.itemRevealersFor(itemId));
+        for (ItemLockKind kind : ItemLockKind.values()) {
+            if (isItemLocked(overworld, scopeKey, itemId, kind)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean isItemLocked(ServerLevel overworld, UUID scopeKey, ResourceLocation itemId, ItemLockKind kind) {
+        if (!ResearchElementIndex.isItemGated(kind, itemId)) {
+            return false;
+        }
+        return !anyRevealerUnlocked(overworld, scopeKey, ResearchElementIndex.itemRevealersFor(kind, itemId));
     }
 
     public static boolean isBlockLocked(ServerLevel overworld, UUID scopeKey, ResourceLocation blockId) {
         if (!ResearchElementIndex.isBlockGated(blockId)) {
             return false;
         }
-        return !anyRevealerUnlocked(overworld, scopeKey, ResearchElementIndex.blockRevealersFor(blockId));
+        for (BlockLockKind kind : BlockLockKind.values()) {
+            if (isBlockLocked(overworld, scopeKey, blockId, kind)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean isBlockLocked(ServerLevel overworld, UUID scopeKey, ResourceLocation blockId, BlockLockKind kind) {
+        if (!ResearchElementIndex.isBlockGated(kind, blockId)) {
+            return false;
+        }
+        return !anyRevealerUnlocked(overworld, scopeKey, ResearchElementIndex.blockRevealersFor(kind, blockId));
     }
 
     private static boolean anyRevealerUnlocked(ServerLevel overworld, UUID scopeKey, List<ResourceLocation> revealers) {
