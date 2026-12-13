@@ -14,8 +14,6 @@ A **library**: no research tree is included. Add trees with datapacks, KubeJS or
 
 ## Supported mods
 
-Recipe locks work in:
-
 - **Minecraft**: crafting table, furnaces, campfire, smithing table, stonecutter, brewing stand
 - **[Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2)**: autocrafting, Inscriber, Charger and more
 - **[Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau)**: Imbuement Chamber, Enchanting Apparatus, Scribe's Table
@@ -134,8 +132,6 @@ Factorio のような研究を追加します。サイエンスパックで研�
 **ライブラリ**です。研究ツリーは同梱していません。データパック・KubeJS・他MODで追加します。ツリーが無ければ何もロックされません。
 
 ## 対応している Mod
-
-レシピのロックが効く場所:
 
 - **Minecraft**: 作業台、かまど類、焚き火、鍛冶台、石切台、醸造台
 - **[Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2)**: 自動クラフト、インスクライバー、チャージャーなど
