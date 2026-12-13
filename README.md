@@ -1,30 +1,58 @@
-# ResearchLib (Forge 1.20.1)
+# ResearchLib
 
-Factorio 型の研究(テクノロジーツリー+サイエンスパック)を Minecraft に追加するライブラリMOD。
-研究ツリーは同梱しない。データパック・KubeJS・他MODで定義する。
+Factorio-style research for Minecraft Forge 1.20.1: put science packs into a lab, finish research, unlock recipes, items and actions.
 
-- mod_id: `research_lib` / package: `com.yuhhamu.researchlib` / License: MIT
-- 必須依存: [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere)(`libs/whoputitthere-0.1.0.jar` を compileOnly で参照)
-- 任意連携: JEI 15.x、FTB Teams 2001.x、KubeJS 2001.x、AE2 15.x、ProbeJS 6.x/7.x(補完のみ)
-- 対応予定: Mekanism(機械と QIO のレシピロック、設計書 §12.8・§16.1 項目4、実装保留中)。対応 Mod の一覧は `CURSEFORGE.md` の「Supported mods」
-- 設計書: Claude Project「MCMod開発」の `claude/ResearchLib-design.md`
+A **library**: no research tree is included. Add trees with datapacks, KubeJS or other mods.
 
-## 書式
+- Download: [CurseForge](https://www.curseforge.com/minecraft/mc-mods/researchlib)
+- Requires [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere)
+- Report issues: [GitHub Issues](https://github.com/yuhhamu/ResearchLib/issues) or the CurseForge comments
 
-研究ツリーとノードは KubeJS(`ResearchLibEvents.define`)かデータパックの JSON で書く。JSON の形は
-`core/spec/NodeFormat` が公開形式 ⇔ 内部形式(コーデックが読む形)を変換する。レシピ・アイテムの指定は
-KubeJS と同じ(`core/spec/RecipeFilter`・`ItemSpec`)。詳しくは `CURSEFORGE.md` の「Writing a tree」と設計書 §96。
-ProbeJS 用の型定義は `core/compat/probejs`(設計書 §97)。コンパイルには `libs/probejs-7.0.0-forge.jar` と
-`libs/probejs-6.0.1-forge.jar` が必要(GPLv3 のため git には入れない。Modrinth / CurseForge から取得して置く)。
+## Documentation
 
-## フォルダ
+- [Writing a research tree](docs/trees.md) — KubeJS and datapacks, picking recipes, node reference
+- [Science packs, labs and benches](docs/machines.md) — adding your own with KubeJS, GUI layout
+- [Recipe locks](docs/recipe-locks.md) — supported mods, whose research counts, server config
 
-- `src/main` — 本体。公開用 jar に入るのはここだけ。
-- `devpacks/` — jar に入れない研究ツリーのデータパック(バニラ進行ツリー・AE2 ツリー・検証用ツリー)。
-  テストワールドの `datapacks/` にコピーして使う。詳しくは `devpacks/README.md`。
-- `libs/` — コンパイル用の jar。WhoPutItThere と、Create の石臼の Mixin 用に `create-1.20.1-6.0.8.jar`(git には入れない。Modrinth から取得して置く)。
-- `examples/kubejs/` — サイエンスパック・研究所・研究台を KubeJS で追加するひな型と、横2ブロックの「大きな研究台」の見本
-  (モデル・テクスチャ付き)。Modpack の `kubejs/` にそのままコピーして使える(設計書 §105)。
+## Supported mods
 
-公開用の説明文は `CURSEFORGE.md`、プロジェクトアイコンは `logo.png`(400x400、jar には
-`research_lib_logo.png` として同梱)。
+Recipe locks work in Minecraft's workstations, [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2), [Create](https://www.curseforge.com/minecraft/mc-mods/create), [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight), [Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism) and many other mods' machines. See [Recipe locks](docs/recipe-locks.md).
+
+## Building
+
+Java 17 and Gradle 8.14 (`gradle build`). Some optional integrations compile against jars that are not in this repository. Put them in `libs/` first:
+
+- `probejs-7.0.0-forge.jar` and `probejs-6.0.1-forge.jar` ([ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs))
+- `create-1.20.1-6.0.8.jar` ([Create](https://modrinth.com/mod/create))
+
+Folders: `src/main` (the mod), `examples/kubejs` (KubeJS examples), `devpacks` (test trees, not in the jar). Developer notes in Japanese: [docs/development.md](docs/development.md).
+
+## License
+
+[MIT](LICENSE). Developed with the help of Anthropic's AI assistant Claude.
+
+---
+
+# ResearchLib(日本語)
+
+Minecraft Forge 1.20.1 に Factorio のような研究を追加します。サイエンスパックで研究し、レシピ・アイテム・行動を解禁します。
+
+**ライブラリ**です。研究ツリーは同梱していません。データパック・KubeJS・他MODで追加します。
+
+- ダウンロード: [CurseForge](https://www.curseforge.com/minecraft/mc-mods/researchlib)
+- 前提MOD: [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere)
+- 不具合の報告: [GitHub Issues](https://github.com/yuhhamu/ResearchLib/issues) か CurseForge のコメント欄
+
+## 説明書
+
+- [研究ツリーの書き方](docs/trees.ja.md) — KubeJS とデータパック、レシピの指定、ノードの項目
+- [サイエンスパック・研究所・研究台](docs/machines.ja.md) — KubeJS での追加、GUI の配置
+- [レシピのロック](docs/recipe-locks.ja.md) — 対応している Mod、だれの研究で判定するか、サーバー設定
+
+## 対応している Mod
+
+Minecraft の作業台など、[Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2)、[Create](https://www.curseforge.com/minecraft/mc-mods/create)、[Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight)、[Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism)、ほかの多くの Mod の機械でレシピのロックが効きます。詳しくは[レシピのロック](docs/recipe-locks.ja.md)。
+
+## ライセンス
+
+[MIT](LICENSE)。開発には Anthropic の AI アシスタント「Claude」を活用しています。

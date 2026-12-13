@@ -2,6 +2,7 @@ package com.yuhhamu.researchlib;
 
 import com.yuhhamu.researchlib.client.ClientSetup;
 import com.yuhhamu.researchlib.core.compat.generic.GenericMachineTrackingPack;
+import com.yuhhamu.researchlib.core.compat.mekanism.MekanismOwners;
 import com.yuhhamu.researchlib.config.ResearchLibClientConfig;
 import com.yuhhamu.researchlib.config.ResearchLibCommonConfig;
 import com.yuhhamu.researchlib.config.ResearchLibServerConfig;
@@ -21,6 +22,7 @@ import com.yuhhamu.researchlib.registry.ModMenuTypes;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
@@ -83,6 +85,9 @@ public class ResearchLib {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(NetworkHandler::register);
+        if (ModList.get().isLoaded("mekanism")) {
+            MekanismOwners.register();
+        }
     }
 
     private void onConfigLoad(ModConfigEvent event) {

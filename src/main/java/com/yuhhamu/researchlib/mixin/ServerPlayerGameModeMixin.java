@@ -25,6 +25,18 @@ public abstract class ServerPlayerGameModeMixin {
     @Inject(method = "useItemOn", at = @At("RETURN"))
     private void researchlib$exitUseOn(ServerPlayer player, Level level, ItemStack stack, InteractionHand hand,
                                        BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir) {
-        GenericCraftGate.exitPlayer();
+        GenericCraftGate.exit();
+    }
+
+    @Inject(method = "useItem", at = @At("HEAD"))
+    private void researchlib$enterUseItem(ServerPlayer player, Level level, ItemStack stack, InteractionHand hand,
+                                          CallbackInfoReturnable<InteractionResult> cir) {
+        GenericCraftGate.enterPlayerWithItem(player, stack);
+    }
+
+    @Inject(method = "useItem", at = @At("RETURN"))
+    private void researchlib$exitUseItem(ServerPlayer player, Level level, ItemStack stack, InteractionHand hand,
+                                         CallbackInfoReturnable<InteractionResult> cir) {
+        GenericCraftGate.exit();
     }
 }

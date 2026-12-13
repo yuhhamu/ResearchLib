@@ -23,7 +23,9 @@
     "BoundTickingBlockEntityMixin",
     "RecipeManagerMixin",
     "ServerPlayerGameModeMixin",
-    "ServerGamePacketListenerImplMixin"
+    "ServerGamePacketListenerImplMixin",
+    "ServerPlayerMixin",
+    "ServerLevelEntityTickMixin"
   ],
   "client": [],
   "server": [],

@@ -11,7 +11,8 @@
 - Labs and benches can have generic pack slots that take any pack the machine accepts.
 - Server scripts can change labs, benches and science packs (`event.lab`, `event.bench`, `event.sciencePack`), and the change applies on `/reload`.
 - The lab and bench GUIs can be rearranged and given a background image, and client scripts can draw on them or add hover text.
-- Recipe locks work in many other mods' machines too, such as Create's Millstone and Farmer's Delight's Cooking Pot and Cutting Board. Opt out per mod with `generic_lock_excluded_mods` in the server config.
+- Recipe locks work in Create, Farmer's Delight and Mekanism, and in many other mods' machines. Machines start as soon as the research is done, without touching their inputs. Opt out per mod with `generic_lock_excluded_mods` in the server config.
+- The guides moved to GitHub: https://github.com/yuhhamu/ResearchLib
 
 ### Changed
 
@@ -24,7 +25,8 @@
 - 研究所・研究台に、受け付けるパックならどれでも入る汎用スロットを作れるようになりました。
 - server スクリプトで研究所・研究台・サイエンスパックを変えられるようになりました(`event.lab`・`event.bench`・`event.sciencePack`)。`/reload` で反映されます。
 - 研究所・研究台の GUI の配置を変えたり背景画像を付けたりでき、client スクリプトから描き足したりホバーの説明を足したりできるようになりました。
-- Create の石臼や Farmer's Delight の調理鍋・まな板など、ほかの多くの Mod の機械でもレシピのロックが効くようになりました。Mod 単位で外すにはサーバー設定の `generic_lock_excluded_mods` を使います。
+- Create・Farmer's Delight・Mekanism と、ほかの多くの Mod の機械でレシピのロックが効くようになりました。研究が終わると、中身を触らなくても機械が動き出します。Mod 単位で外すにはサーバー設定の `generic_lock_excluded_mods` を使います。
+- 説明書を GitHub に移しました: https://github.com/yuhhamu/ResearchLib
 - 研究台の赤い警告は、その研究台が研究に必要なパックを受け付けないときに出るようになりました。以前は、複数のパックが必要な研究ならいつも出ていました。
 
 ## [0.2.3] - 2026-12-11

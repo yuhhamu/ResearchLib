@@ -113,7 +113,7 @@ public abstract class RecipeManagerMixin {
             cancellable = true)
     private <C extends Container, T extends Recipe<C>> void researchlib$getAllRecipesFor(
             RecipeType<T> type, CallbackInfoReturnable<List<T>> cir) {
-        if (!GenericCraftGate.active(type)) {
+        if (!GenericCraftGate.fullListFilterActive() || !GenericCraftGate.active(type)) {
             return;
         }
         List<T> all = cir.getReturnValue();

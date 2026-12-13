@@ -12,18 +12,32 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.TraceableEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 public final class GenericCraftGate {
 
@@ -36,6 +50,17 @@ public final class GenericCraftGate {
     private static final ThreadLocal<Object> CURRENT = new ThreadLocal<>();
     private static final ThreadLocal<Deque<Object>> SAVED = ThreadLocal.withInitial(ArrayDeque::new);
     private static final ThreadLocal<boolean[]> HIDDEN = ThreadLocal.withInitial(() -> new boolean[1]);
+    private static final ThreadLocal<int[]> FULL_LIST_FILTER = ThreadLocal.withInitial(() -> new int[1]);
+
+    private static final Map<EntityType<?>, String> ENTITY_NAMESPACES = new ConcurrentHashMap<>();
+    private static final List<Function<Entity, Optional<UUID>>> OWNER_RESOLVERS = new CopyOnWriteArrayList<>();
+
+    private record Owned(ServerLevel level, String namespace, @Nullable UUID owner) {
+    }
+
+    public static void registerOwnerResolver(Function<Entity, Optional<UUID>> resolver) {
+        OWNER_RESOLVERS.add(resolver);
+    }
 
     public static void enterMachine(BlockEntity blockEntity) {
         CURRENT.set(blockEntity);
@@ -43,17 +68,52 @@ public final class GenericCraftGate {
 
     public static void exitMachine() {
         CURRENT.remove();
+        FULL_LIST_FILTER.get()[0] = 0;
+    }
+
+    public static void beginFullListFilter() {
+        FULL_LIST_FILTER.get()[0]++;
+    }
+
+    public static void endFullListFilter() {
+        int[] depth = FULL_LIST_FILTER.get();
+        depth[0] = Math.max(0, depth[0] - 1);
+    }
+
+    public static boolean fullListFilterActive() {
+        return FULL_LIST_FILTER.get()[0] > 0;
+    }
+
+    public static void enterPlayer(ServerPlayer player) {
+        push(player);
     }
 
     public static void enterPlayerAtBlock(ServerPlayer player, BlockState state) {
         push(covers(state) ? player : null);
     }
 
+    public static void enterPlayerWithItem(ServerPlayer player, ItemStack stack) {
+        push(!stack.isEmpty() && coversNamespace(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace()) ? player : null);
+    }
+
+    public static void enterPlayerAtEntity(ServerPlayer player, @Nullable Entity target) {
+        push(target != null && coversNamespace(entityNamespace(target)) ? player : null);
+    }
+
     public static void enterPlayerInMenu(ServerPlayer player, AbstractContainerMenu menu) {
         push(coversMenu(menu) ? player : null);
     }
 
-    public static void exitPlayer() {
+    public static void enterEntity(Entity entity) {
+        String namespace = entityNamespace(entity);
+        if (!(entity.level() instanceof ServerLevel level) || HANDLED_ELSEWHERE.contains(namespace)) {
+            push(null);
+            return;
+        }
+        push(new Owned(level, namespace, ownerOf(entity)));
+    }
+
+    public static void exit() {
         Deque<Object> saved = SAVED.get();
         Object previous = saved.isEmpty() ? NONE : saved.pop();
         if (previous == NONE) {
@@ -63,7 +123,7 @@ public final class GenericCraftGate {
         }
     }
 
-    private static void push(Object context) {
+    private static void push(@Nullable Object context) {
         Object previous = CURRENT.get();
         SAVED.get().push(previous == null ? NONE : previous);
         if (context == null) {
@@ -80,11 +140,17 @@ public final class GenericCraftGate {
     }
 
     public static boolean isLocked(Recipe<?> recipe) {
-        ResourceLocation recipeId = recipe.getId();
+        return isLockedNow(recipe.getId());
+    }
+
+    public static boolean isLockedNow(@Nullable ResourceLocation recipeId) {
         if (recipeId == null || !ResearchRecipeIndex.isGated(recipeId)) {
             return false;
         }
         Object context = CURRENT.get();
+        if (context == null || !ResearchLibServerConfig.enableGenericMachineLock()) {
+            return false;
+        }
         if (context instanceof BlockEntity blockEntity) {
             if (!(blockEntity.getLevel() instanceof ServerLevel) || !covers(blockEntity.getBlockState())) {
                 return false;
@@ -92,13 +158,30 @@ public final class GenericCraftGate {
             return MachineCraftGate.isLocked(blockEntity, recipeId);
         }
         if (context instanceof ServerPlayer player) {
-            UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
-            return !ResearchLockedRecipeSupport.isRecipeUnlocked(player.server.overworld(), scopeKey, recipeId);
+            return lockedFor(player, recipeId);
+        }
+        if (context instanceof Owned owned) {
+            if (!coversNamespace(owned.namespace())) {
+                return false;
+            }
+            UUID scopeKey = owned.owner() != null
+                    ? ResearchScopeResolver.get().resolveScopeKeyForPlayer(owned.owner())
+                    : ResearchScopeResolver.get().scopeForUnknownActor().orElse(null);
+            return MachineCraftGate.isLocked(scopeKey, owned.level(), recipeId);
         }
         return false;
     }
 
-    public static boolean isLockedForMachine(BlockEntity blockEntity, ResourceLocation recipeId) {
+    public static boolean isLockedForPlayer(Player player, @Nullable ResourceLocation recipeId) {
+        if (recipeId == null || !(player instanceof ServerPlayer serverPlayer)
+                || !ResearchRecipeIndex.isGated(recipeId)
+                || !ResearchLibServerConfig.enableGenericMachineLock()) {
+            return false;
+        }
+        return lockedFor(serverPlayer, recipeId);
+    }
+
+    public static boolean isLockedForMachine(BlockEntity blockEntity, @Nullable ResourceLocation recipeId) {
         if (recipeId == null || !ResearchRecipeIndex.isGated(recipeId)
                 || !(blockEntity.getLevel() instanceof ServerLevel)
                 || !ResearchLibServerConfig.enableGenericMachineLock()
@@ -106,6 +189,22 @@ public final class GenericCraftGate {
             return false;
         }
         return MachineCraftGate.isLocked(blockEntity, recipeId);
+    }
+
+    public static <R extends Recipe<?>> Predicate<R> unlockedOnly(Predicate<R> matcher) {
+        if (CURRENT.get() == null) {
+            return matcher;
+        }
+        return recipe -> {
+            if (!matcher.test(recipe)) {
+                return false;
+            }
+            if (isLocked(recipe)) {
+                noteHidden();
+                return false;
+            }
+            return true;
+        };
     }
 
     public static void startWatching() {
@@ -121,6 +220,33 @@ public final class GenericCraftGate {
         boolean result = hidden[0];
         hidden[0] = false;
         return result;
+    }
+
+    private static boolean lockedFor(ServerPlayer player, ResourceLocation recipeId) {
+        UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
+        return !ResearchLockedRecipeSupport.isRecipeUnlocked(player.server.overworld(), scopeKey, recipeId);
+    }
+
+    @Nullable
+    private static UUID ownerOf(Entity entity) {
+        for (Function<Entity, Optional<UUID>> resolver : OWNER_RESOLVERS) {
+            Optional<UUID> owner = resolver.apply(entity);
+            if (owner.isPresent()) {
+                return owner.get();
+            }
+        }
+        if (entity instanceof OwnableEntity ownable && ownable.getOwnerUUID() != null) {
+            return ownable.getOwnerUUID();
+        }
+        if (entity instanceof TraceableEntity traceable && traceable.getOwner() instanceof Player player) {
+            return player.getUUID();
+        }
+        return null;
+    }
+
+    private static String entityNamespace(Entity entity) {
+        return ENTITY_NAMESPACES.computeIfAbsent(entity.getType(),
+                type -> BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace());
     }
 
     private static boolean covers(BlockState state) {

@@ -1,0 +1,43 @@
+# 開発メモ
+
+[README](../README.md)
+
+- mod_id: `research_lib` / package: `com.yuhhamu.researchlib` / License: MIT
+- 必須依存: WhoPutItThere(`libs/whoputitthere-0.1.0.jar` を compileOnly で参照)
+- 任意連携: JEI 15.x、FTB Teams 2001.x、KubeJS 2001.x、AE2 15.x、ProbeJS 6.x/7.x(補完のみ)、Create 6.0.x、Farmer's Delight 1.3.x、Mekanism 10.4.x
+- 設計書は非公開(Claude Project「MCMod開発」の `claude/ResearchLib-design.md`)。コード中の「§番号」はこの設計書の節。
+
+## ビルド
+
+Java 17、Gradle 8.14(`gradle build`)。次の jar は git に入れていないので、`libs/` に置いてからビルドする。
+
+- `probejs-7.0.0-forge.jar`・`probejs-6.0.1-forge.jar`(GPLv3。Modrinth / CurseForge から取得)
+- `create-1.20.1-6.0.8.jar`(Create の Mixin 用。Modrinth から取得)
+
+Mekanism・JEI・KubeJS などは build.gradle の Maven から取得する。
+
+## 書式
+
+研究ツリーとノードは KubeJS(`ResearchLibEvents.define`)かデータパックの JSON で書く。JSON の形は
+`core/spec/NodeFormat` が公開形式 ⇔ 内部形式(コーデックが読む形)を変換する。レシピ・アイテムの指定は
+KubeJS と同じ(`core/spec/RecipeFilter`・`ItemSpec`)。ProbeJS 用の型定義は `core/compat/probejs`。
+
+## 他 Mod の機械のレシピロック
+
+- 汎用: `core/compat/generic/GenericCraftGate`。ブロックエンティティの tick・プレイヤー操作・エンティティの tick の間だけ
+  「だれの研究で判定するか」を持ち、`RecipeManager` の `getRecipeFor`・`getRecipesFor` がロック中のレシピを飛ばす。
+  `getAllRecipesFor` は Mod がキャッシュすることが多いので、通常は絞らない(Create の組立ライン・手での適用の中だけ絞る)。
+- 個別: 前回のレシピを覚える機械や、`RecipeManager` を通らない機械は Mixin で対応
+  (`research_lib_create` / `_farmersdelight` / `_mekanism` の mixins.json)。
+- 設置者は WhoPutItThere の `#whoputitthere:tracked` タグで記録する。組み込みデータパック `research_lib_modded_machines` が
+  ほかの Mod のブロックエンティティ付きブロックをこのタグに足す。
+
+## フォルダ
+
+- `src/main` — 本体。公開用 jar に入るのはここだけ。
+- `devpacks/` — jar に入れない研究ツリーのデータパック(バニラ進行ツリー・AE2 ツリー・検証用ツリー)。
+  テストワールドの `datapacks/` にコピーして使う。詳しくは `devpacks/README.md`。
+- `examples/kubejs/` — サイエンスパック・研究所・研究台を KubeJS で追加するひな型と、横2ブロックの「大きな研究台」の見本。
+- `local-libs/` — コンパイル用の Rhino(KubeJS のスクリプトエンジン)。
+
+公開用の説明文は `CURSEFORGE.md`、プロジェクトアイコンは `logo.png`(400x400、jar には `research_lib_logo.png` として同梱)。
