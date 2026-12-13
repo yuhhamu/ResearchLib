@@ -1,6 +1,7 @@
 package com.yuhhamu.researchlib.mixin;
 
 import com.yuhhamu.researchlib.core.compat.generic.GenericCraftGate;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,15 +22,27 @@ public abstract class TinkersCastingMixin {
 
     @Inject(method = "findCastingRecipe", at = @At("HEAD"))
     private void researchlib$forgetLockedCasting(CallbackInfoReturnable<ICastingRecipe> cir) {
+        GenericCraftGate.enterBlockEntity((BlockEntity) (Object) this);
         if (lastCastingRecipe != null && GenericCraftGate.isLocked(lastCastingRecipe)) {
             lastCastingRecipe = null;
         }
     }
 
+    @Inject(method = "findCastingRecipe", at = @At("RETURN"))
+    private void researchlib$exitCasting(CallbackInfoReturnable<ICastingRecipe> cir) {
+        GenericCraftGate.exit();
+    }
+
     @Inject(method = "findMoldingRecipe", at = @At("HEAD"))
     private void researchlib$forgetLockedMolding(CallbackInfoReturnable<MoldingRecipe> cir) {
+        GenericCraftGate.enterBlockEntity((BlockEntity) (Object) this);
         if (lastMoldingRecipe != null && GenericCraftGate.isLocked(lastMoldingRecipe)) {
             lastMoldingRecipe = null;
         }
+    }
+
+    @Inject(method = "findMoldingRecipe", at = @At("RETURN"))
+    private void researchlib$exitMolding(CallbackInfoReturnable<MoldingRecipe> cir) {
+        GenericCraftGate.exit();
     }
 }

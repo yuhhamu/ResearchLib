@@ -2,7 +2,7 @@
 
 このプロジェクトの変更点は [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) 形式で記録し、[Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
-## [Unreleased]
+## [0.3.0] - 2026-12-13
 
 ### Added
 

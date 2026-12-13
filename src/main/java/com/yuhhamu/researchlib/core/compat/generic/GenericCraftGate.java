@@ -106,6 +106,10 @@ public final class GenericCraftGate {
         push(coversMenu(menu) ? player : null);
     }
 
+    public static void enterBlockEntity(BlockEntity blockEntity) {
+        push(blockEntity);
+    }
+
     public static void enterBlockAt(Level level, BlockPos pos) {
         BlockEntity blockEntity = level instanceof ServerLevel ? level.getBlockEntity(pos) : null;
         if (blockEntity != null) {

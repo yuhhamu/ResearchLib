@@ -32,7 +32,7 @@ A locked recipe cannot be made until its research is done.
 
 Machines start as soon as the research is done, without touching their inputs, and stop at the next recipe once the research is revoked (some also stop the one in progress).
 
-In Botania's Petal Apothecary, a seed thrown in while the recipe is locked goes into the bowl like any other item.
+In Botania's Petal Apothecary, a seed thrown in while the recipe is locked is not taken in; it is used once the research is done.
 
 ## Other mods
 

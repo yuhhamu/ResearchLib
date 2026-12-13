@@ -4,7 +4,7 @@
 
 - mod_id: `research_lib` / package: `com.yuhhamu.researchlib` / License: MIT
 - 必須依存: WhoPutItThere(`libs/whoputitthere-0.1.0.jar` を compileOnly で参照)
-- 任意連携: JEI 15.x、FTB Teams 2001.x、KubeJS 2001.x、AE2 15.x、ProbeJS 6.x/7.x(補完のみ)、Create 6.0.x、Farmer's Delight 1.3.x、Mekanism 10.4.x、Thermal Expansion 11.0.x、Immersive Engineering 10.2.x、Tinkers' Construct 3.11.x、Botania 456、Ars Nouveau 4.12.x、Industrial Foregoing 3.5.x、Refined Storage 1.12.x、Mystical Agriculture 7.0.x、Extended Crafting 6.0.x
+- 任意連携: JEI 15.x、FTB Teams 2001.x、KubeJS 2001.x、AE2 15.x、ProbeJS 6.x/7.x(補完のみ)、Create 6.0.x、Farmer's Delight 1.3.x、Mekanism 10.4.x、Thermal Expansion 11.0.x、Immersive Engineering 10.2.x、Tinkers' Construct 3.11.x / 3.12.x、Botania 456、Ars Nouveau 4.12.x、Industrial Foregoing 3.5.x、Refined Storage 1.12.x、Mystical Agriculture 7.0.x、Extended Crafting 6.0.x
 - 設計書は非公開(Claude Project「MCMod開発」の `claude/ResearchLib-design.md`)。コード中の「§番号」はこの設計書の節。
 
 ## ビルド
