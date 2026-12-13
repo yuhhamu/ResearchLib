@@ -30,7 +30,7 @@ Recipe locks work in:
 - **[Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage)**: Crafting Grid, autocrafting
 - **[Thermal Series](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion)**: all recipe machines
 - **[Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)**: melting, casting, alloying, Part Builder, Tinker Station, Modifier Worktable
-- Many other mods' machines (`generic_lock_excluded_mods` in the server config to opt out)
+- Many other mods' machines
 
 Details: [Recipe locks](https://github.com/yuhhamu/ResearchLib/blob/main/docs/recipe-locks.md)
 
@@ -86,6 +86,7 @@ Guides on GitHub:
   - [KubeJS](https://www.curseforge.com/minecraft/mc-mods/kubejs) (2001.x) — optional
   - [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs) (6.x / 7.x) — optional
   - [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) (15.x) — optional
+  - [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) (5.x) — optional
   - [Create](https://www.curseforge.com/minecraft/mc-mods/create) (6.0.x), [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) (1.3.x), [Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism) (10.4.x) — optional
   - [Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau) (4.12.x), [Botania](https://www.curseforge.com/minecraft/mc-mods/botania) (456), [Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting) (6.0.x), [Immersive Engineering](https://www.curseforge.com/minecraft/mc-mods/immersive-engineering) (10.2.x), [Industrial Foregoing](https://www.curseforge.com/minecraft/mc-mods/industrial-foregoing) (3.5.x), [Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture) (7.0.x), [Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage) (1.12.x), [Thermal Expansion](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion) (11.0.x), [Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct) (3.11.x, 3.12.x) — optional
 
@@ -150,7 +151,7 @@ Factorio のような研究を追加します。サイエンスパックで研�
 - **[Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage)**: 製作グリッド、自動クラフト
 - **[Thermal Series](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion)**: すべてのレシピ機械
 - **[Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)**: 溶融、鋳造、合金、部品作成台、ティンカー台、モディファイア作業台
-- ほかの多くの Mod の機械(外すときはサーバー設定の `generic_lock_excluded_mods`)
+- ほかの多くの Mod の機械
 
 詳しくは[レシピのロック](https://github.com/yuhhamu/ResearchLib/blob/main/docs/recipe-locks.ja.md)
 
@@ -206,6 +207,7 @@ GitHub の説明書:
   - [KubeJS](https://www.curseforge.com/minecraft/mc-mods/kubejs)(2001.x、任意)
   - [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs)(6.x / 7.x、任意)
   - [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2)(15.x、任意)
+  - [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios)(5.x、任意)
   - [Create](https://www.curseforge.com/minecraft/mc-mods/create)(6.0.x)、[Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight)(1.3.x)、[Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism)(10.4.x)(任意)
   - [Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau)(4.12.x)、[Botania](https://www.curseforge.com/minecraft/mc-mods/botania)(456)、[Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting)(6.0.x)、[Immersive Engineering](https://www.curseforge.com/minecraft/mc-mods/immersive-engineering)(10.2.x)、[Industrial Foregoing](https://www.curseforge.com/minecraft/mc-mods/industrial-foregoing)(3.5.x)、[Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture)(7.0.x)、[Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage)(1.12.x)、[Thermal Expansion](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion)(11.0.x)、[Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)(3.11.x・3.12.x)(任意)
 

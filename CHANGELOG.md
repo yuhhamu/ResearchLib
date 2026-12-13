@@ -11,14 +11,14 @@
 - Labs and benches can have generic pack slots that take any pack the machine accepts.
 - Server scripts can change labs, benches and science packs (`event.lab`, `event.bench`, `event.sciencePack`), and the change applies on `/reload`.
 - The lab and bench GUIs can be rearranged and given a background image, and client scripts can draw on them or add hover text.
-- Recipe locks work in Create, Farmer's Delight, Mekanism, Thermal Series, Immersive Engineering, Tinkers' Construct, Botania, Ars Nouveau, Industrial Foregoing, Refined Storage, Mystical Agriculture and Extended Crafting, and in many other mods' machines. Machines start as soon as the research is done, without touching their inputs. Opt out per mod with `generic_lock_excluded_mods` in the server config.
-- Recipe locks also work in Ars Nouveau's Scribe's Table (glyphs) and Tinkers' Construct's Part Builder, Tinker Station and Modifier Worktable.
-- A new item lock kind, `install`, keeps upgrades, augments, modules and cards out of machines and tools until the research is done (Mekanism, Thermal Series, Industrial Foregoing, Refined Storage, AE2, Immersive Engineering). Ones already installed keep working. `install` is on by default for `.lockItems` without kinds.
+- Recipe locks work in Create, Farmer's Delight, Mekanism, Thermal Series, Immersive Engineering, Tinkers' Construct, Botania, Ars Nouveau, Industrial Foregoing, Refined Storage, Mystical Agriculture and Extended Crafting (including Ars Nouveau's Scribe's Table and Tinkers' Construct's Part Builder, Tinker Station and Modifier Worktable), and in many other mods' machines. Machines start as soon as the research is done, without touching their inputs. Opt out per mod with `generic_lock_excluded_mods` in the server config.
+- A new item lock kind, `install`, keeps upgrades, augments, modules and cards out of machines and tools until the research is done (Mekanism, Thermal Series, Industrial Foregoing, Refined Storage, AE2, Immersive Engineering). Ones already installed keep working.
 - The `equip` lock also covers Curios slots.
 - The guides moved to GitHub: https://github.com/yuhhamu/ResearchLib
 
 ### Changed
 
+- `.lockItems` without kinds now also locks `install`. Existing scripts that lock an upgrade, augment, module or card this way now also keep it out of machines and tools.
 - Blocks placed by machines, such as Create's Deployer, follow the `place` lock of the player who placed the machine.
 - The research bench's red warning now appears when the bench does not take a pack the research needs. Before, it appeared whenever a research needed more than one pack.
 
@@ -29,11 +29,11 @@
 - 研究所・研究台に、受け付けるパックならどれでも入る汎用スロットを作れるようになりました。
 - server スクリプトで研究所・研究台・サイエンスパックを変えられるようになりました(`event.lab`・`event.bench`・`event.sciencePack`)。`/reload` で反映されます。
 - 研究所・研究台の GUI の配置を変えたり背景画像を付けたりでき、client スクリプトから描き足したりホバーの説明を足したりできるようになりました。
-- Create・Farmer's Delight・Mekanism・Thermal Series・Immersive Engineering・Tinkers' Construct・Botania・Ars Nouveau・Industrial Foregoing・Refined Storage・Mystical Agriculture・Extended Crafting と、ほかの多くの Mod の機械でレシピのロックが効くようになりました。研究が終わると、中身を触らなくても機械が動き出します。Mod 単位で外すにはサーバー設定の `generic_lock_excluded_mods` を使います。
-- Ars Nouveau のスクライブテーブル(グリフ)と、Tinkers' Construct の部品作成台・ティンカー台・モディファイア作業台でもレシピのロックが効くようになりました。
-- アイテムロックに新しい種類 `install` を追加しました。研究が終わるまで、アップグレード・増幅器・モジュール・カードを機械や道具に取り付けられません(Mekanism・Thermal Series・Industrial Foregoing・Refined Storage・AE2・Immersive Engineering)。取り付け済みのものはそのまま使えます。種類を指定しない `.lockItems` では `install` も有効です。
+- Create・Farmer's Delight・Mekanism・Thermal Series・Immersive Engineering・Tinkers' Construct・Botania・Ars Nouveau・Industrial Foregoing・Refined Storage・Mystical Agriculture・Extended Crafting(Ars Nouveau のスクライブテーブル、Tinkers' Construct の部品作成台・ティンカー台・モディファイア作業台を含む)と、ほかの多くの Mod の機械でレシピのロックが効くようになりました。研究が終わると、中身を触らなくても機械が動き出します。Mod 単位で外すにはサーバー設定の `generic_lock_excluded_mods` を使います。
+- アイテムロックに新しい種類 `install` を追加しました。研究が終わるまで、アップグレード・増幅器・モジュール・カードを機械や道具に取り付けられません(Mekanism・Thermal Series・Industrial Foregoing・Refined Storage・AE2・Immersive Engineering)。取り付け済みのものはそのまま使えます。
 - `equip` のロックが Curios のスロットにも効くようになりました。
 - 説明書を GitHub に移しました: https://github.com/yuhhamu/ResearchLib
+- 種類を指定しない `.lockItems` で `install` もロックするようになりました。既存のスクリプトでアップグレード・増幅器・モジュール・カードをこの書き方でロックしている場合、機械や道具への取り付けもできなくなります。
 - Create のデプロイヤーなど、機械が置くブロックは、その機械を置いたプレイヤーの `place` ロックに従うようになりました。
 - 研究台の赤い警告は、その研究台が研究に必要なパックを受け付けないときに出るようになりました。以前は、複数のパックが必要な研究ならいつも出ていました。
 
