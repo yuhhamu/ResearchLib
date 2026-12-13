@@ -215,7 +215,7 @@ Install on **both server and client**.
 ## Known Limitations
 
 - Machines use their placer's research. With per-player or team progress, machines with no known placer (village furnaces, dispenser-placed) stay locked; place them again.
-- Some machines remember that they found no recipe. After the research is done, such a machine starts once its inputs change (add or take out an item).
+- Machines of mods not in the table above may remember that they found no recipe. After the research is done, such a machine starts once its inputs change (add or take out an item).
 
 ## Reporting Issues
 
@@ -450,7 +450,7 @@ GUI を開いている間は同じ値を Painter の変数(`$research_progress`�
 ## 既知の制限
 
 - 機械は設置者の研究で判定します。個人別・チーム別の進捗では、設置者不明の機械(村のかまど、ディスペンサー設置など)はロックされたままです。置き直してください。
-- 「レシピが見つからなかった」ことを覚えておく機械があります。研究が終わったあと、そうした機械は中身が変わったとき(アイテムを足す・取り出す)に動き出します。
+- 上の表にない Mod の機械には、「レシピが見つからなかった」ことを覚えておくものがあります。研究が終わったあと、そうした機械は中身が変わったとき(アイテムを足す・取り出す)に動き出します。
 
 ## 不具合の報告
 

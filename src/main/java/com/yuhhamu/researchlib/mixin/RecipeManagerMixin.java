@@ -39,9 +39,12 @@ public abstract class RecipeManagerMixin {
             return;
         }
         for (T recipe : byType(type).values()) {
-            if (recipe.matches(container, level) && !GenericCraftGate.isLocked(recipe)) {
-                cir.setReturnValue(Optional.of(recipe));
-                return;
+            if (recipe.matches(container, level)) {
+                if (!GenericCraftGate.isLocked(recipe)) {
+                    cir.setReturnValue(Optional.of(recipe));
+                    return;
+                }
+                GenericCraftGate.noteHidden();
             }
         }
         cir.setReturnValue(Optional.empty());
@@ -60,16 +63,22 @@ public abstract class RecipeManagerMixin {
         Map<ResourceLocation, T> recipes = byType(type);
         if (lastRecipe != null) {
             T last = recipes.get(lastRecipe);
-            if (last != null && last.matches(container, level) && !GenericCraftGate.isLocked(last)) {
-                cir.setReturnValue(Optional.of(Pair.of(lastRecipe, last)));
-                return;
+            if (last != null && last.matches(container, level)) {
+                if (!GenericCraftGate.isLocked(last)) {
+                    cir.setReturnValue(Optional.of(Pair.of(lastRecipe, last)));
+                    return;
+                }
+                GenericCraftGate.noteHidden();
             }
         }
         for (Map.Entry<ResourceLocation, T> entry : recipes.entrySet()) {
             T recipe = entry.getValue();
-            if (recipe.matches(container, level) && !GenericCraftGate.isLocked(recipe)) {
-                cir.setReturnValue(Optional.of(Pair.of(entry.getKey(), recipe)));
-                return;
+            if (recipe.matches(container, level)) {
+                if (!GenericCraftGate.isLocked(recipe)) {
+                    cir.setReturnValue(Optional.of(Pair.of(entry.getKey(), recipe)));
+                    return;
+                }
+                GenericCraftGate.noteHidden();
             }
         }
         cir.setReturnValue(Optional.empty());
@@ -86,8 +95,12 @@ public abstract class RecipeManagerMixin {
         }
         List<T> out = new ArrayList<>();
         for (T recipe : byType(type).values()) {
-            if (recipe.matches(container, level) && !GenericCraftGate.isLocked(recipe)) {
-                out.add(recipe);
+            if (recipe.matches(container, level)) {
+                if (GenericCraftGate.isLocked(recipe)) {
+                    GenericCraftGate.noteHidden();
+                } else {
+                    out.add(recipe);
+                }
             }
         }
         out.sort(Comparator.comparing(recipe -> recipe.getResultItem(level.registryAccess()).getDescriptionId()));
@@ -111,6 +124,7 @@ public abstract class RecipeManagerMixin {
             }
         }
         if (out.size() != all.size()) {
+            GenericCraftGate.noteHidden();
             cir.setReturnValue(out);
         }
     }

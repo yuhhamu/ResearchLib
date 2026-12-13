@@ -22,7 +22,7 @@ ProbeJS 用の型定義は `core/compat/probejs`(設計書 §97)。コンパイ�
 - `src/main` — 本体。公開用 jar に入るのはここだけ。
 - `devpacks/` — jar に入れない研究ツリーのデータパック(バニラ進行ツリー・AE2 ツリー・検証用ツリー)。
   テストワールドの `datapacks/` にコピーして使う。詳しくは `devpacks/README.md`。
-- `libs/` — WhoPutItThere の jar(コンパイル用)。
+- `libs/` — コンパイル用の jar。WhoPutItThere と、Create の石臼の Mixin 用に `create-1.20.1-6.0.8.jar`(git には入れない。Modrinth から取得して置く)。
 - `examples/kubejs/` — サイエンスパック・研究所・研究台を KubeJS で追加するひな型と、横2ブロックの「大きな研究台」の見本
   (モデル・テクスチャ付き)。Modpack の `kubejs/` にそのままコピーして使える(設計書 §105)。
 

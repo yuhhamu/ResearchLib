@@ -35,6 +35,7 @@ public final class GenericCraftGate {
 
     private static final ThreadLocal<Object> CURRENT = new ThreadLocal<>();
     private static final ThreadLocal<Deque<Object>> SAVED = ThreadLocal.withInitial(ArrayDeque::new);
+    private static final ThreadLocal<boolean[]> HIDDEN = ThreadLocal.withInitial(() -> new boolean[1]);
 
     public static void enterMachine(BlockEntity blockEntity) {
         CURRENT.set(blockEntity);
@@ -95,6 +96,31 @@ public final class GenericCraftGate {
             return !ResearchLockedRecipeSupport.isRecipeUnlocked(player.server.overworld(), scopeKey, recipeId);
         }
         return false;
+    }
+
+    public static boolean isLockedForMachine(BlockEntity blockEntity, ResourceLocation recipeId) {
+        if (recipeId == null || !ResearchRecipeIndex.isGated(recipeId)
+                || !(blockEntity.getLevel() instanceof ServerLevel)
+                || !ResearchLibServerConfig.enableGenericMachineLock()
+                || !covers(blockEntity.getBlockState())) {
+            return false;
+        }
+        return MachineCraftGate.isLocked(blockEntity, recipeId);
+    }
+
+    public static void startWatching() {
+        HIDDEN.get()[0] = false;
+    }
+
+    public static void noteHidden() {
+        HIDDEN.get()[0] = true;
+    }
+
+    public static boolean stopWatching() {
+        boolean[] hidden = HIDDEN.get();
+        boolean result = hidden[0];
+        hidden[0] = false;
+        return result;
     }
 
     private static boolean covers(BlockState state) {

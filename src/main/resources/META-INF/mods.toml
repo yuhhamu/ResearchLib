@@ -78,3 +78,9 @@ description='''${mod_description}'''
 # required=false なので AE2 未導入環境でも Mixin適用失敗でクラッシュしない。
 [[mixins]]
     config="research_lib_ae2.mixins.json"
+
+[[mixins]]
+    config="research_lib_create.mixins.json"
+
+[[mixins]]
+    config="research_lib_farmersdelight.mixins.json"
