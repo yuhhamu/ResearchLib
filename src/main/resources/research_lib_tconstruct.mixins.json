@@ -11,7 +11,8 @@
     "TinkersMultiAlloyingMixin",
     "TinkersStationMixin",
     "TinkersWorktableMixin",
-    "TinkersPartBuilderMixin"
+    "TinkersPartBuilderMixin",
+    "TinkersLazyResultMixin"
   ],
   "client": [],
   "server": [],

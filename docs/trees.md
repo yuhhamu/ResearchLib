@@ -85,7 +85,7 @@ Locks the blast furnace until researched: 5 primitive packs, 10 seconds each.
 
 `install` covers Mekanism upgrades and modules, Thermal augments (machines and Tinker's Bench), Industrial Foregoing addons, Refined Storage upgrades, AE2 cards and Immersive Engineering tool upgrades. Items already installed keep working.
 
-Blocks placed by machines (Create's Deployer and other fake players) follow the `place` lock of the player who placed the machine.
+Blocks placed by machines (Create's Deployer and Schematicannon, other fake players) follow the `place` lock of the player who placed the machine. A `place` lock on an Immersive Engineering multiblock's block, such as `immersiveengineering:coke_oven`, stops forming it with the Engineer's Hammer.
 
 Trees: `.name()` `.icon()` `.enabled(false)` `.dependencies(ids)` / `name` `icon` `enabled` `dependencies`.
 

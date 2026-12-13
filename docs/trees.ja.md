@@ -85,7 +85,7 @@ ResearchLibEvents.fireEvent('beds_done', event => {
 
 `install` の対象は、Mekanism のアップグレードとモジュール、Thermal の増幅器(機械とティンカーベンチ)、Industrial Foregoing のアドオン、Refined Storage のアップグレード、AE2 のカード、Immersive Engineering の工具アップグレードです。取り付け済みのものはそのまま使えます。
 
-機械が置くブロック(Create のデプロイヤーなどの疑似プレイヤー)は、その機械を置いたプレイヤーの `place` ロックに従います。
+機械が置くブロック(Create のデプロイヤー・概略砲などの疑似プレイヤー)は、その機械を置いたプレイヤーの `place` ロックに従います。Immersive Engineering のマルチブロックのブロック(`immersiveengineering:coke_oven` など)に `place` ロックを掛けると、エンジニアのハンマーで組み立てられなくなります。
 
 ツリー: `.name()` `.icon()` `.enabled(false)` `.dependencies(ID)` / `name` `icon` `enabled` `dependencies`。
 

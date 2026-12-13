@@ -297,6 +297,10 @@ public final class ElementLockEventHandler {
         return ElementLockSupport.isItemLocked(overworld, scopeOf(player), itemId, kind);
     }
 
+    public static boolean isBlockLockedFor(ServerPlayer player, ResourceLocation blockId, BlockLockKind kind) {
+        return ResearchLibServerConfig.enableElementLock() && isBlockLocked(player, blockId, kind);
+    }
+
     private static boolean isBlockLocked(ServerPlayer player, ResourceLocation blockId, BlockLockKind kind) {
         if (!ResearchElementIndex.isBlockGated(kind, blockId)) {
             return false;

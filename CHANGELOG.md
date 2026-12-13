@@ -2,6 +2,21 @@
 
 このプロジェクトの変更点は [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) 形式で記録し、[Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
+## [Unreleased]
+
+### Added
+
+- A `place` lock on an Immersive Engineering multiblock's block, such as `immersiveengineering:coke_oven`, stops forming it with the Engineer's Hammer.
+
+### Fixed
+
+- Tinkers' Construct's Part Builder, Tinker Station and Modifier Worktable no longer show the result of a locked recipe. The result appears as soon as the research is done, without putting the items in again.
+
+---
+
+- Immersive Engineering のマルチブロックのブロック(`immersiveengineering:coke_oven` など)に `place` ロックを掛けると、エンジニアのハンマーで組み立てられなくなりました。
+- Tinkers' Construct の部品作成台・ティンカー台・モディファイア作業台で、ロック中のレシピの完成品が表示されなくなりました。研究が終わると、材料を入れ直さなくても完成品が表示されます。
+
 ## [0.3.0] - 2026-12-13
 
 ### Added

@@ -1,6 +1,7 @@
 package com.yuhhamu.researchlib.core.compat.generic;
 
 import com.yuhhamu.researchlib.ResearchLib;
+import com.yuhhamu.researchlib.client.ClientRecipeLockView;
 import com.yuhhamu.researchlib.config.ResearchLibServerConfig;
 import com.yuhhamu.researchlib.core.compat.MachineCraftGate;
 import com.yuhhamu.researchlib.core.compat.whoputitthere.WhoPutItTherePlacerLookup;
@@ -28,7 +29,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.fml.DistExecutor;
 
 import javax.annotation.Nullable;
 import java.util.ArrayDeque;
@@ -258,7 +261,22 @@ public final class GenericCraftGate {
         return lockedFor(serverPlayer, recipeId);
     }
 
+    public static boolean isGatedAt(BlockEntity table, @Nullable ResourceLocation recipeId) {
+        if (recipeId == null) {
+            return false;
+        }
+        if (table.getLevel() != null && table.getLevel().isClientSide()) {
+            return Boolean.TRUE.equals(DistExecutor.unsafeCallWhenOn(Dist.CLIENT,
+                    () -> () -> ClientRecipeLockView.isGated(recipeId)));
+        }
+        return ResearchRecipeIndex.isGated(recipeId);
+    }
+
     public static boolean isLockedForUser(@Nullable Player player, BlockEntity table, @Nullable ResourceLocation recipeId) {
+        if (recipeId != null && table.getLevel() != null && table.getLevel().isClientSide()) {
+            return Boolean.TRUE.equals(DistExecutor.unsafeCallWhenOn(Dist.CLIENT,
+                    () -> () -> ClientRecipeLockView.isLocked(recipeId)));
+        }
         if (player instanceof ServerPlayer) {
             return isLockedForPlayer(player, recipeId);
         }
