@@ -20,8 +20,10 @@ Mods whose machines follow recipe locks:
 |---|---|
 | Minecraft | Crafting table and inventory grid (crafting recipes from any mod), furnace, blast furnace, smoker, campfire, smithing table, stonecutter, brewing stand |
 | [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) 15.x | Autocrafting, Crafting Terminal, Inscriber, Charger, Entropy Manipulator, in-water crafting |
+| [Create](https://www.curseforge.com/minecraft/mc-mods/create) 6.0 | Millstone (other machines not checked yet) |
+| [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) 1.3 | Cooking Pot, Cutting Board |
 
-Other mods' own machines (Create, Mekanism, ...) do not check recipe locks yet. Their items and blocks can still be locked, and their crafting-table recipes are locked like any other.
+**Other mods**: machines and workstations that look recipes up the standard Minecraft way follow recipe locks too (server config `enable_generic_machine_lock`, on by default). A machine uses the research of the player who placed it; crafting by hand (right-click, GUI) uses that player's research. To leave a mod alone, list it in `generic_lock_excluded_mods`, or put blocks in the block tag `research_lib:generic_lock_exempt`. Machines with their own recipe lookup are not covered.
 
 **Planned** (no date yet):
 
@@ -213,6 +215,7 @@ Install on **both server and client**.
 ## Known Limitations
 
 - Machines use their placer's research. With per-player or team progress, machines with no known placer (village furnaces, dispenser-placed) stay locked; place them again.
+- Some machines remember that they found no recipe. After the research is done, such a machine starts once its inputs change (add or take out an item).
 
 ## Reporting Issues
 
@@ -252,8 +255,10 @@ Factorio のような研究を追加します。サイエンスパックで研�
 |---|---|
 | Minecraft | 作業台とインベントリのクラフト欄(どの Mod のクラフトレシピも)、かまど、溶鉱炉、燻製器、焚き火、鍛冶台、石切台、醸造台 |
 | [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) 15.x | 自動クラフト、クラフト端末、インスクライバー、チャージャー、エントロピー操作器、水中クラフト |
+| [Create](https://www.curseforge.com/minecraft/mc-mods/create) 6.0 | 石臼(ほかの機械は未確認) |
+| [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) 1.3 | 調理鍋、まな板 |
 
-ほかの Mod 独自の機械(Create、Mekanism など)は、まだレシピのロックを見ません。その Mod のアイテムやブロックはロックでき、作業台で作るレシピもほかと同じくロックされます。
+**ほかの Mod**: Minecraft 標準の方法でレシピを探す機械や作業台も、レシピのロックに従います(サーバー設定 `enable_generic_machine_lock`、既定でオン)。機械は置いたプレイヤーの研究、手で作るとき(右クリック・GUI)はそのプレイヤーの研究で判定します。対象から外したい Mod は `generic_lock_excluded_mods` に、ブロックはブロックタグ `research_lib:generic_lock_exempt` に入れてください。独自の方法でレシピを探す機械には効きません。
 
 **対応予定**(時期は未定):
 
@@ -445,6 +450,7 @@ GUI を開いている間は同じ値を Painter の変数(`$research_progress`�
 ## 既知の制限
 
 - 機械は設置者の研究で判定します。個人別・チーム別の進捗では、設置者不明の機械(村のかまど、ディスペンサー設置など)はロックされたままです。置き直してください。
+- 「レシピが見つからなかった」ことを覚えておく機械があります。研究が終わったあと、そうした機械は中身が変わったとき(アイテムを足す・取り出す)に動き出します。
 
 ## 不具合の報告
 

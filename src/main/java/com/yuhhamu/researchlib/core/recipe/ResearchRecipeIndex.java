@@ -11,6 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -50,6 +51,7 @@ public final class ResearchRecipeIndex {
     private static volatile Map<ResourceLocation, List<ResourceLocation>> recipeToRevealers = Map.of();
     /** §89: recipe type -> its recipe ids, for every type some {@link RecipeTypeLockTarget} names. */
     private static volatile Map<ResourceLocation, List<ResourceLocation>> recipesByLockedType = Map.of();
+    private static volatile Set<RecipeType<?>> gatedTypes = Set.of();
 
     /**
      * §52 (2026-09-08): {@code nodeFilter} (normally "does this node's tree count as enabled for
@@ -136,7 +138,16 @@ public final class ResearchRecipeIndex {
             }
         }
 
+        Set<RecipeType<?>> nextGatedTypes = new HashSet<>();
+        if (recipeManager != null && !nextGated.isEmpty()) {
+            for (Recipe<?> recipe : recipeManager.getRecipes()) {
+                if (nextGated.contains(recipe.getId())) {
+                    nextGatedTypes.add(recipe.getType());
+                }
+            }
+        }
         gatedRecipes = Set.copyOf(nextGated);
+        gatedTypes = Set.copyOf(nextGatedTypes);
         recipeToRepresentativeNode = Map.copyOf(nextRepresentative);
         Map<ResourceLocation, List<ResourceLocation>> frozenRevealers = new HashMap<>();
         for (Map.Entry<ResourceLocation, List<ResourceLocation>> entry : nextRevealers.entrySet()) {
@@ -161,6 +172,10 @@ public final class ResearchRecipeIndex {
     /** The representative research node for {@code recipeId} (§12.1/§12.2, JEI navigation only - see class doc). */
     public static Optional<ResourceLocation> nodeForRecipe(ResourceLocation recipeId) {
         return Optional.ofNullable(recipeToRepresentativeNode.get(recipeId));
+    }
+
+    public static boolean hasGatedRecipes(RecipeType<?> type) {
+        return gatedTypes.contains(type);
     }
 
     /** Whether any research node's {@code locks} gates this recipe at all (false = always craftable, not tracked). */

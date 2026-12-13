@@ -1,6 +1,7 @@
 package com.yuhhamu.researchlib;
 
 import com.yuhhamu.researchlib.client.ClientSetup;
+import com.yuhhamu.researchlib.core.compat.generic.GenericMachineTrackingPack;
 import com.yuhhamu.researchlib.config.ResearchLibClientConfig;
 import com.yuhhamu.researchlib.config.ResearchLibCommonConfig;
 import com.yuhhamu.researchlib.config.ResearchLibServerConfig;
@@ -54,6 +55,7 @@ public class ResearchLib {
 
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::onConfigLoad);
+        modEventBus.addListener(GenericMachineTrackingPack::onAddPackFinders);
 
         // Guarded to CLIENT only: RegisterKeyMappingsEvent's signature carries a (client-only)
         // net.minecraft.client.Options, so merely registering a listener for it - even one that

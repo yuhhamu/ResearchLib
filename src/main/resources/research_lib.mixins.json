@@ -19,7 +19,11 @@
     "CraftingMenuMixin",
     "PiglinAiMixin",
     "VibrationListenerMixin",
-    "EntitySteppingMixin"
+    "EntitySteppingMixin",
+    "BoundTickingBlockEntityMixin",
+    "RecipeManagerMixin",
+    "ServerPlayerGameModeMixin",
+    "ServerGamePacketListenerImplMixin"
   ],
   "client": [],
   "server": [],

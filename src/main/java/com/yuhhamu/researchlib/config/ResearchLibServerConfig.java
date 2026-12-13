@@ -29,6 +29,8 @@ public final class ResearchLibServerConfig {
     private static final ForgeConfigSpec.BooleanValue ENABLE_ELEMENT_LOCK;
     private static final ForgeConfigSpec.BooleanValue ENABLE_ACTION_LOCK;
     private static final ForgeConfigSpec.BooleanValue ENABLE_BREWING_LOCK;
+    private static final ForgeConfigSpec.BooleanValue ENABLE_GENERIC_MACHINE_LOCK;
+    private static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> GENERIC_LOCK_EXCLUDED_MODS;
 
     private static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> FORCE_ENABLED_TREES;
     private static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> FORCE_DISABLED_TREES;
@@ -57,7 +59,7 @@ public final class ResearchLibServerConfig {
                 .define("per_player_scope", false);
         builder.pop();
 
-        builder.comment("Recipe locks on vanilla workstations and AE2.").push("crafting_lock");
+        builder.comment("Recipe locks on vanilla workstations, AE2 and other mods' machines.").push("crafting_lock");
         ENABLE_VANILLA_CRAFTING_TABLE_LOCK = builder
                 .comment("Lock recipes in the vanilla crafting table and inventory grid. Turns on the doLimitedCrafting game rule at server start and keeps each player's recipe book in sync with their research. false = crafting recipes are not locked.")
                 .define("enable_vanilla_crafting_table_lock", true);
@@ -93,6 +95,14 @@ public final class ResearchLibServerConfig {
         ENABLE_BREWING_LOCK = builder
                 .comment("Brewing locks (research_lib:brewing). A brewing stand uses the research of the player who placed it.")
                 .define("enable_brewing_lock", true);
+
+        ENABLE_GENERIC_MACHINE_LOCK = builder
+                .comment("Recipe locks in other mods' machines and workstations that look recipes up the standard way. A machine uses the research of the player who placed it; something a player crafts by hand (right-click, GUI) uses that player's research. Blocks in the block tag research_lib:generic_lock_exempt are left alone.")
+                .define("enable_generic_machine_lock", true);
+
+        GENERIC_LOCK_EXCLUDED_MODS = builder
+                .comment("Mod IDs whose machines the generic lock leaves alone, e.g. ['create'].")
+                .defineList("generic_lock_excluded_mods", java.util.List.of(), o -> o instanceof String);
         builder.pop();
 
         builder.comment("Force research trees on or off. Overrides the world-creation choice and /research tree. Use tree IDs such as 'research_lib:vanilla_progress'.").push("tree_selection");
@@ -138,6 +148,14 @@ public final class ResearchLibServerConfig {
 
     public static boolean enableVanillaCraftingTableLock() {
         return ENABLE_VANILLA_CRAFTING_TABLE_LOCK.get();
+    }
+
+    public static boolean enableGenericMachineLock() {
+        return SPEC.isLoaded() && ENABLE_GENERIC_MACHINE_LOCK.get();
+    }
+
+    public static java.util.List<? extends String> genericLockExcludedMods() {
+        return SPEC.isLoaded() ? GENERIC_LOCK_EXCLUDED_MODS.get() : java.util.List.of();
     }
 
     public static boolean enableVanillaFurnaceFamilyLock() {
