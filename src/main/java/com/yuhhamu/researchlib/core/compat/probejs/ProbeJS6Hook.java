@@ -10,6 +10,7 @@ import dev.latvian.mods.kubejs.script.ScriptType;
 
 import java.lang.ref.WeakReference;
 import java.util.List;
+import java.util.Set;
 
 /**
  * §97: ProbeJS 6.x ({@code com.probejs}). 6.x has no Java plugin API; it posts
@@ -32,11 +33,18 @@ final class ProbeJS6Hook {
 
     private static void apply(DocGenerationEventJS event) {
         ResearchLibTypings.declarations().forEach((name, type) -> event.specialType(name, List.of(type)));
-        ResearchLibTypings.METHODS.forEach((clazz, methods) -> event.transformDocument(clazz, doc -> retype(doc, methods)));
+        for (Class<?> clazz : ResearchLibTypings.documentedClasses()) {
+            List<ResearchLibTypings.Method> methods = ResearchLibTypings.METHODS.getOrDefault(clazz, List.of());
+            Set<String> self = ResearchLibTypings.selfReturningMethods(clazz);
+            event.transformDocument(clazz, doc -> retype(doc, methods, self));
+        }
     }
 
-    private static void retype(DocumentClass doc, List<ResearchLibTypings.Method> methods) {
+    private static void retype(DocumentClass doc, List<ResearchLibTypings.Method> methods, Set<String> self) {
         for (DocumentMethod method : doc.methods) {
+            if (!method.isStatic && self.contains(method.name + "/" + method.params.size())) {
+                method.returns = new PropertyType.Native("this");
+            }
             for (ResearchLibTypings.Method m : methods) {
                 if (!m.name().equals(method.name) || m.params().size() != method.params.size()) {
                     continue;

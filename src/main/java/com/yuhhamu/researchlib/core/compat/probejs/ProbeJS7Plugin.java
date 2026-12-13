@@ -13,6 +13,7 @@ import moe.wolfgirl.probejs.plugin.ProbeJSPlugin;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * §97: ProbeJS 7.x ({@code moe.wolfgirl.probejs}). Not listed in {@code kubejs.plugins.txt} - a
@@ -32,20 +33,25 @@ public class ProbeJS7Plugin extends ProbeJSPlugin {
 
     @Override
     public void modifyClasses(ScriptDump dump, Map<ClassPath, TypeScriptFile> classes) {
-        ResearchLibTypings.METHODS.forEach((clazz, methods) -> {
+        for (Class<?> clazz : ResearchLibTypings.documentedClasses()) {
+            List<ResearchLibTypings.Method> methods = ResearchLibTypings.METHODS.getOrDefault(clazz, List.of());
+            Set<String> self = ResearchLibTypings.selfReturningMethods(clazz);
             TypeScriptFile file = classes.get(new ClassPath(clazz));
             ClassDecl decl = file == null ? null : file.findCode(ClassDecl.class).orElse(null);
             if (decl == null) {
-                return;
+                continue;
             }
             for (MethodDecl method : decl.methods) {
+                if (!method.isStatic && self.contains(method.name + "/" + method.params.size())) {
+                    method.returnType = Types.THIS;
+                }
                 for (ResearchLibTypings.Method m : methods) {
                     if (m.name().equals(method.name) && m.params().size() == method.params.size()) {
                         apply(m.params(), method.params);
                     }
                 }
             }
-        });
+        }
     }
 
     private static void apply(List<ResearchLibTypings.Param> wanted, List<ParamDecl> params) {
