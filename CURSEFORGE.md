@@ -14,15 +14,12 @@ A **library**: no research tree is included. Add trees with datapacks, KubeJS or
 
 ## Supported mods
 
-| Mod | What it does with ResearchLib |
+Mods whose machines follow recipe locks:
+
+| Mod | Where recipes are locked |
 |---|---|
-| Minecraft | Recipe locks in the crafting table and inventory grid (crafting recipes from any mod), furnace, blast furnace, smoker, campfire, smithing table, stonecutter and brewing stand |
-| [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) 15.x | Recipe locks in autocrafting, the Crafting Terminal, Inscriber, Charger, Entropy Manipulator and in-water crafting |
-| [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) 15.x | Locked recipes are marked, with a button to the research |
-| [FTB Teams](https://www.curseforge.com/minecraft/mc-mods/ftb-teams-forge) 2001.x | Research progress shared per team |
-| [KubeJS](https://www.curseforge.com/minecraft/mc-mods/kubejs) 2001.x | Research trees, science packs, labs and benches in scripts |
-| [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs) 6.x / 7.x | Autocompletion for those scripts |
-| [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere) 0.1.0+ | **Required.** Machines use the research of the player who placed them |
+| Minecraft | Crafting table and inventory grid (crafting recipes from any mod), furnace, blast furnace, smoker, campfire, smithing table, stonecutter, brewing stand |
+| [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) 15.x | Autocrafting, Crafting Terminal, Inscriber, Charger, Entropy Manipulator, in-water crafting |
 
 Other mods' own machines (Create, Mekanism, ...) do not check recipe locks yet. Their items and blocks can still be locked, and their crafting-table recipes are locked like any other.
 
@@ -249,15 +246,12 @@ Factorio のような研究を追加します。サイエンスパックで研�
 
 ## 対応している Mod
 
-| Mod | ResearchLib との連携 |
+機械がレシピのロックに従う Mod:
+
+| Mod | レシピがロックされる場所 |
 |---|---|
-| Minecraft | 作業台とインベントリのクラフト欄(どの Mod のクラフトレシピも)、かまど、溶鉱炉、燻製器、焚き火、鍛冶台、石切台、醸造台でレシピをロック |
-| [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) 15.x | 自動クラフト、クラフト端末、インスクライバー、チャージャー、エントロピー操作器、水中クラフトでレシピをロック |
-| [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) 15.x | ロック中のレシピに印と、研究へ移るボタン |
-| [FTB Teams](https://www.curseforge.com/minecraft/mc-mods/ftb-teams-forge) 2001.x | チームごとに研究の進捗を共有 |
-| [KubeJS](https://www.curseforge.com/minecraft/mc-mods/kubejs) 2001.x | 研究ツリー・サイエンスパック・研究所・研究台をスクリプトで追加 |
-| [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs) 6.x / 7.x | そのスクリプトの補完 |
-| [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere) 0.1.0以上 | **必須。** 機械は置いたプレイヤーの研究に従う |
+| Minecraft | 作業台とインベントリのクラフト欄(どの Mod のクラフトレシピも)、かまど、溶鉱炉、燻製器、焚き火、鍛冶台、石切台、醸造台 |
+| [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) 15.x | 自動クラフト、クラフト端末、インスクライバー、チャージャー、エントロピー操作器、水中クラフト |
 
 ほかの Mod 独自の機械(Create、Mekanism など)は、まだレシピのロックを見ません。その Mod のアイテムやブロックはロックでき、作業台で作るレシピもほかと同じくロックされます。
 
