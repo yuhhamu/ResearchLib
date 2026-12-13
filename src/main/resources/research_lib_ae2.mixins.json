@@ -11,7 +11,8 @@
     "AE2InscriberMixin",
     "AE2ChargerMixin",
     "AE2EntropyManipulatorMixin",
-    "AE2TransformLogicMixin"
+    "AE2TransformLogicMixin",
+    "AE2UpgradeFilterMixin"
   ],
   "client": [],
   "server": [],

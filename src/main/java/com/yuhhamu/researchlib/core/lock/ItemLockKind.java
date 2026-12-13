@@ -12,9 +12,10 @@ public enum ItemLockKind {
     USE,
     PICKUP,
     EQUIP,
-    TOOL;
+    TOOL,
+    INSTALL;
 
-    public static final Set<ItemLockKind> DEFAULT = Set.copyOf(EnumSet.of(USE, EQUIP, TOOL));
+    public static final Set<ItemLockKind> DEFAULT = Set.copyOf(EnumSet.of(USE, EQUIP, TOOL, INSTALL));
 
     public static final Codec<ItemLockKind> CODEC = Codec.STRING.comapFlatMap(ItemLockKind::parse, ItemLockKind::id);
 

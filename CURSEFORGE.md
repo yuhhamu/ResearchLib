@@ -18,7 +18,7 @@ Recipe locks work in:
 
 - **Minecraft**: crafting table, furnaces, campfire, smithing table, stonecutter, brewing stand
 - **[Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2)**: autocrafting, Inscriber, Charger and more
-- **[Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau)**: Imbuement Chamber, Enchanting Apparatus
+- **[Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau)**: Imbuement Chamber, Enchanting Apparatus, Scribe's Table
 - **[Botania](https://www.curseforge.com/minecraft/mc-mods/botania)**: Mana Pool, Petal Apothecary, Runic Altar and more
 - **[Create](https://www.curseforge.com/minecraft/mc-mods/create)**: all machines, Sequenced Assembly and contraptions
 - **[Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting)**: tables, Auto Crafting Tables, Ender and Flux Crafters, Crafting Core, Quantum Compressor
@@ -29,7 +29,7 @@ Recipe locks work in:
 - **[Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture)**: Seed Reprocessor, altars, Soul Extractor, Soulium Spawner
 - **[Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage)**: Crafting Grid, autocrafting
 - **[Thermal Series](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion)**: all recipe machines
-- **[Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)**: melting, casting, alloying
+- **[Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)**: melting, casting, alloying, Part Builder, Tinker Station, Modifier Worktable
 - Many other mods' machines (`generic_lock_excluded_mods` in the server config to opt out)
 
 Details: [Recipe locks](https://github.com/yuhhamu/ResearchLib/blob/main/docs/recipe-locks.md)
@@ -49,7 +49,7 @@ Details: [Recipe locks](https://github.com/yuhhamu/ResearchLib/blob/main/docs/re
 - **KubeJS or datapacks**, same names. Recipes, items and blocks are picked the KubeJS way.
 - **ProbeJS** (6.x / 7.x): autocompletion and descriptions for `ResearchLibEvents.define`. Run `/probejs dump`.
 - **Costs**: prerequisites, science packs, or a trigger (craft, pick up, mine, kill, place, smelt, enter a dimension). Levels and infinite research.
-- **Locks**: recipes (see *Supported mods*), items, blocks, 41 built-in actions.
+- **Locks**: recipes (see *Supported mods*), items (use, pickup, equip including Curios, tools, installing upgrades and augments into machines), blocks, 41 built-in actions.
 - **Rewards**: attribute bonuses, script events.
 - **In-game editor** for datapack nodes (operators).
 - **Tree selection** at world creation, `/research tree` later.
@@ -138,7 +138,7 @@ Factorio のような研究を追加します。サイエンスパックで研�
 
 - **Minecraft**: 作業台、かまど類、焚き火、鍛冶台、石切台、醸造台
 - **[Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2)**: 自動クラフト、インスクライバー、チャージャーなど
-- **[Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau)**: 注入チャンバー、エンチャント装置
+- **[Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau)**: 注入チャンバー、エンチャント装置、スクライブテーブル
 - **[Botania](https://www.curseforge.com/minecraft/mc-mods/botania)**: マナプール、花びらの調合所、ルーンの祭壇など
 - **[Create](https://www.curseforge.com/minecraft/mc-mods/create)**: すべての機械、組立ライン、動く仕掛け
 - **[Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting)**: 作業台、自動作業台、エンダー・フラックスクラフター、クラフトコア、量子圧縮機
@@ -149,7 +149,7 @@ Factorio のような研究を追加します。サイエンスパックで研�
 - **[Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture)**: 種子再処理機、祭壇、魂抽出機、ソウリウムのスポナー
 - **[Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage)**: 製作グリッド、自動クラフト
 - **[Thermal Series](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion)**: すべてのレシピ機械
-- **[Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)**: 溶融、鋳造、合金
+- **[Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)**: 溶融、鋳造、合金、部品作成台、ティンカー台、モディファイア作業台
 - ほかの多くの Mod の機械(外すときはサーバー設定の `generic_lock_excluded_mods`)
 
 詳しくは[レシピのロック](https://github.com/yuhhamu/ResearchLib/blob/main/docs/recipe-locks.ja.md)
@@ -169,7 +169,7 @@ Factorio のような研究を追加します。サイエンスパックで研�
 - **KubeJS でもデータパックでも**同じ名前で書けます。指定は KubeJS と同じ書き方です。
 - **ProbeJS**(6.x / 7.x): `ResearchLibEvents.define` の補完と説明。`/probejs dump` を実行。
 - **条件**: 前提、サイエンスパック、トリガー(作る・拾う・掘る・倒す・置く・製錬・ディメンション移動)。レベル制・無限研究。
-- **ロック**: レシピ(「対応している Mod」を参照)、アイテム、ブロック、組み込みの41行動。
+- **ロック**: レシピ(「対応している Mod」を参照)、アイテム(使う・拾う・装備(Curios を含む)・道具・機械へのアップグレードや増幅器の取り付け)、ブロック、組み込みの41行動。
 - **報酬**: 属性ボーナス、スクリプトへのイベント。
 - **ゲーム内エディタ**(OP、データパックのノード)。
 - **ツリー選択**: ワールド作成時、後から `/research tree`。

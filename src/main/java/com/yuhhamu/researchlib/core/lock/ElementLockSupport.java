@@ -1,8 +1,12 @@
 package com.yuhhamu.researchlib.core.lock;
 
+import com.yuhhamu.researchlib.config.ResearchLibServerConfig;
+import com.yuhhamu.researchlib.core.compat.whoputitthere.WhoPutItTherePlacerLookup;
 import com.yuhhamu.researchlib.core.progress.ResearchProgressStore;
+import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.List;
 import java.util.UUID;
@@ -55,7 +59,31 @@ public final class ElementLockSupport {
         return !anyRevealerUnlocked(overworld, scopeKey, ResearchElementIndex.blockRevealersFor(kind, blockId));
     }
 
+    public static boolean isItemLockedFor(BlockEntity machine, ResourceLocation itemId, ItemLockKind kind) {
+        if (itemId == null || !ResearchElementIndex.isItemGated(kind, itemId)
+                || !(machine.getLevel() instanceof ServerLevel level) || !ResearchLibServerConfig.enableElementLock()) {
+            return false;
+        }
+        return isItemLocked(level.getServer().overworld(), scopeOf(machine, level), itemId, kind);
+    }
+
+    public static boolean isBlockLockedFor(BlockEntity machine, ResourceLocation blockId, BlockLockKind kind) {
+        if (blockId == null || !ResearchElementIndex.isBlockGated(kind, blockId)
+                || !(machine.getLevel() instanceof ServerLevel level) || !ResearchLibServerConfig.enableElementLock()) {
+            return false;
+        }
+        return isBlockLocked(level.getServer().overworld(), scopeOf(machine, level), blockId, kind);
+    }
+
+    private static UUID scopeOf(BlockEntity machine, ServerLevel level) {
+        return WhoPutItTherePlacerLookup.placerScopeOf(level, machine.getBlockPos())
+                .or(() -> ResearchScopeResolver.get().scopeForUnknownActor()).orElse(null);
+    }
+
     private static boolean anyRevealerUnlocked(ServerLevel overworld, UUID scopeKey, List<ResourceLocation> revealers) {
+        if (scopeKey == null) {
+            return false;
+        }
         for (ResourceLocation nodeId : revealers) {
             if (ResearchProgressStore.isUnlocked(overworld, scopeKey, nodeId)) {
                 return true;

@@ -74,7 +74,7 @@ Locks the blast furnace until researched: 5 primitive packs, 10 seconds each.
 | `.trigger(type, target)` | `trigger: { type, item/block/entity/dimension }` | `craft_item` `pickup_item` `smelt_item` `mine_block` `place_block` `kill_entity` `enter_dimension` |
 | `.levels({...})` | `levels` | levelled / infinite research |
 | `.lockRecipes(...)` | `locks: { recipes }` | |
-| `.lockItems(items, kinds?)` | `locks: { items: ['id', { item, kinds }] }` | kinds: `use` (right-click), `pickup`, `equip` (armor, shield), `tool` (attack, mining). Default: all but `pickup` |
+| `.lockItems(items, kinds?)` | `locks: { items: ['id', { item, kinds }] }` | kinds: `use` (right-click), `pickup`, `equip` (armor, shield, Curios), `tool` (attack, mining), `install` (into a machine or tool). Default: all but `pickup` |
 | `.lockBlocks(blocks, kinds?)` | `locks: { blocks: ['id', { block, kinds }] }` | kinds: `place`, `break`, `use` (open, operate). Default: `place` |
 | `.hideFromJei()` | `locks: { hide_from_jei: true }` | hide the locked items/blocks in JEI |
 | `.lockActions(ids)` | `locks: { actions }` | e.g. `research_lib:elytra_flight` |
@@ -82,6 +82,10 @@ Locks the blast furnace until researched: 5 primitive packs, 10 seconds each.
 | `.fireEvent(names)` | `events` | names for `ResearchLibEvents.fireEvent` |
 | `.effect({...})` | `effects` | e.g. `{ type: 'research_lib:attribute_bonus', ... }` |
 | `.sort(n)` `.silent()` `.tags(list)` `.position(x, y)` | `sort` `silent` `tags` `position` | |
+
+`install` covers Mekanism upgrades and modules, Thermal augments (machines and Tinker's Bench), Industrial Foregoing addons, Refined Storage upgrades, AE2 cards and Immersive Engineering tool upgrades. Items already installed keep working.
+
+Blocks placed by machines (Create's Deployer and other fake players) follow the `place` lock of the player who placed the machine.
 
 Trees: `.name()` `.icon()` `.enabled(false)` `.dependencies(ids)` / `name` `icon` `enabled` `dependencies`.
 

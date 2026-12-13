@@ -6,7 +6,8 @@
   "remap": false,
   "mixins": [
     "ArsApparatusMixin",
-    "ArsImbuementMixin"
+    "ArsImbuementMixin",
+    "ArsScribesMixin"
   ],
   "client": [],
   "server": [],

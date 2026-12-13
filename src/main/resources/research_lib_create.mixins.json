@@ -10,7 +10,8 @@
     "CreateSawMixin",
     "CreateSequencedAssemblyMixin",
     "CreateManualApplicationMixin",
-    "CreateFanProcessingMixin"
+    "CreateFanProcessingMixin",
+    "CreateSchematicannonMixin"
   ],
   "client": [],
   "server": [],

@@ -3,6 +3,7 @@ package com.yuhhamu.researchlib.core.compat.generic;
 import com.yuhhamu.researchlib.ResearchLib;
 import com.yuhhamu.researchlib.config.ResearchLibServerConfig;
 import com.yuhhamu.researchlib.core.compat.MachineCraftGate;
+import com.yuhhamu.researchlib.core.compat.whoputitthere.WhoPutItTherePlacerLookup;
 import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
 import com.yuhhamu.researchlib.core.recipe.ResearchLockedRecipeSupport;
 import com.yuhhamu.researchlib.core.recipe.ResearchRecipeIndex;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.util.FakePlayer;
 
 import javax.annotation.Nullable;
 import java.util.ArrayDeque;
@@ -51,6 +53,7 @@ public final class GenericCraftGate {
 
     private static final ThreadLocal<Object> CURRENT = new ThreadLocal<>();
     private static final ThreadLocal<Deque<Object>> SAVED = ThreadLocal.withInitial(ArrayDeque::new);
+    private static final ThreadLocal<Deque<Object>> ACTORS = ThreadLocal.withInitial(ArrayDeque::new);
     private static final ThreadLocal<boolean[]> HIDDEN = ThreadLocal.withInitial(() -> new boolean[1]);
     private static final ThreadLocal<int[]> FULL_LIST_FILTER = ThreadLocal.withInitial(() -> new int[1]);
 
@@ -87,23 +90,23 @@ public final class GenericCraftGate {
     }
 
     public static void enterPlayer(ServerPlayer player) {
-        push(player);
+        push(player, player);
     }
 
     public static void enterPlayerAtBlock(ServerPlayer player, BlockState state) {
-        push(covers(state) ? player : null);
+        push(covers(state) ? player : null, player);
     }
 
     public static void enterPlayerWithItem(ServerPlayer player, ItemStack stack) {
-        push(!stack.isEmpty() && coversNamespace(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace()) ? player : null);
+        push(!stack.isEmpty() && coversNamespace(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace()) ? player : null, player);
     }
 
     public static void enterPlayerAtEntity(ServerPlayer player, @Nullable Entity target) {
-        push(target != null && coversNamespace(entityNamespace(target)) ? player : null);
+        push(target != null && coversNamespace(entityNamespace(target)) ? player : null, player);
     }
 
     public static void enterPlayerInMenu(ServerPlayer player, AbstractContainerMenu menu) {
-        push(coversMenu(menu) ? player : null);
+        push(coversMenu(menu) ? player : null, player);
     }
 
     public static void enterBlockEntity(BlockEntity blockEntity) {
@@ -136,6 +139,10 @@ public final class GenericCraftGate {
     }
 
     public static void exit() {
+        Deque<Object> actors = ACTORS.get();
+        if (!actors.isEmpty()) {
+            actors.pop();
+        }
         Deque<Object> saved = SAVED.get();
         Object previous = saved.isEmpty() ? NONE : saved.pop();
         if (previous == NONE) {
@@ -145,7 +152,19 @@ public final class GenericCraftGate {
         }
     }
 
+    @Nullable
+    public static ServerPlayer actingPlayer() {
+        Object actor = ACTORS.get().peek();
+        return actor instanceof ServerPlayer player ? player : null;
+    }
+
     private static void push(@Nullable Object context) {
+        Object actor = ACTORS.get().peek();
+        push(context, actor instanceof ServerPlayer player ? player : null);
+    }
+
+    private static void push(@Nullable Object context, @Nullable ServerPlayer actor) {
+        ACTORS.get().push(actor == null ? NONE : actor);
         Object previous = CURRENT.get();
         SAVED.get().push(previous == null ? NONE : previous);
         if (context == null) {
@@ -194,6 +213,42 @@ public final class GenericCraftGate {
         return false;
     }
 
+    @Nullable
+    public static UUID scopeForFakePlayer(ServerPlayer fakePlayer) {
+        ResearchScopeResolver resolver = ResearchScopeResolver.get();
+        Object current = CURRENT.get();
+        if (current != null && current != fakePlayer) {
+            Optional<UUID> scope = actorScope(current, resolver);
+            if (scope != null) {
+                return scope.orElse(null);
+            }
+        }
+        for (Object saved : SAVED.get()) {
+            Optional<UUID> scope = actorScope(saved, resolver);
+            if (scope != null) {
+                return scope.orElse(null);
+            }
+        }
+        return resolver.resolveScopeKey(fakePlayer);
+    }
+
+    @Nullable
+    private static Optional<UUID> actorScope(Object context, ResearchScopeResolver resolver) {
+        if (context instanceof BlockEntity blockEntity && blockEntity.getLevel() instanceof ServerLevel level) {
+            return WhoPutItTherePlacerLookup.placerScopeOf(level, blockEntity.getBlockPos())
+                    .or(resolver::scopeForUnknownActor);
+        }
+        if (context instanceof Owned owned) {
+            return owned.owner() != null
+                    ? Optional.of(resolver.resolveScopeKeyForPlayer(owned.owner()))
+                    : resolver.scopeForUnknownActor();
+        }
+        if (context instanceof ServerPlayer player && !(player instanceof FakePlayer)) {
+            return Optional.of(resolver.resolveScopeKey(player));
+        }
+        return null;
+    }
+
     public static boolean isLockedForPlayer(Player player, @Nullable ResourceLocation recipeId) {
         if (recipeId == null || !(player instanceof ServerPlayer serverPlayer)
                 || !ResearchRecipeIndex.isGated(recipeId)
@@ -201,6 +256,14 @@ public final class GenericCraftGate {
             return false;
         }
         return lockedFor(serverPlayer, recipeId);
+    }
+
+    public static boolean isLockedForUser(@Nullable Player player, BlockEntity table, @Nullable ResourceLocation recipeId) {
+        if (player instanceof ServerPlayer) {
+            return isLockedForPlayer(player, recipeId);
+        }
+        ServerPlayer acting = actingPlayer();
+        return acting != null ? isLockedForPlayer(acting, recipeId) : isLockedForMachine(table, recipeId);
     }
 
     public static boolean isLockedForMachine(BlockEntity blockEntity, @Nullable ResourceLocation recipeId) {
@@ -249,7 +312,9 @@ public final class GenericCraftGate {
     }
 
     private static boolean lockedFor(ServerPlayer player, ResourceLocation recipeId) {
-        UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
+        UUID scopeKey = player instanceof FakePlayer
+                ? scopeForFakePlayer(player)
+                : ResearchScopeResolver.get().resolveScopeKey(player);
         return !ResearchLockedRecipeSupport.isRecipeUnlocked(player.server.overworld(), scopeKey, recipeId);
     }
 

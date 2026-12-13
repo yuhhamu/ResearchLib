@@ -10,7 +10,9 @@
     "ThermalAddTypedRecipeMixin",
     "ThermalMachineRecipeMixin",
     "ThermalCrafterRecipeMixin",
-    "ThermalMachineMixin"
+    "ThermalMachineMixin",
+    "ThermalAugmentSlotMixin",
+    "ThermalTinkerBenchMixin"
   ],
   "client": [],
   "server": [],

@@ -3,9 +3,11 @@
   "minVersion": "0.8",
   "package": "com.yuhhamu.researchlib.mixin",
   "compatibilityLevel": "JAVA_17",
+  "refmap": "research_lib.refmap.json",
   "remap": false,
   "mixins": [
-    "IEFindRecipeMixin"
+    "IEFindRecipeMixin",
+    "IEUpgradeSlotMixin"
   ],
   "client": [],
   "server": [],

@@ -2,6 +2,7 @@ package com.yuhhamu.researchlib.core.lock;
 
 import com.yuhhamu.researchlib.ResearchLib;
 import com.yuhhamu.researchlib.config.ResearchLibServerConfig;
+import com.yuhhamu.researchlib.core.compat.generic.GenericCraftGate;
 import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.eventbus.api.Event;
@@ -28,6 +30,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -282,13 +285,16 @@ public final class ElementLockEventHandler {
         return !stack.isEmpty() && (stack.getDestroySpeed(state) > 1.0F || stack.isCorrectToolForDrops(state));
     }
 
+    public static boolean isItemLockedFor(ServerPlayer player, ResourceLocation itemId, ItemLockKind kind) {
+        return ResearchLibServerConfig.enableElementLock() && isItemLocked(player, itemId, kind);
+    }
+
     private static boolean isItemLocked(ServerPlayer player, ResourceLocation itemId, ItemLockKind kind) {
         if (itemId == null || !ResearchElementIndex.isItemGated(kind, itemId)) {
             return false;
         }
         ServerLevel overworld = player.getServer().overworld();
-        UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
-        return ElementLockSupport.isItemLocked(overworld, scopeKey, itemId, kind);
+        return ElementLockSupport.isItemLocked(overworld, scopeOf(player), itemId, kind);
     }
 
     private static boolean isBlockLocked(ServerPlayer player, ResourceLocation blockId, BlockLockKind kind) {
@@ -296,8 +302,14 @@ public final class ElementLockEventHandler {
             return false;
         }
         ServerLevel overworld = player.getServer().overworld();
-        UUID scopeKey = ResearchScopeResolver.get().resolveScopeKey(player);
-        return ElementLockSupport.isBlockLocked(overworld, scopeKey, blockId, kind);
+        return ElementLockSupport.isBlockLocked(overworld, scopeOf(player), blockId, kind);
+    }
+
+    @Nullable
+    private static UUID scopeOf(ServerPlayer player) {
+        return player instanceof FakePlayer
+                ? GenericCraftGate.scopeForFakePlayer(player)
+                : ResearchScopeResolver.get().resolveScopeKey(player);
     }
 
     private ElementLockEventHandler() {

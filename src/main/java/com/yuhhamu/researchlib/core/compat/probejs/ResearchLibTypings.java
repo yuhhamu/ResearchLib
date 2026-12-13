@@ -233,7 +233,7 @@ public final class ResearchLibTypings {
                 + "lock_group?: " + s("RecipeLockGroup")
                 + "}");
         out.put("ResearchLibPackSlots", "\"dedicated\" | (" + PACK + " | \"generic\")[]");
-        out.put("ResearchLibItemLockKind", "\"use\" | \"pickup\" | \"equip\" | \"tool\"");
+        out.put("ResearchLibItemLockKind", "\"use\" | \"pickup\" | \"equip\" | \"tool\" | \"install\"");
         out.put("ResearchLibBlockLockKind", "\"place\" | \"break\" | \"use\"");
         out.put("ResearchLibRecipeFilter",
                 "Special.RecipeId | \"*\" | " + s("RecipeFilterObject") + " | " + RECIPE + "[] | " + ANY_STRING);

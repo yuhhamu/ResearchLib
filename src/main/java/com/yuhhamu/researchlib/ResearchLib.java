@@ -2,6 +2,7 @@ package com.yuhhamu.researchlib;
 
 import com.yuhhamu.researchlib.client.ClientSetup;
 import com.yuhhamu.researchlib.core.compat.generic.GenericMachineTrackingPack;
+import com.yuhhamu.researchlib.core.compat.curios.CuriosEquipLock;
 import com.yuhhamu.researchlib.core.compat.mekanism.MekanismOwners;
 import com.yuhhamu.researchlib.config.ResearchLibClientConfig;
 import com.yuhhamu.researchlib.config.ResearchLibCommonConfig;
@@ -87,6 +88,9 @@ public class ResearchLib {
         event.enqueueWork(NetworkHandler::register);
         if (ModList.get().isLoaded("mekanism")) {
             MekanismOwners.register();
+        }
+        if (ModList.get().isLoaded("curios")) {
+            CuriosEquipLock.register();
         }
     }
 

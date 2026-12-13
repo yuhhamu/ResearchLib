@@ -174,7 +174,7 @@ public class NodeBuilderJS {
         return this;
     }
 
-    @Info(value = "Items locked only for the given kinds: 'use' (right-click), 'pickup', 'equip' (armor, shield), 'tool' (attack, mining).", params = {@Param(name = "items", value = "One selector or a list"), @Param(name = "kinds", value = "One kind or a list")})
+    @Info(value = "Items locked only for the given kinds: 'use' (right-click), 'pickup', 'equip' (armor, shield, Curios), 'tool' (attack, mining), 'install' (into a machine or tool as an upgrade, augment or module).", params = {@Param(name = "items", value = "One selector or a list"), @Param(name = "kinds", value = "One kind or a list")})
     public NodeBuilderJS lockItems(Object items, Object kinds) {
         JsonArray kindList = Json.array(kinds);
         for (JsonElement item : Json.array(items)) {

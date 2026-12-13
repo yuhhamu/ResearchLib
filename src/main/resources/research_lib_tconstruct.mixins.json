@@ -8,7 +8,10 @@
     "TinkersMeltingMixin",
     "TinkersCastingMixin",
     "TinkersSingleAlloyingMixin",
-    "TinkersMultiAlloyingMixin"
+    "TinkersMultiAlloyingMixin",
+    "TinkersStationMixin",
+    "TinkersWorktableMixin",
+    "TinkersPartBuilderMixin"
   ],
   "client": [],
   "server": [],

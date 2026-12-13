@@ -74,7 +74,7 @@ ResearchLibEvents.fireEvent('beds_done', event => {
 | `.trigger(種類, 対象)` | `trigger: { type, item/block/entity/dimension }` | `craft_item` `pickup_item` `smelt_item` `mine_block` `place_block` `kill_entity` `enter_dimension` |
 | `.levels({...})` | `levels` | レベル制・無限研究 |
 | `.lockRecipes(...)` | `locks: { recipes }` | |
-| `.lockItems(アイテム, 種類?)` | `locks: { items: ['ID', { item, kinds }] }` | 種類: `use`(右クリック)・`pickup`(拾う)・`equip`(防具・盾)・`tool`(攻撃・採掘)。省略時は `pickup` 以外すべて |
+| `.lockItems(アイテム, 種類?)` | `locks: { items: ['ID', { item, kinds }] }` | 種類: `use`(右クリック)・`pickup`(拾う)・`equip`(防具・盾・Curios)・`tool`(攻撃・採掘)・`install`(機械や道具への取り付け)。省略時は `pickup` 以外すべて |
 | `.lockBlocks(ブロック, 種類?)` | `locks: { blocks: ['ID', { block, kinds }] }` | 種類: `place`(置く)・`break`(壊す)・`use`(開く・操作)。省略時は `place` |
 | `.hideFromJei()` | `locks: { hide_from_jei: true }` | ロック中のアイテム・ブロックを JEI から隠す |
 | `.lockActions(ID)` | `locks: { actions }` | 例: `research_lib:elytra_flight` |
@@ -82,6 +82,10 @@ ResearchLibEvents.fireEvent('beds_done', event => {
 | `.fireEvent(名前)` | `events` | `ResearchLibEvents.fireEvent` へ送る名前 |
 | `.effect({...})` | `effects` | 例: `{ type: 'research_lib:attribute_bonus', ... }` |
 | `.sort(n)` `.silent()` `.tags(一覧)` `.position(x, y)` | `sort` `silent` `tags` `position` | |
+
+`install` の対象は、Mekanism のアップグレードとモジュール、Thermal の増幅器(機械とティンカーベンチ)、Industrial Foregoing のアドオン、Refined Storage のアップグレード、AE2 のカード、Immersive Engineering の工具アップグレードです。取り付け済みのものはそのまま使えます。
+
+機械が置くブロック(Create のデプロイヤーなどの疑似プレイヤー)は、その機械を置いたプレイヤーの `place` ロックに従います。
 
 ツリー: `.name()` `.icon()` `.enabled(false)` `.dependencies(ID)` / `name` `icon` `enabled` `dependencies`。
 

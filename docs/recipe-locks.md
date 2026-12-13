@@ -17,7 +17,7 @@ A locked recipe cannot be made until its research is done.
 |---|---|
 | Minecraft | Crafting table and inventory grid, furnace, blast furnace, smoker, campfire (off by default), smithing table, stonecutter, brewing stand |
 | [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) | Autocrafting (every recipe in the plan), Crafting Terminal, Inscriber, Charger, Entropy Manipulator, in-world transforms |
-| [Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau) | Imbuement Chamber, Enchanting Apparatus |
+| [Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau) | Imbuement Chamber, Enchanting Apparatus, Scribe's Table (glyphs) |
 | [Botania](https://www.curseforge.com/minecraft/mc-mods/botania) | Mana Pool, Petal Apothecary, Runic Altar, Botanical Brewery, Pure Daisy, Alfheim Portal, Terrestrial Agglomeration Plate |
 | [Create](https://www.curseforge.com/minecraft/mc-mods/create) | Millstone, Crushing Wheels, Mechanical Press, Mechanical Mixer and Basin, Mechanical Saw, Encased Fan (washing, haunting, smoking, blasting), Deployer, Spout, Item Drain, Mechanical Crafter, Sequenced Assembly, Sandpaper, applying items by hand, contraptions |
 | [Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting) | Crafting tables and Auto Crafting Tables, Ender Crafter, Flux Crafter, Crafting Core, Quantum Compressor |
@@ -28,7 +28,7 @@ A locked recipe cannot be made until its research is done.
 | [Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture) | Seed Reprocessor, Infusion Altar, Awakening Altar, Soul Extractor, Soulium Spawner |
 | [Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage) | Crafting Grid, autocrafting (a locked step waits for the research) |
 | [Thermal Series](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion) | Every recipe machine (Redstone Furnace, Pulverizer, Sawmill, Induction Smelter, Phytogenic Insolator, Centrifugal Separator, Multiservo Press, Magma Crucible, Blast Chiller, Fractionating Still, Pyrolyzer, Fluid Encapsulator, Alchemical Imbuer, Crystallizer, Sequential Fabricator) |
-| [Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct) | Melter and Smeltery/Foundry melting, Casting Table and Basin, Alloyer and Smeltery/Foundry alloying |
+| [Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct) | Melter and Smeltery/Foundry melting, Casting Table and Basin, Alloyer and Smeltery/Foundry alloying, Part Builder, Tinker Station, Modifier Worktable |
 
 Machines start as soon as the research is done, without touching their inputs, and stop at the next recipe once the research is revoked (some also stop the one in progress).
 
