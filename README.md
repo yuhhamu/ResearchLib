@@ -6,6 +6,7 @@ Factorio 型の研究(テクノロジーツリー+サイエンスパック)を M
 - mod_id: `research_lib` / package: `com.yuhhamu.researchlib` / License: MIT
 - 必須依存: [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere)(`libs/whoputitthere-0.1.0.jar` を compileOnly で参照)
 - 任意連携: JEI 15.x、FTB Teams 2001.x、KubeJS 2001.x、AE2 15.x、ProbeJS 6.x/7.x(補完のみ)
+- 対応予定: Mekanism(機械と QIO のレシピロック、設計書 §12.8・§16.1 項目4、実装保留中)。対応 Mod の一覧は `CURSEFORGE.md` の「Supported mods」
 - 設計書: Claude Project「MCMod開発」の `claude/ResearchLib-design.md`
 
 ## 書式

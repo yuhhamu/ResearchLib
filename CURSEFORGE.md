@@ -12,6 +12,24 @@ Factorio-style research for Minecraft: put science packs into a lab, finish rese
 
 A **library**: no research tree is included. Add trees with datapacks, KubeJS or other mods. Without a tree, nothing is locked.
 
+## Supported mods
+
+| Mod | What it does with ResearchLib |
+|---|---|
+| Minecraft | Recipe locks in the crafting table and inventory grid (crafting recipes from any mod), furnace, blast furnace, smoker, campfire, smithing table, stonecutter and brewing stand |
+| [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) 15.x | Recipe locks in autocrafting, the Crafting Terminal, Inscriber, Charger, Entropy Manipulator and in-water crafting |
+| [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) 15.x | Locked recipes are marked, with a button to the research |
+| [FTB Teams](https://www.curseforge.com/minecraft/mc-mods/ftb-teams-forge) 2001.x | Research progress shared per team |
+| [KubeJS](https://www.curseforge.com/minecraft/mc-mods/kubejs) 2001.x | Research trees, science packs, labs and benches in scripts |
+| [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs) 6.x / 7.x | Autocompletion for those scripts |
+| [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere) 0.1.0+ | **Required.** Machines use the research of the player who placed them |
+
+Other mods' own machines (Create, Mekanism, ...) do not check recipe locks yet. Their items and blocks can still be locked, and their crafting-table recipes are locked like any other.
+
+**Planned** (no date yet):
+
+- [Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism): recipe locks in its machines (basic machines, factories, chemical machines) and in QIO autocrafting.
+
 ## Features
 
 ### For players
@@ -27,12 +45,11 @@ A **library**: no research tree is included. Add trees with datapacks, KubeJS or
 - **KubeJS or datapacks**, same names. Recipes, items and blocks are picked the KubeJS way.
 - **ProbeJS** (6.x / 7.x): autocompletion and descriptions for `ResearchLibEvents.define`. Run `/probejs dump`.
 - **Costs**: prerequisites, science packs, or a trigger (craft, pick up, mine, kill, place, smelt, enter a dimension). Levels and infinite research.
-- **Locks**: recipes (see *Where recipes are locked*), items, blocks, 41 built-in actions.
+- **Locks**: recipes (see *Supported mods*), items, blocks, 41 built-in actions.
 - **Rewards**: attribute bonuses, script events.
 - **In-game editor** for datapack nodes (operators).
 - **Tree selection** at world creation, `/research tree` later.
 - **Progress**: server-wide (default), per player, or per FTB Teams team.
-- **AE2**: autocrafting, Crafting Terminal, Inscriber, Charger, Entropy Manipulator and in-water crafting follow the locks.
 - **Commands**: `/research grant`, `revoke`, `reset`, `query`, `tree`, `locks` (level 2).
 - **Your own packs and machines**: add science packs, labs and benches (also bigger than one block) with KubeJS, give them their own GUI layout, and draw on their GUI from client scripts. `config/research_lib-common.toml` turns off ResearchLib's recipes (`disable_default_recipes`) or its items (`disable_default_items`).
 
@@ -176,15 +193,6 @@ ResearchLibEvents.guiTooltip('mypack:advanced_lab', event => {
 
 The same values are Painter variables while the GUI is open (`$research_progress`, `$research_energy`, ...). Datapacks: `research_bench` takes `accepted_conversions` and `pack_slots`; `research_lab_tier` takes `pack_slots`.
 
-## Where recipes are locked
-
-| Mod | Where |
-|---|---|
-| Minecraft | Crafting table and inventory grid (crafting recipes from any mod), furnace, blast furnace, smoker, campfire, smithing table, stonecutter, brewing stand |
-| Applied Energistics 2 | Autocrafting, Crafting Terminal, Inscriber, Charger, Entropy Manipulator, in-water crafting |
-
-Other mods' own machines (Create, Mekanism, ...) do not check recipe locks. Their items and blocks can still be locked.
-
 ## Requirements
 
 - Minecraft: 1.20.1
@@ -239,6 +247,24 @@ Factorio のような研究を追加します。サイエンスパックで研�
 
 **ライブラリ**です。研究ツリーは同梱していません。データパック・KubeJS・他MODで追加します。ツリーが無ければ何もロックされません。
 
+## 対応している Mod
+
+| Mod | ResearchLib との連携 |
+|---|---|
+| Minecraft | 作業台とインベントリのクラフト欄(どの Mod のクラフトレシピも)、かまど、溶鉱炉、燻製器、焚き火、鍛冶台、石切台、醸造台でレシピをロック |
+| [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) 15.x | 自動クラフト、クラフト端末、インスクライバー、チャージャー、エントロピー操作器、水中クラフトでレシピをロック |
+| [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) 15.x | ロック中のレシピに印と、研究へ移るボタン |
+| [FTB Teams](https://www.curseforge.com/minecraft/mc-mods/ftb-teams-forge) 2001.x | チームごとに研究の進捗を共有 |
+| [KubeJS](https://www.curseforge.com/minecraft/mc-mods/kubejs) 2001.x | 研究ツリー・サイエンスパック・研究所・研究台をスクリプトで追加 |
+| [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs) 6.x / 7.x | そのスクリプトの補完 |
+| [WhoPutItThere](https://www.curseforge.com/minecraft/mc-mods/whoputitthere) 0.1.0以上 | **必須。** 機械は置いたプレイヤーの研究に従う |
+
+ほかの Mod 独自の機械(Create、Mekanism など)は、まだレシピのロックを見ません。その Mod のアイテムやブロックはロックでき、作業台で作るレシピもほかと同じくロックされます。
+
+**対応予定**(時期は未定):
+
+- [Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism): 機械(基本機械・ファクトリー・化学処理の機械)と QIO の自動クラフトでのレシピのロック。
+
 ## 機能
 
 ### プレイヤー向け
@@ -254,12 +280,11 @@ Factorio のような研究を追加します。サイエンスパックで研�
 - **KubeJS でもデータパックでも**同じ名前で書けます。指定は KubeJS と同じ書き方です。
 - **ProbeJS**(6.x / 7.x): `ResearchLibEvents.define` の補完と説明。`/probejs dump` を実行。
 - **条件**: 前提、サイエンスパック、トリガー(作る・拾う・掘る・倒す・置く・製錬・ディメンション移動)。レベル制・無限研究。
-- **ロック**: レシピ(「レシピがロックされる場所」を参照)、アイテム、ブロック、組み込みの41行動。
+- **ロック**: レシピ(「対応している Mod」を参照)、アイテム、ブロック、組み込みの41行動。
 - **報酬**: 属性ボーナス、スクリプトへのイベント。
 - **ゲーム内エディタ**(OP、データパックのノード)。
 - **ツリー選択**: ワールド作成時、後から `/research tree`。
 - **進捗**: サーバー全体(既定)、プレイヤー別、FTB Teams のチーム別。
-- **AE2**: 自動クラフト・クラフト端末・インスクライバー・チャージャー・エントロピー操作器・水中クラフトがロックに従います。
 - **コマンド**: `/research grant`・`revoke`・`reset`・`query`・`tree`・`locks`(権限2)。
 - **独自のパック・機械**: KubeJS でサイエンスパック・研究所・研究台(2ブロック以上も可)を追加し、GUI の配置を変え、client スクリプトで GUI に描き足せます。`config/research_lib-common.toml` で ResearchLib のレシピ(`disable_default_recipes`)やアイテム(`disable_default_items`)を無効にできます。
 
@@ -402,15 +427,6 @@ ResearchLibEvents.guiTooltip('mypack:advanced_lab', event => {
 ```
 
 GUI を開いている間は同じ値を Painter の変数(`$research_progress`・`$research_energy` など)としても使えます。データパックでは `research_bench` に `accepted_conversions` と `pack_slots`、`research_lab_tier` に `pack_slots` が書けます。
-
-## レシピがロックされる場所
-
-| Mod | 場所 |
-|---|---|
-| Minecraft | 作業台とインベントリのクラフト欄(どの Mod のクラフトレシピも)、かまど、溶鉱炉、燻製器、焚き火、鍛冶台、石切台、醸造台 |
-| Applied Energistics 2 | 自動クラフト、クラフト端末、インスクライバー、チャージャー、エントロピー操作器、水中クラフト |
-
-ほかの Mod 独自の機械(Create、Mekanism など)はレシピのロックを見ません。その Mod のアイテムやブロックはロックできます。
 
 ## 必要なもの
 
