@@ -215,6 +215,10 @@ public final class GenericCraftGate {
         HIDDEN.get()[0] = true;
     }
 
+    public static boolean hiddenSoFar() {
+        return HIDDEN.get()[0];
+    }
+
     public static boolean stopWatching() {
         boolean[] hidden = HIDDEN.get();
         boolean result = hidden[0];

@@ -19,6 +19,7 @@ public abstract class MekanismFormulaMixin {
             at = @At("HEAD"), cancellable = true)
     private void researchlib$lockedFormula(CallbackInfoReturnable<Boolean> cir) {
         if (recipe != null && GenericCraftGate.isLocked(recipe)) {
+            GenericCraftGate.noteHidden();
             cir.setReturnValue(false);
         }
     }

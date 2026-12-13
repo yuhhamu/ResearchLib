@@ -9,6 +9,7 @@
     "MekanismInputTypeCacheMixin",
     "MekanismRecipeMonitorMixin",
     "MekanismFormulaMixin",
+    "MekanismAssemblicatorMixin",
     "MekanismQIOCraftingMixin"
   ],
   "client": [],
