@@ -4,6 +4,8 @@ import com.mojang.datafixers.util.Either;
 import com.yuhhamu.researchlib.core.data.ResearchConversion;
 import com.yuhhamu.researchlib.core.pack.PackItemHandler;
 import com.yuhhamu.researchlib.core.pack.PackWear;
+import com.yuhhamu.researchlib.core.pack.PackSlotSet;
+import com.yuhhamu.researchlib.core.pack.PackMenus;
 import com.yuhhamu.researchlib.core.data.ResearchDataManager;
 import com.yuhhamu.researchlib.core.data.ResearchLabTier;
 import com.yuhhamu.researchlib.core.data.ResearchNode;
@@ -79,20 +81,9 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
 
     private final ResourceLocation labTierId;
     private UUID scopeKey;
-    private List<ResourceLocation> conversionOrder = List.of();
-    /** §53 (2026-09-08): per-input-slot accepted-item matcher, index-aligned with
-     * {@link #conversionOrder}. Server-side it is rebuilt from {@code research_conversion} data in
-     * {@link #rebuildInputSlots()}; client-side it arrives through the menu open buffer
-     * ({@link #applyClientSlotLayout}), because the client has no {@link ResearchDataManager}
-     * content at all on a dedicated server. Drives {@link #isValidInput}. */
-    private List<Either<ResourceLocation, TagKey<Item>>> inputSlotFilters = List.of();
-    /** §83 (2026-12-03, 要望「研究所のスロットを動的にすべてのサイエンスパックの分作成する」): since
-     * §83 the lab has a slot for EVERY loaded science pack, not only the ones its tier accepts, so the
-     * player can see the whole set and which packs this lab cannot take. Index-aligned with
-     * {@link #conversionOrder}; {@code false} = the pack's tier is above {@code max_input_science_pack_tier}
-     * and the slot refuses it. Server-side it comes from data, client-side from the menu open buffer. */
-    private boolean[] inputSlotAllowed = new boolean[0];
-    private ItemStackHandler inputSlots = new ItemStackHandler(0);
+    private final PackSlotSet packSlots = new PackSlotSet(this::setChanged);
+    private boolean forceSlotRebuild = true;
+    private final List<ItemStack> pendingDrops = new ArrayList<>();
     // §74 (2026-09-28): `scienceCycleTicks` - this lab's PRIVATE elapsed-ticks counter for the
     // current synchronized cycle - is gone, and with it `lastProcessedNodeId`/`lastProcessedLevel`,
     // whose only job was to throw that counter away whenever the queue head or level changed. The
@@ -279,14 +270,6 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
     private int clientCycleTicksLow = 0;
     private int clientCycleTicksHigh = 0;
 
-    /**
-     * §81 [6] (2026-10-31): no longer {@code final}. {@link LazyOptional#of} memoizes the first value
-     * its supplier returns, so after {@link #rebuildInputSlots()} swapped {@link #inputSlots} for a
-     * new instance this capability kept handing out the <b>orphaned old handler</b> - a hopper or an
-     * AE2 export bus kept inserting into a handler the lab no longer reads, i.e. the items vanished.
-     * It is invalidated and rebuilt together with the handler now.
-     */
-    private LazyOptional<IItemHandler> inputSlotsCap = LazyOptional.of(() -> inputSlots);
     /** §81 [22]: the {@code research_conversion} map instance {@link #rebuildInputSlots()} last ran
      * against. {@code AbstractCodecReloadListener} installs a brand-new immutable {@link Map} on
      * every data reload, so a reference comparison is an exact "has the data changed" test - the same
@@ -320,72 +303,41 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         return tier != null ? tier : fallbackTier(labTierId);
     }
 
-    /** Recomputes the input slot layout from currently loaded {@code research_conversion} data (ﾂｧ6.7). */
     public void rebuildInputSlots() {
-        // §81 [22] (2026-10-31): short-circuit unless the research_conversion map INSTANCE changed,
-        // i.e. unless data was actually (re)loaded. AbstractCodecReloadListener installs a brand-new
-        // immutable Map on every reload, so a reference comparison is an exact "has the data
-        // changed" test - the same trick ResearchDataManager#graph() uses. tickServer called this
-        // unconditionally for every lab on every tick, i.e. a stream+filter+sorted+collect over
-        // every loaded conversion 20 times a second per lab.
         Map<ResourceLocation, ResearchConversion> conversions = ResearchDataManager.conversions();
         Map<ResourceLocation, ResearchLabTier> labTiers = ResearchDataManager.labTiers();
-        if (conversions == lastConversionsRef && labTiers == lastLabTiersRef
-                && inputSlots.getSlots() == conversionOrder.size()) {
+        if (!forceSlotRebuild && conversions == lastConversionsRef && labTiers == lastLabTiersRef) {
             return;
         }
+        this.forceSlotRebuild = false;
         this.lastConversionsRef = conversions;
         this.lastLabTiersRef = labTiers;
         ResearchLabTier tier = labTier();
-        // §83: one slot per loaded science pack, whatever this lab's tier - packs above the tier get
-        // a slot that refuses them (see inputSlotAllowed) instead of no slot at all. Ordered by pack
-        // tier first (primitive .. netherite, the order the player meets them), then by id.
         List<ResourceLocation> ids = conversions.entrySet().stream()
                 .sorted(Comparator.comparingInt((Map.Entry<ResourceLocation, ResearchConversion> e) -> e.getValue().tier())
                         .thenComparing(Map.Entry::getKey))
                 .map(Map.Entry::getKey)
                 .collect(Collectors.toList());
-        boolean[] allowed = new boolean[ids.size()];
-        for (int i = 0; i < ids.size(); i++) {
-            allowed[i] = conversions.get(ids.get(i)).tier() <= tier.maxInputSciencePackTier();
+        int maxTier = tier.maxInputSciencePackTier();
+        List<ResourceLocation> accepted = ids.stream()
+                .filter(id -> conversions.get(id).tier() <= maxTier)
+                .collect(Collectors.toList());
+        List<PackSlotSet.SlotSpec> specs = PackSlotSet.resolve(tier.packSlots(), ids,
+                id -> conversions.containsKey(id) && conversions.get(id).tier() <= maxTier);
+        List<ItemStack> leftovers = packSlots.apply(specs, accepted, conversions);
+        if (!leftovers.isEmpty()) {
+            pendingDrops.addAll(leftovers);
+            flushPendingDrops();
         }
-        this.inputSlotAllowed = allowed;
-        // §53: recomputed unconditionally (even when the id list itself is unchanged) so a /reload
-        // that only edits a conversion's `input` still refreshes what each slot accepts.
-        List<Either<ResourceLocation, TagKey<Item>>> filters = new ArrayList<>(ids.size());
-        for (ResourceLocation id : ids) {
-            filters.add(conversions.get(id).input());
-        }
-        this.inputSlotFilters = List.copyOf(filters);
-        if (ids.equals(conversionOrder) && inputSlots.getSlots() == ids.size()) {
+    }
+
+    private void flushPendingDrops() {
+        if (pendingDrops.isEmpty() || level == null || level.isClientSide) {
             return;
         }
-        // §81 [7] (2026-10-31): the contents are re-mapped BY CONVERSION ID, not by slot index.
-        // The old `for (i < min(oldSlots, newSlots)) set(i, old.get(i))` copy assumed the two layouts
-        // were index-compatible, which they are not: the ids are sorted, so removing one
-        // research_conversion silently deleted whatever sat in the LAST slot, and adding one in the
-        // middle shifted every pack after it into another pack's slot (where isItemValid then
-        // refused the player's own attempt to put it back). An item whose conversion is gone
-        // entirely has nowhere to go and is dropped rather than deleted.
-        ItemStackHandler newHandler = createInputHandler(ids.size());
-        List<ItemStack> homeless = new ArrayList<>();
-        for (int oldIndex = 0; oldIndex < inputSlots.getSlots(); oldIndex++) {
-            int newIndex = oldIndex < conversionOrder.size() ? ids.indexOf(conversionOrder.get(oldIndex)) : -1;
-            ItemStack stack = inputSlots.getStackInSlot(oldIndex);
-            if (newIndex >= 0) {
-                newHandler.setStackInSlot(newIndex, stack);
-            } else if (!stack.isEmpty()) {
-                homeless.add(stack);
-            }
-        }
-        this.inputSlots = newHandler;
-        this.conversionOrder = ids;
-        // §81 [6]: start handing out the NEW handler - see the inputSlotsCap field comment.
-        this.inputSlotsCap.invalidate();
-        this.inputSlotsCap = LazyOptional.of(() -> inputSlots);
-        if (!homeless.isEmpty()) {
-            dropStacks(homeless);
-        }
+        List<ItemStack> drops = new ArrayList<>(pendingDrops);
+        pendingDrops.clear();
+        dropStacks(drops);
         setChanged();
     }
 
@@ -402,25 +354,6 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
             bag.setItem(i, stacks.get(i));
         }
         Containers.dropContents(level, worldPosition, bag);
-    }
-
-    private ItemStackHandler createInputHandler(int size) {
-        // §84: a PackItemHandler, so wear-carrying packs merge into (and split out of) the slots
-        // without losing or duplicating their wear.
-        return new PackItemHandler(size) {
-            @Override
-            protected void onContentsChanged(int slot) {
-                setChanged();
-            }
-
-            /** §53: before this override, {@code inputSlots} accepted anything from the GUI or a
-             * hopper - combined with the old "slot is non-empty" satisfaction test that meant a
-             * stack of cobblestone completed research. */
-            @Override
-            public boolean isItemValid(int slot, ItemStack stack) {
-                return isValidInput(slot, stack);
-            }
-        };
     }
 
     private ItemStackHandler createModuleHandler(int size) {
@@ -464,62 +397,28 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         return stack.isEmpty() || stack.getItem() instanceof ResearchModuleItem;
     }
 
-    /** §53: an input slot only accepts the science pack item/tag its own {@code research_conversion}
-     * declares as {@code input}. Returns {@code false} for a slot with no known matcher, which on a
-     * client that never received the layout means "reject" rather than "silently allow a desync". */
-    private boolean isValidInput(int slot, ItemStack stack) {
-        if (stack.isEmpty()) {
-            return true;
-        }
-        if (slot < 0 || slot >= inputSlotFilters.size() || !isInputSlotAllowed(slot)) {
-            return false;
-        }
-        return ResearchConversion.matches(inputSlotFilters.get(slot), stack);
-    }
-
-    /** §83: does this lab's tier accept the pack of input slot {@code slot}? */
     public boolean isInputSlotAllowed(int slot) {
-        return slot >= 0 && slot < inputSlotAllowed.length && inputSlotAllowed[slot];
+        return packSlots.isAllowed(slot);
     }
 
-    /**
-     * §53 (2026-09-08): writes this lab's authoritative slot layout into the menu open buffer -
-     * see {@link #applyClientSlotLayout} for why a remote client can't derive it itself.
-     * Server-side only; called from {@code ResearchLabBlock#use}.
-     */
+    public PackSlotSet packSlots() {
+        return packSlots;
+    }
+
     public void writeClientSlotLayout(FriendlyByteBuf buf) {
-        rebuildInputSlots(); // guarantees conversionOrder and inputSlotFilters are in lockstep
-        buf.writeVarInt(conversionOrder.size());
-        for (int i = 0; i < conversionOrder.size(); i++) {
-            buf.writeResourceLocation(conversionOrder.get(i));
-            ResearchConversion.writeInput(buf, inputSlotFilters.get(i));
-            buf.writeBoolean(isInputSlotAllowed(i)); // §83
-        }
+        rebuildInputSlots();
+        packSlots.writeClient(buf);
         buf.writeVarInt(moduleSlots.getSlots());
     }
 
-    /**
-     * §53 (2026-09-08, dedicated-server fix): applies the layout written by
-     * {@link #writeClientSlotLayout}. {@link ResearchDataManager}'s maps are filled by
-     * {@code AddReloadListenerEvent}, which only ever fires server-side, so on a dedicated server
-     * the client's copy of this block entity used to resolve zero conversions (0 input slots) and
-     * the {@link #fallbackTier} module count - {@code ResearchLabMenu} then built a slot list that
-     * did not match the server's, shifting every slot index. Singleplayer never showed this because
-     * both "sides" share the same static maps.
-     */
-    public void applyClientSlotLayout(List<ResourceLocation> ids,
-                                      List<Either<ResourceLocation, TagKey<Item>>> filters,
-                                      boolean[] allowed,
-                                      int moduleSlotCount) {
+    public void applyClientSlotLayout(FriendlyByteBuf buf) {
         if (level != null && !level.isClientSide) {
-            return; // server-side data is authoritative - never overwrite it from a buffer
+            packSlots.readClient(buf);
+            buf.readVarInt();
+            return;
         }
-        this.conversionOrder = List.copyOf(ids);
-        this.inputSlotFilters = List.copyOf(filters);
-        this.inputSlotAllowed = allowed.clone();
-        if (inputSlots.getSlots() != ids.size()) {
-            this.inputSlots = createInputHandler(ids.size());
-        }
+        packSlots.readClient(buf);
+        int moduleSlotCount = buf.readVarInt();
         if (moduleSlots.getSlots() != moduleSlotCount) {
             this.moduleSlots = createModuleHandler(moduleSlotCount);
         }
@@ -568,12 +467,8 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
      */
     public List<ItemStack> contentsForDrop() {
         List<ItemStack> drops = new ArrayList<>();
-        for (int i = 0; i < inputSlots.getSlots(); i++) {
-            ItemStack stack = inputSlots.getStackInSlot(i);
-            if (!stack.isEmpty()) {
-                drops.add(stack.copy());
-            }
-        }
+        drops.addAll(packSlots.contents());
+        drops.addAll(pendingDrops);
         for (int i = 0; i < moduleSlots.getSlots(); i++) {
             ItemStack stack = moduleSlots.getStackInSlot(i);
             if (!stack.isEmpty()) {
@@ -593,12 +488,8 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         return drops;
     }
 
-    public List<ResourceLocation> conversionOrder() {
-        return conversionOrder;
-    }
-
     public ItemStackHandler inputSlots() {
-        return inputSlots;
+        return packSlots.handler();
     }
 
     public ItemStackHandler moduleSlots() {
@@ -765,14 +656,17 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         }
         boolean desired = activeHoldTicks > 0;
         BlockState current = level.getBlockState(pos);
-        if (current.getBlock() instanceof ResearchLabBlock && current.getValue(ResearchLabBlock.ACTIVE) != desired) {
+        if (current.getBlock() instanceof ResearchLabBlock machine && current.getValue(ResearchLabBlock.ACTIVE) != desired) {
             level.setBlock(pos, current.setValue(ResearchLabBlock.ACTIVE, desired), Block.UPDATE_CLIENTS);
+            MachineShapes.setActive(level, pos, current, machine.machineSpec(), current.getValue(ResearchLabBlock.FACING),
+                    ResearchLabBlock.ACTIVE, desired);
         }
     }
 
     /** Re-sends the inserted-pack list to clients whenever it changes (2026-09-10: ring holders show the actual packs). */
     private void syncDisplayPacks(Level level, BlockPos pos) {
         List<ResourceLocation> ids = new ArrayList<>();
+        ItemStackHandler inputSlots = packSlots.handler();
         for (int i = 0; i < inputSlots.getSlots(); i++) {
             ItemStack stack = inputSlots.getStackInSlot(i);
             if (!stack.isEmpty()) {
@@ -857,6 +751,7 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
     private void tickServer(ServerLevel level) {
         tickPowerGeneration();
         rebuildInputSlots();
+        flushPendingDrops();
         returnLegacyCharge(); // §84: once, for a save written before §84
         if (scopeKey == null) {
             return;
@@ -946,30 +841,10 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         // pack placed in "the wrong" slot showed a green chip while the server waited forever.
         // Searching all slots with a used-set keeps the two in agreement and makes conversionOrder
         // synchronization unnecessary.
-        List<Integer> slots = new ArrayList<>(sp.packs().size());
-        Set<Integer> usedSlots = new HashSet<>();
-        boolean allMapped = true;
-        for (ResourceLocation packId : sp.packs()) {
-            ResearchConversion conversion = ResearchDataManager.conversions().get(packId);
-            int found = -1;
-            if (conversion != null) {
-                for (int i = 0; i < inputSlots.getSlots(); i++) {
-                    if (usedSlots.contains(i) || !isInputSlotAllowed(i)) {
-                        continue; // one physical stack can only satisfy one required pack (§83: in an accepted slot)
-                    }
-                    if (conversion.matches(inputSlots.getStackInSlot(i))) {
-                        found = i;
-                        break;
-                    }
-                }
-            }
-            if (found < 0) {
-                allMapped = false; // required pack absent (or unknown/not accepted by this lab's tier)
-                break;
-            }
-            usedSlots.add(found);
-            slots.add(found);
-        }
+        ItemStackHandler inputSlots = packSlots.handler();
+        List<Integer> found = packSlots.findSlots(sp.packs(), ResearchDataManager.conversions());
+        boolean allMapped = found != null;
+        List<Integer> slots = found != null ? found : List.of();
 
         // §43 (2026-08-19): computed up front (before any early return below) and mirrored via
         // scienceProgressData so ResearchLabScreen's progress bar denominator is accurate even while
@@ -1092,10 +967,7 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         }
         List<ItemStack> leftovers = new ArrayList<>();
         for (ItemStack stack : legacyChargeReturn) {
-            ItemStack remainder = stack.copy();
-            for (int slot = 0; slot < inputSlots.getSlots() && !remainder.isEmpty(); slot++) {
-                remainder = inputSlots.insertItem(slot, remainder, false);
-            }
+            ItemStack remainder = PackMenus.insertAll(packSlots.prioritizedView(), stack.copy());
             if (!remainder.isEmpty()) {
                 leftovers.add(remainder);
             }
@@ -1109,7 +981,7 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.research_lib.research_lab");
+        return getBlockState().getBlock().getName();
     }
 
     @Nullable
@@ -1121,7 +993,7 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return inputSlotsCap.cast();
+            return packSlots.capability().cast();
         }
         if (cap == ForgeCapabilities.ENERGY) {
             return energyCap.cast();
@@ -1132,14 +1004,14 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
     @Override
     public void invalidateCaps() {
         super.invalidateCaps();
-        inputSlotsCap.invalidate();
+        packSlots.invalidateCapability();
         energyCap.invalidate();
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.put("input_slots", inputSlots.serializeNBT());
+        packSlots.save(tag, "pack_slots");
         tag.put("module_slots", moduleSlots.serializeNBT());
         tag.put("energy", energyStorage.serializeNBT());
         tag.put("fuel_slot", fuelSlot.serializeNBT());
@@ -1147,9 +1019,11 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         if (scopeKey != null) {
             tag.putUUID("scope_key", scopeKey);
         }
-        ListTag ids = new ListTag();
-        conversionOrder.forEach(id -> ids.add(StringTag.valueOf(id.toString())));
-        tag.put("conversion_order", ids);
+        if (!pendingDrops.isEmpty()) {
+            ListTag pendingTag = new ListTag();
+            pendingDrops.forEach(stack -> pendingTag.add(stack.save(new CompoundTag())));
+            tag.put("pending_drops", pendingTag);
+        }
         tag.putLong("productivity_work", productivityWork); // §75
         // §84: the productivity bank's target (these used to tag §75's prepaid charge).
         if (productivityNodeId != null) {
@@ -1172,47 +1046,24 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        List<ResourceLocation> ids = new ArrayList<>();
-        ListTag idsTag = tag.getList("conversion_order", Tag.TAG_STRING);
-        for (int i = 0; i < idsTag.size(); i++) {
-            ResourceLocation id = ResourceLocation.tryParse(idsTag.getString(i));
-            if (id != null) {
-                ids.add(id);
+        if (!packSlots.load(tag, "pack_slots")) {
+            List<String> keys = new ArrayList<>();
+            ListTag idsTag = tag.getList("conversion_order", Tag.TAG_STRING);
+            for (int i = 0; i < idsTag.size(); i++) {
+                ResourceLocation id = ResourceLocation.tryParse(idsTag.getString(i));
+                keys.add(id == null ? "invalid:" + i : PackSlotSet.packKey(id, 0));
+            }
+            packSlots.loadRaw(keys, tag.getCompound("input_slots"));
+        }
+        pendingDrops.clear();
+        ListTag pendingTag = tag.getList("pending_drops", Tag.TAG_COMPOUND);
+        for (int i = 0; i < pendingTag.size(); i++) {
+            ItemStack stack = ItemStack.of(pendingTag.getCompound(i));
+            if (!stack.isEmpty()) {
+                pendingDrops.add(stack);
             }
         }
-        this.conversionOrder = ids;
-        // §53: restore the per-slot accepted-item matchers alongside the id list, so isItemValid
-        // is correct from the moment the block entity loads (before the first server tick's
-        // rebuildInputSlots()).
-        List<Either<ResourceLocation, TagKey<Item>>> filters = new ArrayList<>(ids.size());
-        boolean[] allowed = new boolean[ids.size()];
-        int maxPackTier = labTier().maxInputSciencePackTier();
-        for (int i = 0; i < ids.size(); i++) {
-            ResearchConversion conversion = ResearchDataManager.conversions().get(ids.get(i));
-            filters.add(conversion == null ? Either.left(new ResourceLocation("minecraft", "air")) : conversion.input());
-            // §83: an unknown conversion already matches nothing (the "air" filter above).
-            allowed[i] = conversion == null || conversion.tier() <= maxPackTier;
-        }
-        this.inputSlotFilters = List.copyOf(filters);
-        this.inputSlotAllowed = allowed;
-        ItemStackHandler handler = createInputHandler(ids.size());
-        if (tag.contains("input_slots")) {
-            handler.deserializeNBT(tag.getCompound("input_slots"));
-        }
-        this.inputSlots = handler;
-        // §81 [6]: load() swaps the handler too, so the memoized capability has to follow it here
-        // just as it does in rebuildInputSlots().
-        this.inputSlotsCap.invalidate();
-        this.inputSlotsCap = LazyOptional.of(() -> inputSlots);
-        // §81 [22] 実機検証で見つけた退行の修正 (2026-11-01): the constructor already ran
-        // rebuildInputSlots() against the LIVE data and stamped lastConversionsRef with it; load()
-        // then overwrites conversionOrder and inputSlots with whatever the save holds. That left the
-        // short-circuit in rebuildInputSlots() looking at a self-consistent pair (slots == order
-        // size) under an unchanged map reference, so a lab saved under an older
-        // research_lab_tier (e.g. max_input_science_pack_tier 1, two slots) NEVER picked up a tier
-        // or conversion change - it kept the stale layout for the life of the world. Before §81 [22]
-        // the unconditional per-tick rebuild hid this. Clearing the stamp makes the next call
-        // recompute exactly once, after which the per-tick short-circuit works as intended.
+        this.forceSlotRebuild = true;
         this.lastConversionsRef = null;
         this.lastLabTiersRef = null; // §83
         this.productivityWork = tag.getLong("productivity_work"); // §75
@@ -1260,5 +1111,6 @@ public class ResearchLabBlockEntity extends BlockEntity implements MenuProvider 
         if (tag.contains("scope_key")) {
             this.scopeKey = tag.getUUID("scope_key");
         }
+        rebuildInputSlots();
     }
 }

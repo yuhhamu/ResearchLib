@@ -125,7 +125,7 @@ public class ResearchBenchRenderer implements BlockEntityRenderer<ResearchBenchB
     public void render(ResearchBenchBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource buffers,
                        int packedLight, int packedOverlay) {
         BlockState state = be.getBlockState();
-        if (!(state.getBlock() instanceof ResearchBenchBlock)) {
+        if (!(state.getBlock() instanceof ResearchBenchBlock bench) || !bench.machineSpec().builtin()) {
             return;
         }
         Direction facing = state.getValue(ResearchBenchBlock.FACING);

@@ -51,6 +51,7 @@ public final class ResearchDataManager {
         // ICondition.IContext.EMPTY 固定だったため forge:tag_empty 等のタグ参照条件が
         // 正しく評価されていなかった(AbstractCodecReloadListener のフィールド Javadoc 参照)。
         AbstractCodecReloadListener.setConditionContext(event.getConditionContext());
+        com.yuhhamu.researchlib.core.spec.ScriptDefinitions.invalidate();
         event.addListener(CONVERSIONS);
         event.addListener(RECIPE_LOCK_GROUPS); // §24.2.2: must apply before NODES, see field javadoc above
         event.addListener(NODES);

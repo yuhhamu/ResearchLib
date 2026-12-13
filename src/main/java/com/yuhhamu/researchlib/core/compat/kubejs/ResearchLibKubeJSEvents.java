@@ -51,6 +51,12 @@ public final class ResearchLibKubeJSEvents {
      */
     public static final EventHandler DEFINE = GROUP.server("define", () -> DefineEventJS.class);
 
+    public static final EventHandler MODIFY_GUI = GROUP.startup("modifyGui", () -> GuiLayoutBuilderJS.class).extra(Extra.REQUIRES_ID);
+
+    public static final EventHandler DRAW_GUI = GROUP.client("drawGui", () -> MachineGuiEventJS.class).extra(Extra.ID);
+
+    public static final EventHandler GUI_TOOLTIP = GROUP.client("guiTooltip", () -> MachineGuiEventJS.class).extra(Extra.ID);
+
     /** {@link ResearchLibKubeJSPlugin#registerEvents()}から一度だけ呼ばれる。 */
     public static void register() {
         GROUP.register();

@@ -4,6 +4,27 @@
 
 ## [Unreleased]
 
+### Added
+
+- Science packs, research labs and research benches can be added with KubeJS startup scripts (`research_lib:science_pack`, `research_lib:lab`, `research_lib:bench`), with their own textures or models. Labs and benches can be bigger than one block, like a bed: any of their blocks opens the GUI, and breaking one breaks the whole machine.
+- A research bench can take several science packs, so research that needs more than one pack can be done by hand.
+- Labs and benches can have generic pack slots that take any pack the machine accepts.
+- Server scripts can change labs, benches and science packs (`event.lab`, `event.bench`, `event.sciencePack`), and the change applies on `/reload`.
+- The lab and bench GUIs can be rearranged and given a background image, and client scripts can draw on them or add hover text.
+
+### Changed
+
+- The research bench's red warning now appears when the bench does not take a pack the research needs. Before, it appeared whenever a research needed more than one pack.
+
+---
+
+- KubeJS の startup スクリプトでサイエンスパック・研究所・研究台を追加できるようになりました(`research_lib:science_pack`・`research_lib:lab`・`research_lib:bench`)。テクスチャやモデルは自由に用意できます。研究所・研究台はベッドのように2ブロック以上にもでき、どのブロックからでも GUI を開け、1つ壊すと全体が壊れます。
+- 研究台で複数のサイエンスパックを受け付けられるようになり、複数のパックが必要な研究も手で進められるようになりました。
+- 研究所・研究台に、受け付けるパックならどれでも入る汎用スロットを作れるようになりました。
+- server スクリプトで研究所・研究台・サイエンスパックを変えられるようになりました(`event.lab`・`event.bench`・`event.sciencePack`)。`/reload` で反映されます。
+- 研究所・研究台の GUI の配置を変えたり背景画像を付けたりでき、client スクリプトから描き足したりホバーの説明を足したりできるようになりました。
+- 研究台の赤い警告は、その研究台が研究に必要なパックを受け付けないときに出るようになりました。以前は、複数のパックが必要な研究ならいつも出ていました。
+
 ## [0.2.3] - 2026-12-11
 
 ### Added

@@ -7,6 +7,11 @@ import com.yuhhamu.researchlib.core.data.ResearchDataManager;
 import com.yuhhamu.researchlib.core.data.ResearchNode;
 import com.yuhhamu.researchlib.core.pack.PackItemHandler;
 import com.yuhhamu.researchlib.core.pack.PackWear;
+import com.yuhhamu.researchlib.core.pack.PackSlotSet;
+import com.yuhhamu.researchlib.core.pack.PackMenus;
+import com.yuhhamu.researchlib.core.data.PackSlotLayout;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import com.yuhhamu.researchlib.core.progress.ResearchEtaTracker;
 import com.yuhhamu.researchlib.core.progress.ResearchProgressStore;
 import com.yuhhamu.researchlib.core.progress.ResearchWork;
@@ -121,8 +126,13 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
 
     private final ResourceLocation benchId;
     private UUID scopeKey;
-    private final ItemStackHandler slot;
-    private final LazyOptional<IItemHandler> slotCap;
+    private final PackSlotSet packSlots = new PackSlotSet(this::setChanged);
+    @Nullable
+    private Map<ResourceLocation, ResearchConversion> lastConversionsRef = null;
+    @Nullable
+    private Map<ResourceLocation, ResearchBench> lastBenchesRef = null;
+    private boolean forceSlotRebuild = true;
+    private final List<ItemStack> pendingReturn = new ArrayList<>();
 
     /** Players with this bench's {@link ResearchBenchMenu} currently open (server-side only). */
     private final Set<UUID> viewers = new HashSet<>();
@@ -135,6 +145,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
      * elsewhere. This field only holds a pre-§84 save's prepaid pack until it is put back.
      */
     private ItemStack legacyChargeReturn = ItemStack.EMPTY;
+
     /** §84: wear of the pack in the slot, in permille - the GUI's cycle figure. */
     private int currentWearPermille = 0;
     /** The cycle length the bench is currently working at. */
@@ -152,13 +163,6 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
     /** §71 (F-7): the research level {@link #progressAccumulator} was last accumulated for - see
      * {@code ResearchLabBlockEntity#lastProcessedLevel} for why a level change must discard it. */
     private int lastProcessedLevel = 0;
-    /** §53 (2026-09-08, dedicated-server fix): client-side mirror of
-     * {@code acceptedConversion().input()}, delivered through the menu open buffer. {@link
-     * ResearchDataManager} is only populated server-side ({@code AddReloadListenerEvent}), so on a
-     * dedicated server {@link #acceptedConversion()} returned {@code null} on the client and the
-     * slot's {@code isItemValid} rejected everything - the player simply couldn't place a pack. */
-    @Nullable
-    private Either<ResourceLocation, TagKey<Item>> clientAcceptedInput = null;
     private int ticksUntilNextQte = QTE_INTERVAL_TICKS;
     private boolean speedBoostActive = false;
     /** Model animation (2026-09-10): set by {@link #tickServer} on every tick the cycle actually advanced;
@@ -182,18 +186,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
     public ResearchBenchBlockEntity(BlockPos pos, BlockState state, ResourceLocation benchId) {
         super(ModBlockEntities.RESEARCH_BENCH.get(), pos, state);
         this.benchId = benchId;
-        this.slot = new PackItemHandler(1) { // §84: wear-aware merge/split
-            @Override
-            protected void onContentsChanged(int slot) {
-                setChanged();
-            }
-
-            @Override
-            public boolean isItemValid(int slot, ItemStack stack) {
-                return acceptsItem(stack);
-            }
-        };
-        this.slotCap = LazyOptional.of(() -> slot);
+        rebuildSlots();
     }
 
     @Nullable
@@ -201,52 +194,46 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         return ResearchDataManager.benches().get(benchId);
     }
 
-    /** The single {@link ResearchConversion} this bench accepts (&sect;6.12's "one science pack only" restriction), if loaded. */
-    @Nullable
-    public ResearchConversion acceptedConversion() {
+    public void rebuildSlots() {
+        Map<ResourceLocation, ResearchConversion> conversions = ResearchDataManager.conversions();
+        Map<ResourceLocation, ResearchBench> benches = ResearchDataManager.benches();
+        if (!forceSlotRebuild && conversions == lastConversionsRef && benches == lastBenchesRef) {
+            return;
+        }
+        this.forceSlotRebuild = false;
+        this.lastConversionsRef = conversions;
+        this.lastBenchesRef = benches;
         ResearchBench bench = benchData();
-        return bench == null ? null : ResearchDataManager.conversions().get(bench.acceptedConversion());
-    }
-
-    private static boolean matchesConversion(ItemStack stack, ResearchConversion conversion) {
-        return conversion.matches(stack); // §53: single shared definition, see ResearchConversion#matches
-    }
-
-    /** §53: side-aware accepted-item test - the server consults the loaded {@code
-     * research_conversion}, the client the matcher it received in the menu open buffer. */
-    private boolean acceptsItem(ItemStack stack) {
-        if (level != null && level.isClientSide) {
-            return clientAcceptedInput != null && ResearchConversion.matches(clientAcceptedInput, stack);
-        }
-        ResearchConversion conversion = acceptedConversion();
-        return conversion != null && conversion.matches(stack);
-    }
-
-    /** §53: writes this bench's accepted-item matcher into the menu open buffer (server-side, from
-     * {@code ResearchBenchBlock#use}). */
-    public void writeClientAcceptedInput(FriendlyByteBuf buf) {
-        ResearchConversion conversion = acceptedConversion();
-        buf.writeBoolean(conversion != null);
-        if (conversion != null) {
-            ResearchConversion.writeInput(buf, conversion.input());
+        List<ResourceLocation> accepted = bench == null ? List.of() : bench.acceptedConversions();
+        PackSlotLayout layout = bench == null ? PackSlotLayout.DEDICATED_LAYOUT : bench.packSlots();
+        List<PackSlotSet.SlotSpec> specs = PackSlotSet.resolve(layout, accepted,
+                id -> accepted.contains(id) && conversions.containsKey(id));
+        List<ItemStack> leftovers = packSlots.apply(specs, accepted, conversions);
+        if (!leftovers.isEmpty()) {
+            pendingReturn.addAll(leftovers);
         }
     }
 
-    /** §53: applies what {@link #writeClientAcceptedInput} wrote (client-side only). */
-    public void applyClientAcceptedInput(@Nullable Either<ResourceLocation, TagKey<Item>> input) {
-        if (level != null && !level.isClientSide) {
-            return; // server-side data is authoritative
-        }
-        this.clientAcceptedInput = input;
+    public PackSlotSet packSlots() {
+        return packSlots;
+    }
+
+    public ItemStackHandler inputSlots() {
+        return packSlots.handler();
+    }
+
+    public void writeClientSlotLayout(FriendlyByteBuf buf) {
+        rebuildSlots();
+        packSlots.writeClient(buf);
+    }
+
+    public void applyClientSlotLayout(FriendlyByteBuf buf) {
+        packSlots.readClient(buf);
     }
 
     public void setScopeKey(UUID scopeKey) {
         this.scopeKey = scopeKey;
         setChanged();
-    }
-
-    public ItemStackHandler slot() {
-        return slot;
     }
 
     /** §43 (2026-08-19): client sync for {@code ResearchBenchScreen}'s cycle progress bar - same
@@ -362,8 +349,10 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         }
         boolean desired = activeHoldTicks > 0;
         BlockState current = level.getBlockState(pos);
-        if (current.getBlock() instanceof ResearchBenchBlock && current.getValue(ResearchBenchBlock.ACTIVE) != desired) {
+        if (current.getBlock() instanceof ResearchBenchBlock machine && current.getValue(ResearchBenchBlock.ACTIVE) != desired) {
             level.setBlock(pos, current.setValue(ResearchBenchBlock.ACTIVE, desired), Block.UPDATE_CLIENTS);
+            MachineShapes.setActive(level, pos, current, machine.machineSpec(), current.getValue(ResearchBenchBlock.FACING),
+                    ResearchBenchBlock.ACTIVE, desired);
         }
     }
 
@@ -421,6 +410,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
      * {@code crank()} did. Also drives the QTE timer ({@link #QTE_INTERVAL_TICKS}).
      */
     private void tickServer(ServerLevel level) {
+        rebuildSlots();
         returnLegacyCharge(); // §84: once, for a save written before §84
         if (viewers.isEmpty()) {
             return;
@@ -428,16 +418,9 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         if (scopeKey == null) {
             return;
         }
-        ResearchConversion conversion = acceptedConversion();
-        if (conversion == null) {
-            lastCycleTicksTarget = 0; // §43: no accepted conversion, nothing for the progress bar to show
-            return;
-        }
-     ItemStack stack = slot.getStackInSlot(0);
-        boolean validItem = matchesConversion(stack, conversion);
-
-        if (!validItem) {
-            lastCycleTicksTarget = 0; // §43: nothing in the slot, no cycle actively progressing
+        ResearchBench bench = benchData();
+        if (bench == null) {
+            lastCycleTicksTarget = 0;
             return;
         }
 
@@ -489,11 +472,16 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
             return;
         }
         ResearchNode.ScienceProcessing sp = node.scienceCost().get();
-        ResearchBench bench = benchData();
-        if (sp.packs().size() != 1 || bench == null || !sp.packs().get(0).equals(bench.acceptedConversion())) {
+        if (!bench.acceptedConversions().containsAll(sp.packs())) {
             lastCycleTicksTarget = 0;
-            clearScienceCharge(); // §81 [2]: this bench cannot work on the new head at all
-            return; // structurally unsupported at the bench (§6.12/§42) - stays idle
+            clearScienceCharge();
+            return;
+        }
+        List<Integer> slots = packSlots.findSlots(sp.packs(), ResearchDataManager.conversions());
+        if (slots == null) {
+            lastCycleTicksTarget = 0;
+            clearScienceCharge();
+            return;
         }
         // §71 (F-7): the current level's cycle length - identical to sp.processingTicks() for a
         // node without `levels`, so the bench is unchanged for every pre-§71 node.
@@ -533,7 +521,10 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
         // capped by what the stack can still pay for, and only what the shared pool actually
         // absorbed is billed (rounded up), so a clamped or rejected contribution costs nothing.
         long contribution = Math.max(1L, Math.round(increment * ResearchWork.SCALE));
-        contribution = Math.min(contribution, PackWear.availableWork(slot.getStackInSlot(0), unit));
+        ItemStackHandler slot = packSlots.handler();
+        for (int idx : slots) {
+            contribution = Math.min(contribution, PackWear.availableWork(slot.getStackInSlot(idx), unit));
+        }
         if (contribution <= 0) {
             return;
         }
@@ -542,9 +533,11 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
                 overworld, scopeKey, activeId, currentLevel, contribution, 0L);
         long wear = PackWear.wearFor(result.absorbedWork(), unit);
         if (wear > 0) {
-            slot.setStackInSlot(0, PackWear.consume(slot.getStackInSlot(0), wear));
+            for (int idx : slots) {
+                slot.setStackInSlot(idx, PackWear.consume(slot.getStackInSlot(idx), wear));
+            }
         }
-        currentWearPermille = (int) (PackWear.get(slot.getStackInSlot(0)) * 1000L / PackWear.SCALE);
+        currentWearPermille = (int) (PackWear.get(slot.getStackInSlot(slots.get(0))) * 1000L / PackWear.SCALE);
         // §81 [1]: completion / level-up / queue changes are broadcast by ResearchProgressStore
         // itself; this only covers the mid-research cycle notches, which change no queue.
         if (result.boundariesCrossed() > 0) {
@@ -556,20 +549,35 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
     /** §84: resets the GUI's cycle figure when the bench has no §42 science target. (Before §84 this
      * also retired the prepaid charge; partly-used packs now simply stay worn in the slot.) */
     private void clearScienceCharge() {
-        currentWearPermille = PackWear.get(slot.getStackInSlot(0)) * 1000 / PackWear.SCALE;
+        currentWearPermille = 0;
         lastUnitWork = 0L;
     }
 
     /** §84: puts a pre-§84 save's prepaid pack back into the slot (worn), or drops it if it no longer fits. */
     private void returnLegacyCharge() {
-        if (legacyChargeReturn.isEmpty() || level == null || level.isClientSide) {
+        if (level == null || level.isClientSide) {
             return;
         }
-        ItemStack remainder = slot.insertItem(0, legacyChargeReturn.copy(), false);
-        legacyChargeReturn = ItemStack.EMPTY;
-        if (!remainder.isEmpty()) {
-            SimpleContainer bag = new SimpleContainer(1);
-            bag.setItem(0, remainder);
+        if (!legacyChargeReturn.isEmpty()) {
+            pendingReturn.add(legacyChargeReturn);
+            legacyChargeReturn = ItemStack.EMPTY;
+        }
+        if (pendingReturn.isEmpty()) {
+            return;
+        }
+        List<ItemStack> leftovers = new ArrayList<>();
+        for (ItemStack stack : pendingReturn) {
+            ItemStack rest = PackMenus.insertAll(packSlots.prioritizedView(), stack.copy());
+            if (!rest.isEmpty()) {
+                leftovers.add(rest);
+            }
+        }
+        pendingReturn.clear();
+        if (!leftovers.isEmpty()) {
+            SimpleContainer bag = new SimpleContainer(leftovers.size());
+            for (int i = 0; i < leftovers.size(); i++) {
+                bag.setItem(i, leftovers.get(i));
+            }
             Containers.dropContents(level, worldPosition, bag);
         }
         setChanged();
@@ -582,11 +590,8 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
      * its contents silently.
      */
     public List<ItemStack> contentsForDrop() {
-        List<ItemStack> drops = new ArrayList<>();
-        ItemStack stack = slot.getStackInSlot(0);
-        if (!stack.isEmpty()) {
-            drops.add(stack.copy());
-        }
+        List<ItemStack> drops = new ArrayList<>(packSlots.contents());
+        pendingReturn.forEach(stack -> drops.add(stack.copy()));
         if (!legacyChargeReturn.isEmpty()) { // §84: a pre-§84 prepaid pack not yet put back
             drops.add(legacyChargeReturn.copy());
         }
@@ -753,7 +758,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.research_lib.research_bench");
+        return getBlockState().getBlock().getName();
     }
 
     @Nullable
@@ -765,7 +770,7 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return slotCap.cast();
+            return packSlots.capability().cast();
         }
         return super.getCapability(cap, side);
     }
@@ -773,13 +778,18 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
     @Override
     public void invalidateCaps() {
         super.invalidateCaps();
-        slotCap.invalidate();
+        packSlots.invalidateCapability();
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.put("slot", slot.serializeNBT());
+        packSlots.save(tag, "pack_slots");
+        if (!pendingReturn.isEmpty()) {
+            ListTag pendingTag = new ListTag();
+            pendingReturn.forEach(stack -> pendingTag.add(stack.save(new CompoundTag())));
+            tag.put("pending_return", pendingTag);
+        }
         if (scopeKey != null) {
             tag.putUUID("scope_key", scopeKey);
         }
@@ -802,9 +812,25 @@ public class ResearchBenchBlockEntity extends BlockEntity implements MenuProvide
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        if (tag.contains("slot")) {
-            slot.deserializeNBT(tag.getCompound("slot"));
+        pendingReturn.clear();
+        if (!packSlots.load(tag, "pack_slots") && tag.contains("slot")) {
+            ItemStackHandler old = new ItemStackHandler(1);
+            old.deserializeNBT(tag.getCompound("slot"));
+            for (int i = 0; i < old.getSlots(); i++) {
+                if (!old.getStackInSlot(i).isEmpty()) {
+                    pendingReturn.add(old.getStackInSlot(i));
+                }
+            }
         }
+        ListTag pendingTag = tag.getList("pending_return", Tag.TAG_COMPOUND);
+        for (int i = 0; i < pendingTag.size(); i++) {
+            ItemStack stack = ItemStack.of(pendingTag.getCompound(i));
+            if (!stack.isEmpty()) {
+                pendingReturn.add(stack);
+            }
+        }
+        this.forceSlotRebuild = true;
+        rebuildSlots();
         if (tag.contains("scope_key")) {
             this.scopeKey = tag.getUUID("scope_key");
         }

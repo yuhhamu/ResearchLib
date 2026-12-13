@@ -22,6 +22,8 @@ ProbeJS 用の型定義は `core/compat/probejs`(設計書 §97)。コンパイ�
 - `devpacks/` — jar に入れない研究ツリーのデータパック(バニラ進行ツリー・AE2 ツリー・検証用ツリー)。
   テストワールドの `datapacks/` にコピーして使う。詳しくは `devpacks/README.md`。
 - `libs/` — WhoPutItThere の jar(コンパイル用)。
+- `examples/kubejs/` — サイエンスパック・研究所・研究台を KubeJS で追加するひな型と、横2ブロックの「大きな研究台」の見本
+  (モデル・テクスチャ付き)。Modpack の `kubejs/` にそのままコピーして使える(設計書 §105)。
 
 公開用の説明文は `CURSEFORGE.md`、プロジェクトアイコンは `logo.png`(400x400、jar には
 `research_lib_logo.png` として同梱)。

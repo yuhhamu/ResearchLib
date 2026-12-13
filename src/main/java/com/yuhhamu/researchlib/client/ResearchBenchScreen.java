@@ -1,6 +1,11 @@
 package com.yuhhamu.researchlib.client;
 
 import com.yuhhamu.researchlib.block.ResearchBenchMenu;
+import com.yuhhamu.researchlib.block.ResearchBenchBlock;
+import com.yuhhamu.researchlib.client.gui.MachineGuiContext;
+import com.yuhhamu.researchlib.client.gui.MachineGuiHooks;
+import com.yuhhamu.researchlib.core.gui.GuiLayout;
+import net.minecraftforge.registries.ForgeRegistries;
 import com.yuhhamu.researchlib.network.CrankBenchPacket;
 import com.yuhhamu.researchlib.network.NetworkHandler;
 import com.yuhhamu.researchlib.client.ui.GuiText;
@@ -104,14 +109,18 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
     private List<IconGridCell.CornerBadge> cacheBadges = List.of();
     private List<ItemStack> cachePackIcons = List.of();
 
-    /** §81: the pack this bench accepts, for the empty-slot silhouette (see {@link #ghostPack}). */
-    private ItemStack ghostPack = ItemStack.EMPTY;
-    private boolean ghostPackResolved;
-    private int ghostPackGeneration = -1;
+    private Item[] slotItems = new Item[0];
+    private Item[] genericItems = new Item[0];
+    private boolean slotItemsResolved;
+    private int slotItemsGeneration = -1;
+    private final MachineGuiContext ctx;
 
     public ResearchBenchScreen(ResearchBenchMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageWidth = 176;
+        ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(menu.blockEntity().getBlockState().getBlock());
+        this.ctx = new MachineGuiContext(blockId == null ? new ResourceLocation("research_lib", "research_bench") : blockId,
+                "bench", menu.layout());
+        this.imageWidth = menu.imageWidth();
         // §81 (2026-10-31, レビュー「研究台の imageHeight が Menu のスロット配置より10px過大」):
         // the menu owns the layout arithmetic, so this cannot drift from where the slots are. The
         // screen's own copy still added the「インベントリ」label's 10px row that §79 deleted
@@ -124,8 +133,9 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
     @Override
     protected void init() {
         super.init();
+        GuiLayout.Rect r = crankRect();
         crankButton = addRenderableWidget(Button.builder(Component.translatable("gui.research_lib.qte_key"), b -> crank())
-                .bounds(leftPos + CRANK_BUTTON_X, topPos + CRANK_BUTTON_Y, CRANK_BUTTON_WIDTH, CRANK_BUTTON_HEIGHT)
+                .bounds(leftPos + r.x(), topPos + r.y(), r.w(), r.h())
                 .build());
         crankButton.visible = false; // §75: shown only while a QTE is on screen (see #render)
     }
@@ -142,13 +152,58 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         NetworkHandler.CHANNEL.sendToServer(new CrankBenchPacket(ClientBenchQteState.toServerTime(clientGameTime)));
     }
 
+    private GuiLayout.Rect crankRect() {
+        return ctx.part("qte_button", CRANK_BUTTON_X, menu.crankY(), CRANK_BUTTON_WIDTH, CRANK_BUTTON_HEIGHT);
+    }
+
+    private GuiLayout.Rect progressRect() {
+        return ctx.part("progress_bar", 8, menu.progressBarY(), imageWidth - 16, PROGRESS_BAR_HEIGHT);
+    }
+
+    private void fillContext(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        ctx.beginFrame(graphics, leftPos, topPos, imageWidth, imageHeight, mouseX, mouseY, partialTick);
+        ResourceLocation selected = ClientResearchProgress.selectedNode();
+        TreeSyncPacket.NodeEntry node = selected == null ? null : ClientResearchTreeData.node(selected);
+        ctx.node = node == null ? null : node.id();
+        ctx.nodeTitle = node == null ? null : Component.translatable(node.title());
+        ctx.level = node == null ? 0 : ClientResearchProgress.currentLevel(node);
+        ctx.progress = node == null ? 0 : overallProgress(node);
+        ctx.cycle = menu.blockEntity().cyclePermille() / 1000.0;
+        ctx.boosting = menu.blockEntity().clientSpeedBoost();
+        ctx.qte = qteOnScreen();
+        ctx.runnable = node == null || runnableHere(node);
+        var state = menu.blockEntity().getBlockState();
+        ctx.active = state.hasProperty(ResearchBenchBlock.ACTIVE) && state.getValue(ResearchBenchBlock.ACTIVE);
+    }
+
+    private boolean runnableHere(TreeSyncPacket.NodeEntry node) {
+        return node.scienceCost().isEmpty()
+                || menu.blockEntity().packSlots().acceptedIds().containsAll(node.scienceCost().get().packs());
+    }
+
+    private void drawPanel(GuiGraphics graphics, int x, int y) {
+        GuiLayout layout = menu.layout();
+        if (layout.background() != null) {
+            graphics.blit(layout.background(), x, y, 0, 0, imageWidth, imageHeight, layout.textureWidth(), layout.textureHeight());
+            return;
+        }
+        drawBevelPanel(graphics, x, y, x + imageWidth, y + imageHeight);
+    }
+
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
 
-        drawBevelPanel(graphics, x, y, x + imageWidth, y + imageHeight);
-        renderSlotBackgrounds(graphics, x, y);
+        fillContext(graphics, mouseX, mouseY, partialTick);
+        ctx.phase = "background";
+        MachineGuiHooks.get().draw(ctx);
+        if (ctx.drawn("panel")) {
+            drawPanel(graphics, x, y);
+        }
+        if (ctx.drawn("slot_backgrounds")) {
+            renderSlotBackgrounds(graphics, x, y);
+        }
         renderPackSlotGhost(graphics, x, y);
         // §76: the QTE bar/status are NOT drawn here any more. renderBg runs before the slots, the
         // slot items (GuiGraphics#renderItem pushes to z=150) and renderMachineHeader's node card,
@@ -162,7 +217,7 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
      * info band in §44), since the per-slot backgrounds (see {@link #renderSlotBackgrounds}) supply
      * the slot-specific bevels instead of a whole-texture blit. */
     private void drawBevelPanel(GuiGraphics graphics, int x1, int y1, int x2, int y2) {
-        graphics.fill(x1, y1, x2, y2, 0xFFC6C6C6);
+        graphics.fill(x1, y1, x2, y2, ctx.color("panel", 0xFFC6C6C6));
         graphics.fill(x1, y1, x2, y1 + 1, 0xFFFFFFFF);
         graphics.fill(x1, y1, x1 + 1, y2, 0xFFFFFFFF);
         graphics.fill(x1, y2 - 1, x2, y2, 0xFF555555);
@@ -202,11 +257,15 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         // so a full-width bar and the card necessarily overlap. Now that the bar is drawn on top
         // (see #render) that would hide the card's bottom edge, so the bar simply starts to the
         // right of the card instead - nothing covers anything.
+        if (!ctx.drawn("qte_bar")) {
+            return;
+        }
         boolean cardShown = ClientResearchProgress.selectedNode() != null;
         int barLeft = cardShown ? QTE_BAR_X + IconGridCell.SIZE + 4 : QTE_BAR_X;
-        int barX = leftPos + barLeft;
-        int barY = topPos + QTE_BAR_Y;
-        int barWidth = imageWidth - barLeft - QTE_BAR_X;
+        GuiLayout.Rect bar = ctx.part("qte_bar", barLeft, menu.qteBarY(), imageWidth - barLeft - QTE_BAR_X, QTE_BAR_HEIGHT);
+        int barX = leftPos + bar.x();
+        int barY = topPos + bar.y();
+        int barWidth = bar.w();
         qteBarX = barX;
         qteBarY = barY;
         qteBarWidth = barWidth;
@@ -270,7 +329,7 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
             brightColor = 0xFF88FF88;
             darkColor = 0xFF1F6F1F;
         }
-        if (line == null) {
+        if (line == null || !ctx.drawn("qte_status")) {
             return;
         }
         // §81 (2026-10-31, 実機「QTE文言がバー中央でなくパネル中央に置かれる」): centred on the
@@ -284,7 +343,8 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
                 : leftPos + (imageWidth - font.width(line)) / 2;
         // Drawn over the dark bar when one is on screen (bright + shadow), directly on the light
         // vanilla panel otherwise (dark, no shadow) - one row either way, so nothing below shifts.
-        graphics.drawString(font, line, textX, topPos + QTE_BAR_Y, barShown ? brightColor : darkColor, barShown);
+        int textY = barShown ? qteBarY : topPos + ctx.part("qte_bar", 0, menu.qteBarY(), 0, 0).y();
+        graphics.drawString(font, line, textX, textY, barShown ? brightColor : darkColor, barShown);
     }
 
     /** Draws a highlight outline around the crank button while a QTE is on screen. 2026-09-11: amber
@@ -326,7 +386,7 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         if (mouseX < qteBarX || mouseX >= qteBarX + qteBarWidth) {
             return;
         }
-        if (mouseY < qteBarY || mouseY >= qteBarY + QTE_BAR_HEIGHT) {
+        if (mouseY < qteBarY || mouseY >= qteBarY + QTE_BAR_HEIGHT || !ctx.drawn("qte_bar")) {
             return;
         }
         graphics.renderTooltip(font, Component.translatable("research_lib.bench.qte_hint"), mouseX, mouseY);
@@ -379,6 +439,7 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
     public void removed() {
         super.removed();
         ClientBenchQteState.reset();
+        MachineGuiHooks.get().closed(ctx);
     }
 
     @Override
@@ -391,7 +452,7 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
             ClientBenchQteState.claimIfUnbound(benchPos(), minecraft.level.getGameTime());
         }
         // §75: the button exists only for the QTE, so it appears with the QTE and goes away with it.
-        crankButton.visible = qteOnScreen();
+        crankButton.visible = qteOnScreen() && ctx.drawn("qte_button");
         super.render(graphics, mouseX, mouseY, partialTick);
         // §76: drawn after super.render and lifted above the item layer (z=150) so neither the
         // selected-node card nor the pack slot's item/count can cover the timing bar.
@@ -405,8 +466,20 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         }
         renderCrankHighlight(graphics);
         renderHelpChip(graphics, mouseX, mouseY);
-        renderQteTooltip(graphics, mouseX, mouseY);
+        ctx.graphics = graphics;
+        ctx.phase = "foreground";
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 400);
+        MachineGuiHooks.get().draw(ctx);
+        graphics.pose().popPose();
         renderTooltip(graphics, mouseX, mouseY);
+        List<Component> scripted = new ArrayList<>();
+        MachineGuiHooks.get().tooltip(ctx, scripted);
+        if (!scripted.isEmpty()) {
+            graphics.renderComponentTooltip(font, scripted, mouseX, mouseY);
+            return;
+        }
+        renderQteTooltip(graphics, mouseX, mouseY);
         renderNodeInfoTooltip(graphics, mouseX, mouseY);
         if (helpChipHovered) {
             graphics.renderComponentTooltip(font, helpLines(), mouseX, mouseY);
@@ -416,7 +489,10 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
     /** §79 (gui-standards.md §4 #7「タイトルのみ」): window title only. */
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, 8, 6, 0x404040, false);
+        if (ctx.drawn("title")) {
+            GuiLayout.Rect r = ctx.part("title", 8, 6, 0, 9);
+            graphics.drawString(font, title, r.x(), r.y(), ctx.color("title", 0x404040), false);
+        }
     }
 
     /**
@@ -429,66 +505,118 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
      * says it on the lab's required pack slots: the item itself, washed out.</p>
      */
     private void renderPackSlotGhost(GuiGraphics graphics, int x, int y) {
-        var slot = menu.getSlot(0);
-        if (!slot.getItem().isEmpty()) {
-            return;
-        }
-        ItemStack ghost = ghostPack();
-        if (ghost.isEmpty()) {
-            return;
-        }
-        int sx = x + slot.x - 1;
-        int sy = y + slot.y - 1;
-        graphics.pose().pushPose();
-        graphics.pose().translate(0, 0, 100);
-        graphics.renderFakeItem(ghost, sx + 1, sy + 1);
-        graphics.pose().popPose();
-        graphics.pose().pushPose();
-        graphics.pose().translate(0, 0, 300);
-        graphics.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0xA8C6C6C6);
-        graphics.pose().popPose();
-    }
-
-    /**
-     * §81: which pack to draw as the silhouette.
-     *
-     * <p>Found by asking the slot itself ({@link net.minecraft.world.inventory.Slot#mayPlace}, which
-     * for this menu reaches the accepted-item matcher §53 syncs into the block entity when the GUI
-     * opens) about each synced {@code research_conversion} in turn. That keeps this inside the
-     * client data that already exists - the bench's matcher is not otherwise exposed, and it can be
-     * an item tag rather than a single item, so there is nothing to simply read off it. Resolved
-     * once; until the conversions have arrived it answers "nothing" and is retried next frame.</p>
-     */
-    private ItemStack ghostPack() {
-        int generation = ClientResearchTreeData.generation();
-        if (ghostPackResolved && generation == ghostPackGeneration) {
-            return ghostPack;
-        }
-        ghostPackGeneration = generation;
-        var slot = menu.getSlot(0);
-        for (TreeSyncPacket.ConversionEntry conversion : ClientResearchTreeData.conversions()) {
-            if (conversion.item().isEmpty()) {
+        refreshSlotItems();
+        java.util.Set<Item> required = requiredItems();
+        for (int i = 0; i < menu.packSlotCount(); i++) {
+            var slot = menu.getSlot(i);
+            int sx = x + slot.x - 1;
+            int sy = y + slot.y - 1;
+            boolean generic = menu.blockEntity().packSlots().isGeneric(i);
+            Item accepted = generic ? cyclingGenericItem() : (i < slotItems.length ? slotItems[i] : null);
+            if (slot.getItem().isEmpty() && accepted != null && ctx.drawn("pack_ghosts")) {
+                graphics.pose().pushPose();
+                graphics.pose().translate(0, 0, 100);
+                graphics.renderFakeItem(new ItemStack(accepted), sx + 1, sy + 1);
+                graphics.pose().popPose();
+                graphics.pose().pushPose();
+                graphics.pose().translate(0, 0, 300);
+                graphics.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0xA8C6C6C6);
+                graphics.pose().popPose();
+            }
+            if (menu.packSlotCount() <= 1 || required.isEmpty() || !ctx.drawn("pack_outlines")) {
                 continue;
             }
-            ItemStack candidate = new ItemStack(BuiltInRegistries.ITEM.get(conversion.item().get()));
-            if (!candidate.isEmpty() && slot.mayPlace(candidate)) {
-                ghostPack = candidate;
-                ghostPackResolved = true;
-                return ghostPack;
+            boolean present = !slot.getItem().isEmpty();
+            if (generic) {
+                if (present && required.contains(slot.getItem().getItem())) {
+                    drawOutline(graphics, sx, sy, 0xFF55CC55);
+                }
+            } else if (accepted != null && required.contains(accepted)) {
+                drawOutline(graphics, sx, sy, present ? 0xFF55CC55 : 0xFFCC5555);
             }
         }
-        return ItemStack.EMPTY;
+    }
+
+    private void drawOutline(GuiGraphics graphics, int bx, int by, int color) {
+        graphics.fill(bx, by, bx + SLOT_SIZE, by + 1, color);
+        graphics.fill(bx, by + SLOT_SIZE - 1, bx + SLOT_SIZE, by + SLOT_SIZE, color);
+        graphics.fill(bx, by, bx + 1, by + SLOT_SIZE, color);
+        graphics.fill(bx + SLOT_SIZE - 1, by, bx + SLOT_SIZE, by + SLOT_SIZE, color);
+    }
+
+    private java.util.Set<Item> requiredItems() {
+        java.util.Set<Item> items = new java.util.HashSet<>();
+        ResourceLocation selected = ClientResearchProgress.selectedNode();
+        TreeSyncPacket.NodeEntry node = selected == null ? null : ClientResearchTreeData.node(selected);
+        if (node == null || node.scienceCost().isEmpty()) {
+            return items;
+        }
+        for (ResourceLocation packId : node.scienceCost().get().packs()) {
+            TreeSyncPacket.ConversionEntry conversion = ClientResearchTreeData.conversion(packId);
+            if (conversion != null && conversion.item().isPresent()) {
+                items.add(BuiltInRegistries.ITEM.get(conversion.item().get()));
+            }
+        }
+        return items;
+    }
+
+    private Item cyclingGenericItem() {
+        if (genericItems.length == 0) {
+            return null;
+        }
+        long t = minecraft != null && minecraft.level != null ? minecraft.level.getGameTime() / 20L : 0L;
+        return genericItems[(int) (t % genericItems.length)];
+    }
+
+    private void refreshSlotItems() {
+        int generation = ClientResearchTreeData.generation();
+        if (slotItemsResolved && generation == slotItemsGeneration) {
+            return;
+        }
+        slotItemsGeneration = generation;
+        var packSlots = menu.blockEntity().packSlots();
+        Item[] items = new Item[packSlots.size()];
+        boolean complete = true;
+        for (int i = 0; i < items.length; i++) {
+            ResourceLocation id = packSlots.dedicatedConversion(i);
+            if (id == null) {
+                continue;
+            }
+            TreeSyncPacket.ConversionEntry conversion = ClientResearchTreeData.conversion(id);
+            if (conversion == null) {
+                complete = false;
+                continue;
+            }
+            items[i] = conversion.item().map(BuiltInRegistries.ITEM::get).orElse(null);
+        }
+        List<Item> generic = new ArrayList<>();
+        for (ResourceLocation id : packSlots.acceptedIds()) {
+            TreeSyncPacket.ConversionEntry conversion = ClientResearchTreeData.conversion(id);
+            if (conversion == null) {
+                complete = false;
+                continue;
+            }
+            conversion.item().ifPresent(itemId -> generic.add(BuiltInRegistries.ITEM.get(itemId)));
+        }
+        slotItems = items;
+        genericItems = generic.toArray(new Item[0]);
+        slotItemsResolved = complete;
     }
 
     /** §81: bounds of the help chip, in the title row's right-hand corner (local x 159..168,
      * y 5..14). The pack slot's own cell starts at local y 17, so the two never meet. */
     private int[] helpChipRect() {
-        return new int[]{leftPos + imageWidth - 8 - HELP_CHIP_SIZE, topPos + 5, HELP_CHIP_SIZE, HELP_CHIP_SIZE};
+        GuiLayout.Rect r = ctx.part("help", imageWidth - 8 - HELP_CHIP_SIZE, 5, HELP_CHIP_SIZE, HELP_CHIP_SIZE);
+        return new int[]{leftPos + r.x(), topPos + r.y(), r.w(), r.h()};
     }
 
     /** §81 (gui-standards.md §2「初見向けの案内 = 2「？ボタンのみ」」, 早見表「必ず入れる」):
      * the bench's "?" chip. Only the tree screen had one, which the standard reads as 不足. */
     private void renderHelpChip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (!ctx.drawn("help")) {
+            helpChipHovered = false;
+            return;
+        }
         int[] rect = helpChipRect();
         helpChipHovered = within(mouseX, mouseY, rect[0], rect[1], rect[2], rect[3]);
         graphics.pose().pushPose();
@@ -515,10 +643,14 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
      * per user request (design doc §46). */
     private void renderMachineHeader(GuiGraphics graphics, int x, int y) {
         ResourceLocation selected = ClientResearchProgress.selectedNode();
+        GuiLayout.Rect noSel = ctx.part("no_selection", 8, NODE_ROW_Y, 0, 9);
         if (selected == null) {
             // §79: the empty state keeps its one line - gui-standards.md §4 #6 puts「一言のみ」at
             // 適切 and「なし」at 不足, so this is the one caption that must NOT be deleted.
-            graphics.drawString(font, Component.translatable("research_lib.bench.no_selection"), x + 8, y + NODE_ROW_Y, 0x707070, false);
+            if (ctx.drawn("no_selection")) {
+                graphics.drawString(font, Component.translatable("research_lib.bench.no_selection"), x + noSel.x(), y + noSel.y(),
+                        ctx.color("no_selection", 0x707070), false);
+            }
             return;
         }
         TreeSyncPacket.NodeEntry node = ClientResearchTreeData.node(selected);
@@ -530,7 +662,7 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
             // gui-standards.md §4 #6 scores as 不足, not as restraint. One line, like the true empty
             // state above, and a different one because "nothing selected" would be a lie here.
             graphics.drawString(font, Component.translatable("research_lib.bench.syncing"),
-                    x + 8, y + NODE_ROW_Y, 0x707070, false);
+                    x + noSel.x(), y + noSel.y(), 0x707070, false);
             return;
         }
 
@@ -543,9 +675,12 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         refreshNodeCache(node);
         String levelText = node.levels().isPresent()
                 ? String.valueOf(ClientResearchProgress.currentLevel(node)) : null;
-        IconGridCell.draw(graphics, font, cacheCardIcon, x + 8, y + NODE_ROW_Y - 8, IconGridCell.SIZE,
-                0xFF2B2B2B, List.of(new IconGridCell.Border(0xFF8B8B8B, 1)), null, false,
-                cacheBadges, 0, 0, levelText, cachePackIcons);
+        GuiLayout.Rect card = ctx.part("card", 8, NODE_ROW_Y - 8, IconGridCell.SIZE, IconGridCell.SIZE);
+        if (ctx.drawn("card")) {
+            IconGridCell.draw(graphics, font, cacheCardIcon, x + card.x(), y + card.y(), card.w(),
+                    0xFF2B2B2B, List.of(new IconGridCell.Border(0xFF8B8B8B, 1)), null, false,
+                    cacheBadges, 0, 0, levelText, cachePackIcons);
+        }
         // §79 (gui-standards.md §2「常時表示する情報量 = 2 基本」): the cost line, the「◯秒 / ◯秒」
         // line and the cycle counter used to be printed here - five rows for one machine. The card
         // plus one bar is what「基本」means for a machine, so those are deleted. They are not moved
@@ -556,16 +691,18 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         // has to share the row with it, and it stops short of the science-pack slot, which is on
         // this same row at the panel's right edge (the slot's own x is read from the menu rather
         // than hardcoded, so moving the slot cannot silently put the name underneath it again).
-        int titleX = x + 8 + IconGridCell.SIZE + 4;
-        int titleRight = x + menu.getSlot(0).x - 5;
-        graphics.drawString(font, GuiText.truncate(font, cacheTitle, Math.max(0, titleRight - titleX)),
-                titleX, y + NODE_ROW_Y, 0x404040, false);
+        GuiLayout.Rect titleRow = ctx.part("research_title", 8 + IconGridCell.SIZE + 4, NODE_ROW_Y,
+                menu.titleRight() - (8 + IconGridCell.SIZE + 4), 9);
+        if (ctx.drawn("research_title")) {
+            graphics.drawString(font, GuiText.truncate(font, cacheTitle, Math.max(0, titleRow.w())),
+                    x + titleRow.x(), y + titleRow.y(), ctx.color("research_title", 0x404040), false);
+        }
 
         if (node.scienceCost().isEmpty()) {
             return;
         }
 
-        if (node.scienceCost().isPresent() && node.scienceCost().get().packs().size() > 1) {
+        if (!runnableHere(node)) {
             // §42/§43: the bench structurally supports only single-pack nodes (§6.12).
             // §79 (gui-standards.md §2「停止・異常のフィードバック = 2 色/アイコンのみ」, 早見表
             // 「あってもよい: 異常のホバー原因」): the three wrapped lines of explanation become a red
@@ -576,29 +713,38 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
             // width (local x 8..168), so during a QTE the button at 120..168 covered its right 48px
             // - the色 that is supposed to be the whole warning. progressBarWidth() yields 108 while
             // the button is up (local 8..116, a 4px gap before it) and 160 otherwise.
-            int bandTop = y + CONTENT_Y;
-            int bandWidth = progressBarWidth();
-            graphics.fill(x + 8, bandTop, x + 8 + bandWidth, bandTop + PROGRESS_BAR_HEIGHT, 0xFF8B2020);
-            graphics.fill(x + 9, bandTop + 1, x + 8 + bandWidth - 1, bandTop + PROGRESS_BAR_HEIGHT - 1, 0xFFCC3333);
+            if (ctx.drawn("unsupported_band")) {
+                GuiLayout.Rect pr = progressRect();
+                int bandTop = y + pr.y();
+                int bandWidth = progressBarWidth();
+                graphics.fill(x + pr.x(), bandTop, x + pr.x() + bandWidth, bandTop + pr.h(), 0xFF8B2020);
+                graphics.fill(x + pr.x() + 1, bandTop + 1, x + pr.x() + bandWidth - 1, bandTop + pr.h() - 1,
+                        ctx.color("unsupported_band", 0xFFCC3333));
+            }
             return;
         }
 
         // §74: the bench reads the same SHARED work pool a research lab does, so a bench and a lab
         // pointed at one research fill one bar together.
-        int barX = x + 8;
+        GuiLayout.Rect pr = progressRect();
+        int barX = x + pr.x();
         int barWidth = progressBarWidth();
-        int barY = y + PROGRESS_BAR_Y;
+        int barY = y + pr.y();
         double overall = overallProgress(node);
-        graphics.fill(barX, barY, barX + barWidth, barY + PROGRESS_BAR_HEIGHT, 0xFF1E1E1E);
-        int filled = (int) Math.round((barWidth - 2) * overall);
-        if (filled > 0) {
-            graphics.fill(barX + 1, barY + 1, barX + 1 + filled, barY + PROGRESS_BAR_HEIGHT - 1, 0xFF44CC44);
+        if (ctx.drawn("progress_bar")) {
+            graphics.fill(barX, barY, barX + barWidth, barY + pr.h(), ctx.color("bar_background", 0xFF1E1E1E));
+            int filled = (int) Math.round((barWidth - 2) * overall);
+            if (filled > 0) {
+                graphics.fill(barX + 1, barY + 1, barX + 1 + filled, barY + pr.h() - 1, ctx.color("progress_bar", 0xFF44CC44));
+            }
         }
-        String percent = Math.round(overall * 100) + "%";
-        // §81: barY + 1 is the track's inner top edge, so the 8px glyph box lands inside the 10px
-        // bar instead of sitting on its borders.
-        graphics.drawString(font, percent, barX + Math.max(0, (barWidth - font.width(percent)) / 2),
-                barY + 1, 0xFFFFFFFF, false);
+        if (ctx.drawn("progress_percent")) {
+            String percent = Math.round(overall * 100) + "%";
+            // §81: barY + 1 is the track's inner top edge, so the 8px glyph box lands inside the 10px
+            // bar instead of sitting on its borders.
+            graphics.drawString(font, percent, barX + Math.max(0, (barWidth - font.width(percent)) / 2),
+                    barY + 1, ctx.color("progress_percent", 0xFFFFFFFF), false);
+        }
     }
 
     /**
@@ -638,7 +784,11 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
     /** §79: the bar yields its right-hand end to the QTE button while that button is on screen, so
      * the two never need a row each. */
     private int progressBarWidth() {
-        return (qteOnScreen() ? CRANK_BUTTON_X - 4 : imageWidth - 8) - 8;
+        GuiLayout.Rect pr = progressRect();
+        GuiLayout.Rect cr = crankRect();
+        boolean overlaps = qteOnScreen() && ctx.drawn("qte_button") && cr.y() < pr.y() + pr.h() && cr.y() + cr.h() > pr.y()
+                && cr.x() > pr.x() && cr.x() < pr.x() + pr.w();
+        return overlaps ? cr.x() - 4 - pr.x() : pr.w();
     }
 
     private double overallProgress(TreeSyncPacket.NodeEntry node) {
@@ -666,14 +816,16 @@ public class ResearchBenchScreen extends AbstractContainerScreen<ResearchBenchMe
         if (node == null) {
             return;
         }
-        if (within(mouseX, mouseY, leftPos + 8, topPos + NODE_ROW_Y - 8, IconGridCell.SIZE, IconGridCell.SIZE)) {
+        GuiLayout.Rect card = ctx.part("card", 8, NODE_ROW_Y - 8, IconGridCell.SIZE, IconGridCell.SIZE);
+        if (ctx.drawn("card") && within(mouseX, mouseY, leftPos + card.x(), topPos + card.y(), card.w(), card.h())) {
             graphics.renderTooltip(font, Component.translatable(node.title()), mouseX, mouseY);
             return;
         }
         // §81: the hit box matches the band's own width now - at imageWidth - 16 it also covered
         // the QTE button, so hovering the button you were meant to click popped up the warning.
-        if (node.scienceCost().isPresent() && node.scienceCost().get().packs().size() > 1
-                && within(mouseX, mouseY, leftPos + 8, topPos + CONTENT_Y, progressBarWidth(), PROGRESS_BAR_HEIGHT)) {
+        GuiLayout.Rect pr = progressRect();
+        if (!runnableHere(node) && ctx.drawn("unsupported_band")
+                && within(mouseX, mouseY, leftPos + pr.x(), topPos + pr.y(), progressBarWidth(), pr.h())) {
             // §93 (実機: 1 行のまま画面幅いっぱいに伸び、狭い画面では左端が切れる): wrap like vanilla's
             // long item descriptions do.
             graphics.renderTooltip(font, font.split(Component.translatable("gui.research_lib.bench.multi_pack_unsupported"), 200),

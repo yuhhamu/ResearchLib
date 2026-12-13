@@ -22,18 +22,37 @@ public final class ScriptDefinitions {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public record Result(Map<ResourceLocation, JsonElement> nodes, Map<ResourceLocation, JsonElement> trees,
-                         Set<ResourceLocation> removedNodes, Set<ResourceLocation> removedTrees) {
-        public static final Result EMPTY = new Result(Map.of(), Map.of(), Set.of(), Set.of());
+                         Set<ResourceLocation> removedNodes, Set<ResourceLocation> removedTrees,
+                         Map<ResourceLocation, JsonElement> labTiers, Map<ResourceLocation, JsonElement> benches,
+                         Map<ResourceLocation, JsonElement> conversions) {
+        public static final Result EMPTY = new Result(Map.of(), Map.of(), Set.of(), Set.of(), Map.of(), Map.of(), Map.of());
+
+        public Result(Map<ResourceLocation, JsonElement> nodes, Map<ResourceLocation, JsonElement> trees,
+                      Set<ResourceLocation> removedNodes, Set<ResourceLocation> removedTrees) {
+            this(nodes, trees, removedNodes, removedTrees, Map.of(), Map.of(), Map.of());
+        }
     }
 
     private static volatile Supplier<Result> provider;
     private static volatile Result current = Result.EMPTY;
+    private static volatile boolean stale = true;
+
+    public static void invalidate() {
+        stale = true;
+    }
+
+    public static synchronized void ensureCollected() {
+        if (stale) {
+            collect();
+        }
+    }
 
     public static void setProvider(Supplier<Result> p) {
         provider = p;
     }
 
-    public static void collect() {
+    public static synchronized void collect() {
+        stale = false;
         Supplier<Result> p = provider;
         if (p == null) {
             current = Result.EMPTY;
@@ -44,6 +63,10 @@ public final class ScriptDefinitions {
             current = r != null ? r : Result.EMPTY;
             if (!current.nodes().isEmpty() || !current.trees().isEmpty()) {
                 LOGGER.info("research_lib: scripts defined {} research node(s) and {} tree(s)", current.nodes().size(), current.trees().size());
+            }
+            if (!current.labTiers().isEmpty() || !current.benches().isEmpty() || !current.conversions().isEmpty()) {
+                LOGGER.info("research_lib: scripts changed {} lab(s), {} bench(es) and {} science pack(s)",
+                        current.labTiers().size(), current.benches().size(), current.conversions().size());
             }
         } catch (RuntimeException e) {
             LOGGER.error("research_lib: ResearchLibEvents.define failed", e);

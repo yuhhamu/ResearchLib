@@ -96,12 +96,24 @@ public abstract class AbstractCodecReloadListener<T> extends SimpleJsonResourceR
         return json;
     }
 
+    protected Map<ResourceLocation, JsonElement> builtinEntries() {
+        return Map.of();
+    }
+
+    protected boolean mergeFields() {
+        return false;
+    }
+
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler) {
         beforeApply();
-        Map<ResourceLocation, JsonElement> merged = new java.util.LinkedHashMap<>(object);
-        scriptRemovals().forEach(merged::remove);
-        merged.putAll(scriptEntries());
+        Map<ResourceLocation, JsonElement> merged = mergeFields()
+                ? layered(object)
+                : new java.util.LinkedHashMap<>(object);
+        if (!mergeFields()) {
+            scriptRemovals().forEach(merged::remove);
+            merged.putAll(scriptEntries());
+        }
         Map<ResourceLocation, T> parsed = new HashMap<>();
         merged.forEach((id, json) -> {
             JsonElement selected = selectConditionalVariant(json);
@@ -123,6 +135,31 @@ public abstract class AbstractCodecReloadListener<T> extends SimpleJsonResourceR
         this.entries = Map.copyOf(parsed);
         this.generation++; // §81: 参照同一性ではなく世代番号でキャッシュを無効化する
         LOGGER.info("research_lib: loaded {} {}", parsed.size(), logName);
+    }
+
+    private Map<ResourceLocation, JsonElement> layered(Map<ResourceLocation, JsonElement> files) {
+        Map<ResourceLocation, JsonElement> out = new java.util.LinkedHashMap<>();
+        builtinEntries().forEach((id, json) -> out.put(id, json.deepCopy()));
+        files.forEach((id, json) -> {
+            JsonElement selected = selectConditionalVariant(json);
+            if (selected != null) {
+                overlay(out, id, selected);
+            }
+        });
+        scriptRemovals().forEach(out::remove);
+        scriptEntries().forEach((id, json) -> overlay(out, id, json));
+        return out;
+    }
+
+    private static void overlay(Map<ResourceLocation, JsonElement> out, ResourceLocation id, JsonElement json) {
+        JsonElement base = out.get(id);
+        if (base != null && base.isJsonObject() && json.isJsonObject()) {
+            JsonObject combined = base.getAsJsonObject().deepCopy();
+            json.getAsJsonObject().entrySet().forEach(e -> combined.add(e.getKey(), e.getValue().deepCopy()));
+            out.put(id, combined);
+        } else {
+            out.put(id, json.deepCopy());
+        }
     }
 
     /**

@@ -13,8 +13,15 @@ public record ResearchLabTier(
         long powerCapacity,
         int maxInputSciencePackTier,
         long redstoneFePerTick,
-        int redstoneBurnTicks
+        int redstoneBurnTicks,
+        PackSlotLayout packSlots
 ) {
+
+    public ResearchLabTier(ResourceLocation block, int moduleSlots, int maxModuleTier, long basePowerUsagePerTick,
+                           long powerCapacity, int maxInputSciencePackTier, long redstoneFePerTick, int redstoneBurnTicks) {
+        this(block, moduleSlots, maxModuleTier, basePowerUsagePerTick, powerCapacity, maxInputSciencePackTier,
+                redstoneFePerTick, redstoneBurnTicks, PackSlotLayout.DEDICATED_LAYOUT);
+    }
 
     public static final long DEFAULT_REDSTONE_FE_PER_TICK = 20L ;
     public static final int DEFAULT_REDSTONE_BURN_TICKS = 200 ;
@@ -27,6 +34,7 @@ public record ResearchLabTier(
             Codec.LONG.fieldOf("power_capacity").forGetter(ResearchLabTier::powerCapacity),
             Codec.INT.fieldOf("max_input_science_pack_tier").forGetter(ResearchLabTier::maxInputSciencePackTier),
             Codec.LONG.optionalFieldOf("redstone_fe_per_tick", DEFAULT_REDSTONE_FE_PER_TICK).forGetter(ResearchLabTier::redstoneFePerTick),
-            Codec.INT.optionalFieldOf("redstone_burn_ticks", DEFAULT_REDSTONE_BURN_TICKS).forGetter(ResearchLabTier::redstoneBurnTicks)
+            Codec.INT.optionalFieldOf("redstone_burn_ticks", DEFAULT_REDSTONE_BURN_TICKS).forGetter(ResearchLabTier::redstoneBurnTicks),
+            StrictOptionalFieldCodec.withDefault(PackSlotLayout.CODEC, "pack_slots", PackSlotLayout.DEDICATED_LAYOUT).forGetter(ResearchLabTier::packSlots)
     ).apply(instance, ResearchLabTier::new)) ;
 }

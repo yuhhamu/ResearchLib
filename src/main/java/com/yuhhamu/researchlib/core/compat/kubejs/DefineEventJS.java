@@ -3,6 +3,7 @@ package com.yuhhamu.researchlib.core.compat.kubejs;
 import dev.latvian.mods.kubejs.typings.Info;
 import com.google.gson.JsonElement;
 import com.yuhhamu.researchlib.core.spec.ScriptDefinitions;
+import com.yuhhamu.researchlib.block.MachineIds;
 import dev.latvian.mods.kubejs.event.EventJS;
 import net.minecraft.resources.ResourceLocation;
 
@@ -35,6 +36,9 @@ public class DefineEventJS extends EventJS {
     private final Map<ResourceLocation, TreeBuilderJS> trees = new LinkedHashMap<>();
     private final Set<ResourceLocation> removedNodes = new LinkedHashSet<>();
     private final Set<ResourceLocation> removedTrees = new LinkedHashSet<>();
+    private final Map<ResourceLocation, LabDefineBuilderJS> labs = new LinkedHashMap<>();
+    private final Map<ResourceLocation, BenchDefineBuilderJS> benches = new LinkedHashMap<>();
+    private final Map<ResourceLocation, SciencePackDefineBuilderJS> packs = new LinkedHashMap<>();
 
     /** Starts (or continues) a research tree. A tree with the id of a datapack tree replaces it. */
     @Info("Starts or continues a research tree. A tree with the id of a datapack tree replaces it.")
@@ -68,11 +72,33 @@ public class DefineEventJS extends EventJS {
         removedTrees.add(rl);
     }
 
+    @Info("Changes a research lab. Takes the lab block's id (or its research_lab_tier id); only the values you set change.")
+    public LabDefineBuilderJS lab(String id) {
+        return labs.computeIfAbsent(MachineIds.labTier(new ResourceLocation(id)), k -> new LabDefineBuilderJS());
+    }
+
+    @Info("Changes a research bench. Takes the bench block's id (or its research_bench id); only the values you set change.")
+    public BenchDefineBuilderJS bench(String id) {
+        return benches.computeIfAbsent(MachineIds.bench(new ResourceLocation(id)), k -> new BenchDefineBuilderJS());
+    }
+
+    @Info("Defines or changes a science pack (research_conversion id). Only the values you set change.")
+    public SciencePackDefineBuilderJS sciencePack(String id) {
+        return packs.computeIfAbsent(new ResourceLocation(id), k -> new SciencePackDefineBuilderJS());
+    }
+
     ScriptDefinitions.Result result() {
         Map<ResourceLocation, JsonElement> nodeJson = new LinkedHashMap<>();
         nodes.forEach((id, b) -> nodeJson.put(id, b.json()));
         Map<ResourceLocation, JsonElement> treeJson = new LinkedHashMap<>();
         trees.forEach((id, b) -> treeJson.put(id, b.json()));
-        return new ScriptDefinitions.Result(Map.copyOf(nodeJson), Map.copyOf(treeJson), Set.copyOf(removedNodes), Set.copyOf(removedTrees));
+        Map<ResourceLocation, JsonElement> labJson = new LinkedHashMap<>();
+        labs.forEach((id, b) -> labJson.put(id, b.json.deepCopy()));
+        Map<ResourceLocation, JsonElement> benchJson = new LinkedHashMap<>();
+        benches.forEach((id, b) -> benchJson.put(id, b.json.deepCopy()));
+        Map<ResourceLocation, JsonElement> packJson = new LinkedHashMap<>();
+        packs.forEach((id, b) -> packJson.put(id, b.json.deepCopy()));
+        return new ScriptDefinitions.Result(Map.copyOf(nodeJson), Map.copyOf(treeJson), Set.copyOf(removedNodes), Set.copyOf(removedTrees),
+                Map.copyOf(labJson), Map.copyOf(benchJson), Map.copyOf(packJson));
     }
 }

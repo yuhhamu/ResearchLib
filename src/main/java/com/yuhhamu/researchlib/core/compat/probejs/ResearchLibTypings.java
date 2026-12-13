@@ -2,7 +2,12 @@ package com.yuhhamu.researchlib.core.compat.probejs;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.yuhhamu.researchlib.core.compat.kubejs.BenchBlockBuilder;
+import com.yuhhamu.researchlib.core.compat.kubejs.BenchDefineBuilderJS;
 import com.yuhhamu.researchlib.core.compat.kubejs.DefineEventJS;
+import com.yuhhamu.researchlib.core.compat.kubejs.LabDefineBuilderJS;
+import com.yuhhamu.researchlib.core.compat.kubejs.MachineBlockBuilder;
+import com.yuhhamu.researchlib.core.compat.kubejs.SciencePackDefineBuilderJS;
 import com.yuhhamu.researchlib.core.compat.kubejs.NodeBuilderJS;
 import com.yuhhamu.researchlib.core.compat.kubejs.ResearchLibJS;
 import com.yuhhamu.researchlib.core.compat.kubejs.TreeBuilderJS;
@@ -62,6 +67,7 @@ public final class ResearchLibTypings {
     private static final String TRIGGER = s("TriggerType");
     private static final String EFFECT = s("Effect");
     private static final String POTION = s("Potion");
+    private static final String PACK_SLOTS = s("PackSlots");
 
     private static String orList(String type) {
         return type + " | " + type + "[]";
@@ -120,7 +126,29 @@ public final class ResearchLibTypings {
                     m("tree", p("id", TREE)),
                     m("node", p("id", NODE)),
                     m("remove", p("nodeId", NODE)),
-                    m("removeTree", p("treeId", TREE))),
+                    m("removeTree", p("treeId", TREE)),
+                    m("lab", p("id", "Special.Block | " + ANY_STRING)),
+                    m("bench", p("id", "Special.Block | " + ANY_STRING)),
+                    m("sciencePack", p("id", PACK))),
+            LabDefineBuilderJS.class, List.of(
+                    m("packSlots", p("layout", PACK_SLOTS)),
+                    m("packSlots", p("mode", "\"generic\""), p("count"))),
+            BenchDefineBuilderJS.class, List.of(
+                    m("packs", p("packIds", orList(PACK))),
+                    m("packSlots", p("layout", PACK_SLOTS)),
+                    m("packSlots", p("mode", "\"generic\""), p("count"))),
+            SciencePackDefineBuilderJS.class, List.of(
+                    m("item", p("item", "Special.Item | `#${Special.ItemTag}` | " + ANY_STRING)),
+                    m("tree", p("treeId", TREE))),
+            BenchBlockBuilder.class, List.of(
+                    m("packs", p("packIds", orList(PACK)))),
+            MachineBlockBuilder.class, List.of(
+                    m("packSlots", p("layout", PACK_SLOTS)),
+                    m("packSlots", p("mode", "\"generic\""), p("count")),
+                    m("parts", p("offsets", "[number, number, number][]")),
+                    m("partModel", p("part", "[number, number, number]"), p("model")),
+                    m("partModel", p("part", "[number, number, number]"), p("model"), p("activeModel")),
+                    m("ports", p("partOffsets", "[number, number, number][]"))),
             ResearchLibJS.class, List.of(
                     m("isRecipeUnlocked", p("player"), p("recipeId", "Special.RecipeId | " + ANY_STRING)),
                     m("isRecipeUnlockedForScope", p("contextPlayer"), p("scopeKey"), p("recipeId", "Special.RecipeId | " + ANY_STRING)),
@@ -151,6 +179,7 @@ public final class ResearchLibTypings {
                 + "and?: " + RECIPE + "[], "
                 + "lock_group?: " + s("RecipeLockGroup")
                 + "}");
+        out.put("ResearchLibPackSlots", "\"dedicated\" | (" + PACK + " | \"generic\")[]");
         out.put("ResearchLibItemLockKind", "\"use\" | \"pickup\" | \"equip\" | \"tool\"");
         out.put("ResearchLibBlockLockKind", "\"place\" | \"break\" | \"use\"");
         out.put("ResearchLibRecipeFilter",

@@ -1,6 +1,11 @@
 package com.yuhhamu.researchlib.client;
 
 import com.yuhhamu.researchlib.block.ResearchLabMenu;
+import com.yuhhamu.researchlib.block.ResearchLabBlock;
+import com.yuhhamu.researchlib.client.gui.MachineGuiContext;
+import com.yuhhamu.researchlib.client.gui.MachineGuiHooks;
+import com.yuhhamu.researchlib.core.gui.GuiLayout;
+import net.minecraftforge.registries.ForgeRegistries;
 import com.yuhhamu.researchlib.client.ui.GuiText;
 import com.yuhhamu.researchlib.client.ui.IconGridCell;
 import com.yuhhamu.researchlib.core.data.ResearchLevels;
@@ -114,12 +119,17 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
      * the menu is open. Rebuilt until every entry resolves, since the conversions may still be
      * arriving when the GUI first opens. */
     private Item[] acceptedItems;
+    private Item[] genericItems = new Item[0];
     private boolean acceptedItemsComplete;
     private int acceptedItemsGeneration = -1;
+    private final MachineGuiContext ctx;
 
     public ResearchLabScreen(ResearchLabMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageWidth = 176;
+        ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(menu.blockEntity().getBlockState().getBlock());
+        this.ctx = new MachineGuiContext(blockId == null ? new ResourceLocation("research_lib", "research_lab") : blockId,
+                "lab", menu.layout());
+        this.imageWidth = menu.imageWidth();
         // §74.2: the menu owns the layout arithmetic now, so the screen cannot drift from where the
         // slots actually are (§46 kept a second copy of it here and the two had to be hand-synced).
         this.imageHeight = menu.imageHeight();
@@ -133,14 +143,55 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
         // §81: the whole frame's node-derived data, resolved once here instead of per draw call.
         refreshNodeCache(selectedNodeEntry());
         refreshAcceptedItems();
+        fillContext(graphics, mouseX, mouseY, partialTick);
+        ctx.phase = "background";
+        MachineGuiHooks.get().draw(ctx);
 
-        drawBevelPanel(graphics, x, y, x + imageWidth, y + imageHeight);
-        renderSlotBackgrounds(graphics, x, y);
+        if (ctx.drawn("panel")) {
+            drawPanel(graphics, x, y);
+        }
+        if (ctx.drawn("slot_backgrounds")) {
+            renderSlotBackgrounds(graphics, x, y);
+        }
         renderPackSlotDecorations(graphics, x, y);
-        renderToolSlotGhosts(graphics, x, y);
+        if (ctx.drawn("tool_ghosts")) {
+            renderToolSlotGhosts(graphics, x, y);
+        }
         renderInfoBand(graphics, x, y);
-        renderEnergyBar(graphics, x, y);
-        renderFuelProgress(graphics, x, y);
+        if (ctx.drawn("energy_bar")) {
+            renderEnergyBar(graphics, x, y);
+        }
+        if (ctx.drawn("fuel_bar")) {
+            renderFuelProgress(graphics, x, y);
+        }
+    }
+
+    private void fillContext(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        ctx.beginFrame(graphics, leftPos, topPos, imageWidth, imageHeight, mouseX, mouseY, partialTick);
+        TreeSyncPacket.NodeEntry node = selectedNodeEntry();
+        ctx.node = node == null ? null : node.id();
+        ctx.nodeTitle = node == null ? null : Component.translatable(node.title());
+        ctx.level = node == null ? 0 : ClientResearchProgress.currentLevel(node);
+        long totalWork = node == null || node.scienceCost().isEmpty() ? 0 : ClientResearchProgress.totalWork(node);
+        ctx.progress = totalWork <= 0 ? 0 : Math.min(1.0, ClientResearchProgress.smoothScienceWork(node) / (double) totalWork);
+        ctx.cycle = menu.blockEntity().cyclePermille() / 1000.0;
+        ctx.productivity = menu.blockEntity().productivityPermille() / 1000.0;
+        ctx.hasProductivity = menu.blockEntity().hasProductivity();
+        ctx.energy = menu.blockEntity().clientEnergyStored();
+        ctx.energyCapacity = menu.blockEntity().clientEnergyCapacity();
+        int total = Math.max(1, menu.blockEntity().fuelBurnTicksTotal());
+        ctx.fuel = Math.min(1.0, menu.blockEntity().fuelBurnTicksRemaining() / (double) total);
+        var state = menu.blockEntity().getBlockState();
+        ctx.active = state.hasProperty(ResearchLabBlock.ACTIVE) && state.getValue(ResearchLabBlock.ACTIVE);
+    }
+
+    private void drawPanel(GuiGraphics graphics, int x, int y) {
+        GuiLayout layout = menu.layout();
+        if (layout.background() != null) {
+            graphics.blit(layout.background(), x, y, 0, 0, imageWidth, imageHeight, layout.textureWidth(), layout.textureHeight());
+            return;
+        }
+        drawBevelPanel(graphics, x, y, x + imageWidth, y + imageHeight);
     }
 
     /** §81: see {@link #nodeCacheId}. */
@@ -166,24 +217,38 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
             return;
         }
         acceptedItemsGeneration = generation;
-        List<ResourceLocation> order = menu.blockEntity().conversionOrder();
-        Item[] items = new Item[order.size()];
+        var packSlots = menu.blockEntity().packSlots();
+        Item[] items = new Item[packSlots.size()];
         boolean complete = true;
         for (int i = 0; i < items.length; i++) {
-            TreeSyncPacket.ConversionEntry conversion = ClientResearchTreeData.conversion(order.get(i));
+            ResourceLocation id = packSlots.dedicatedConversion(i);
+            if (id == null) {
+                continue;
+            }
+            TreeSyncPacket.ConversionEntry conversion = ClientResearchTreeData.conversion(id);
             if (conversion == null) {
                 complete = false; // not synced yet - try again next frame
                 continue;
             }
             items[i] = conversion.item().isEmpty() ? null : BuiltInRegistries.ITEM.get(conversion.item().get());
         }
+        List<Item> generic = new ArrayList<>();
+        for (ResourceLocation id : packSlots.acceptedIds()) {
+            TreeSyncPacket.ConversionEntry conversion = ClientResearchTreeData.conversion(id);
+            if (conversion == null) {
+                complete = false;
+                continue;
+            }
+            conversion.item().ifPresent(itemId -> generic.add(BuiltInRegistries.ITEM.get(itemId)));
+        }
+        genericItems = generic.toArray(new Item[0]);
         acceptedItems = items;
         acceptedItemsComplete = complete;
     }
 
     /** Vanilla-style pseudo-bevel panel (light fill, light top/left, dark bottom/right). */
     private void drawBevelPanel(GuiGraphics graphics, int x1, int y1, int x2, int y2) {
-        graphics.fill(x1, y1, x2, y2, 0xFFC6C6C6);
+        graphics.fill(x1, y1, x2, y2, ctx.color("panel", 0xFFC6C6C6));
         graphics.fill(x1, y1, x2, y1 + 1, 0xFFFFFFFF);
         graphics.fill(x1, y1, x1 + 1, y2, 0xFFFFFFFF);
         graphics.fill(x1, y2 - 1, x2, y2, 0xFF555555);
@@ -219,12 +284,24 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
             var slot = menu.slots.get(i);
             int sx = x + slot.x - 1;
             int sy = y + slot.y - 1;
-            Item accepted = acceptedItemOf(i);
+            boolean generic = menu.blockEntity().packSlots().isGeneric(i);
+            Item accepted = generic ? cyclingGenericItem() : acceptedItemOf(i);
             // §83 (要望「対応するサイエンスパックのシルエットを表示する」): every empty pack slot shows a
             // faded ghost of its own pack, not only the ones the current research needs - each slot
             // belongs to exactly one pack, so the row reads as a labelled set at a glance. §75 drew
             // it for required slots only.
-            drawSlotGhost(graphics, x, y, slot, accepted);
+            if (ctx.drawn("pack_ghosts")) {
+                drawSlotGhost(graphics, x, y, slot, accepted);
+            }
+            if (!ctx.drawn("pack_outlines")) {
+                continue;
+            }
+            if (generic) {
+                if (!slot.getItem().isEmpty() && requiredItems.contains(slot.getItem().getItem())) {
+                    drawSlotOutline(graphics, sx, sy, 0xFF55CC55);
+                }
+                continue;
+            }
             boolean required = accepted != null && requiredItems.contains(accepted);
             if (!required) {
                 // §81: the dim veil itself is drawn by #renderNonRequiredDimming, after the slot
@@ -249,7 +326,18 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
      * rather than as "not needed". Drawn here instead: after {@code super.render}, lifted to z=400,
      * the same treatment §76 gave the bench's timing bar for exactly this reason.</p>
      */
+    private Item cyclingGenericItem() {
+        if (genericItems.length == 0) {
+            return null;
+        }
+        long t = minecraft != null && minecraft.level != null ? minecraft.level.getGameTime() / 20L : 0L;
+        return genericItems[(int) (t % genericItems.length)];
+    }
+
     private void renderNonRequiredDimming(GuiGraphics graphics) {
+        if (!ctx.drawn("pack_dimming")) {
+            return;
+        }
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 400);
         for (int i = 0; i < menu.inputSlotCount(); i++) {
@@ -269,9 +357,15 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
                 // pack is shown as it is. Only empty slots carry the "not needed" dimming.
                 continue;
             }
-            Item accepted = acceptedItemOf(i);
-            if (accepted != null && nodeCacheRequired.contains(accepted)) {
-                continue;
+            if (menu.blockEntity().packSlots().isGeneric(i)) {
+                if (!nodeCacheRequired.isEmpty()) {
+                    continue;
+                }
+            } else {
+                Item accepted = acceptedItemOf(i);
+                if (accepted != null && nodeCacheRequired.contains(accepted)) {
+                    continue;
+                }
             }
             graphics.fill(sx, sy, sx + SLOT_SIZE, sy + SLOT_SIZE, 0x60000000);
         }
@@ -336,12 +430,16 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
         int bandY = y + menu.infoY();
         TreeSyncPacket.NodeEntry node = selectedNodeEntry();
 
-        this.cardX = x + imageWidth - 8 - CARD_SIZE;
-        this.cardY = bandY + 4;
+        GuiLayout.Rect card = ctx.part("card", imageWidth - 8 - CARD_SIZE, menu.infoY() + 4, CARD_SIZE, CARD_SIZE);
+        this.cardX = x + card.x();
+        this.cardY = y + card.y();
 
         if (node == null) {
-            graphics.drawString(font, Component.translatable("gui.research_lib.node_info.no_selection"),
-                    x + 8, bandY + 6, 0x707070, false);
+            if (ctx.drawn("no_selection")) {
+                GuiLayout.Rect r = ctx.part("no_selection", 8, menu.infoY() + 6, 0, 9);
+                graphics.drawString(font, Component.translatable("gui.research_lib.node_info.no_selection"),
+                        x + r.x(), y + r.y(), ctx.color("no_selection", 0x707070), false);
+            }
             return;
         }
 
@@ -353,21 +451,29 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
         if (node.levels().map(ResearchLevels::infinite).orElse(false)) {
             badges.add(new IconGridCell.CornerBadge("∞", 0xFFFFFFFF, 0xFF2060C0));
         }
-        IconGridCell.draw(graphics, font, nodeCacheCardIcon, cardX, cardY, CARD_SIZE, 0xFF2B2B2B,
-                List.of(new IconGridCell.Border(0xFF8B8B8B, 1)), null, false,
-                badges, 0, 0, levelText, packIcons);
+        if (ctx.drawn("card")) {
+            IconGridCell.draw(graphics, font, nodeCacheCardIcon, cardX, cardY, card.w(), 0xFF2B2B2B,
+                    List.of(new IconGridCell.Border(0xFF8B8B8B, 1)), null, false,
+                    badges, 0, 0, levelText, packIcons);
+        }
 
-        int barX = x + 8;
-        int barWidth = cardX - 6 - barX;
+        int defaultBarWidth = (imageWidth - 8 - CARD_SIZE) - 6 - 8;
+        GuiLayout.Rect researchBar = ctx.part("research_bar", 8, menu.infoY() + 4, defaultBarWidth, 10);
+        GuiLayout.Rect productivityBar = ctx.part("productivity_bar", 8, menu.infoY() + 15, defaultBarWidth, 4);
+        GuiLayout.Rect titleRow = ctx.part("research_title", 8, menu.infoY() + 22, defaultBarWidth, 9);
+        int barX = x + researchBar.x();
+        int barWidth = researchBar.w();
 
         if (node.scienceCost().isEmpty()) {
             // §81 (2026-10-31, レビュー「研究所のタイトルが打ち切られない分岐がある」): §80 put
             // its truncate on the bar branch's name row only, so a cost-only node - which returns
             // here - drew its raw title and ran straight through the card at local x=136 and out of
             // the panel. Same width the bar branch uses, because it is the same row.
-            graphics.drawString(font, GuiText.truncate(font,
-                            Component.translatable(node.title()).getString(), Math.max(0, barWidth)),
-                    barX, bandY + 6, 0x404040, false);
+            if (ctx.drawn("research_title")) {
+                graphics.drawString(font, GuiText.truncate(font,
+                                Component.translatable(node.title()).getString(), Math.max(0, titleRow.w())),
+                        x + titleRow.x(), y + researchBar.y() + 2, ctx.color("research_title", 0x404040), false);
+            }
             return;
         }
 
@@ -383,13 +489,19 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
         // a 9px bar - inner area bandY+5..bandY+12 - left the text exactly flush with the fill and
         // one pixel of it on the border. 10px makes the inner area bandY+5..bandY+13, so the text
         // sits inside with a pixel to spare below.
-        drawBar(graphics, barX, bandY + 4, barWidth, 10, overall, COLOR_RESEARCH);
-        String percent = Math.round(overall * 100) + "%";
-        graphics.drawString(font, percent, barX + barWidth - font.width(percent) - 2, bandY + 5, 0xFFFFFFFF, false);
+        if (ctx.drawn("research_bar")) {
+            drawBar(graphics, barX, y + researchBar.y(), barWidth, researchBar.h(), overall, ctx.color("research_bar", COLOR_RESEARCH));
+        }
+        if (ctx.drawn("research_percent")) {
+            String percent = Math.round(overall * 100) + "%";
+            graphics.drawString(font, percent, barX + barWidth - font.width(percent) - 2, y + researchBar.y() + 1,
+                    ctx.color("research_percent", 0xFFFFFFFF), false);
+        }
 
         // 2) productivity - THIS lab's own bank (§75), drawn only when a module is actually in it.
-        if (menu.blockEntity().hasProductivity()) {
-            drawBar(graphics, barX, bandY + 15, barWidth, 4, menu.blockEntity().productivityPermille() / 1000.0, COLOR_PRODUCTIVITY);
+        if (menu.blockEntity().hasProductivity() && ctx.drawn("productivity_bar")) {
+            drawBar(graphics, x + productivityBar.x(), y + productivityBar.y(), productivityBar.w(), productivityBar.h(),
+                    menu.blockEntity().productivityPermille() / 1000.0, ctx.color("productivity_bar", COLOR_PRODUCTIVITY));
         }
 
         // §79 (gui-standards.md §2「常時表示する情報量 = 2 基本」): the「サイクル x / y」counter used
@@ -400,12 +512,14 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
         // comes back as a row under the bars. The same section allows 名称 explicitly, and a machine
         // that shows a percentage without saying what it is a percentage *of* was the complaint.
         // §81: the fourth copy of this ellipsis helper is gone - see client/ui/GuiText.
-        graphics.drawString(font, GuiText.truncate(font, Component.translatable(node.title()).getString(), barWidth),
-                barX, bandY + 22, 0x404040, false);
+        if (ctx.drawn("research_title")) {
+            graphics.drawString(font, GuiText.truncate(font, Component.translatable(node.title()).getString(), titleRow.w()),
+                    x + titleRow.x(), y + titleRow.y(), ctx.color("research_title", 0x404040), false);
+        }
     }
 
     private void drawBar(GuiGraphics graphics, int barX, int barY, int width, int height, double fraction, int color) {
-        graphics.fill(barX, barY, barX + width, barY + height, COLOR_BAR_BG);
+        graphics.fill(barX, barY, barX + width, barY + height, ctx.color("bar_background", COLOR_BAR_BG));
         int filled = (int) Math.round((width - 2) * Math.max(0, Math.min(1.0, fraction)));
         if (filled > 0) {
             graphics.fill(barX + 1, barY + 1, barX + 1 + filled, barY + height - 1, color);
@@ -414,17 +528,18 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
 
     private void renderEnergyBar(GuiGraphics graphics, int x, int y) {
         var fuelSlot = menu.slots.get(menu.fuelSlotIndex());
-        int barX = x + fuelSlot.x + SLOT_SIZE + 6;
-        int barY = y + fuelSlot.y - 1;
-        int barWidth = 6;
-        int barHeight = SLOT_SIZE;
+        GuiLayout.Rect energy = ctx.part("energy_bar", fuelSlot.x + SLOT_SIZE + 6, fuelSlot.y - 1, 6, SLOT_SIZE);
+        int barX = x + energy.x();
+        int barY = y + energy.y();
+        int barWidth = energy.w();
+        int barHeight = energy.h();
         this.energyBarX = barX;
         this.energyBarY = barY;
         this.energyBarWidth = barWidth;
         this.energyBarHeight = barHeight;
         int stored = menu.blockEntity().clientEnergyStored();
         int capacity = Math.max(1, menu.blockEntity().clientEnergyCapacity());
-        graphics.fill(barX, barY, barX + barWidth, barY + barHeight, COLOR_BAR_BG);
+        graphics.fill(barX, barY, barX + barWidth, barY + barHeight, ctx.color("bar_background", COLOR_BAR_BG));
         // §81 (2026-10-31, 実機「電力ゲージが満タンでも赤」 + 満タンでもあり得ない表示):
         //  * the fill is now a 残量比 state colour (>50% green / >20% amber / below that red), which is
         //    what gui-standards.md §2「色・装飾 = 状態色のみ」asks a gauge to do. A permanently
@@ -438,21 +553,23 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
         float ratio = Mth.clamp(stored / (float) capacity, 0.0F, 1.0F);
         int filled = Math.round((barHeight - 2) * ratio);
         if (filled > 0) {
-            int color = ratio > 0.5F ? COLOR_ENERGY_HIGH : (ratio > 0.2F ? COLOR_ENERGY_MID : COLOR_ENERGY_LOW);
+            int color = ctx.layout.hasColor("energy_bar") ? ctx.color("energy_bar", COLOR_ENERGY_HIGH)
+                    : ratio > 0.5F ? COLOR_ENERGY_HIGH : (ratio > 0.2F ? COLOR_ENERGY_MID : COLOR_ENERGY_LOW);
             graphics.fill(barX + 1, barY + barHeight - 1 - filled, barX + barWidth - 1, barY + barHeight - 1, color);
         }
     }
 
     private void renderFuelProgress(GuiGraphics graphics, int x, int y) {
         var fuelSlot = menu.slots.get(menu.fuelSlotIndex());
+        GuiLayout.Rect fuel = ctx.part("fuel_bar", fuelSlot.x - 5, fuelSlot.y - 1, 3, SLOT_SIZE);
         int total = Math.max(1, menu.blockEntity().fuelBurnTicksTotal());
         int remaining = menu.blockEntity().fuelBurnTicksRemaining();
-        int height = SLOT_SIZE;
-        int filled = Math.round(height * (remaining / (float) total));
-        int barX = x + fuelSlot.x - 5;
-        int barY = y + fuelSlot.y - 1;
-        graphics.fill(barX, barY, barX + 3, barY + height, COLOR_BAR_BG);
-        graphics.fill(barX, barY + height - filled, barX + 3, barY + height, 0xFFFF8800);
+        int height = fuel.h();
+        int filled = Math.min(height, Math.round(height * (remaining / (float) total)));
+        int barX = x + fuel.x();
+        int barY = y + fuel.y();
+        graphics.fill(barX, barY, barX + fuel.w(), barY + height, ctx.color("bar_background", COLOR_BAR_BG));
+        graphics.fill(barX, barY + height - filled, barX + fuel.w(), barY + height, ctx.color("fuel_bar", 0xFFFF8800));
     }
 
     private void drawSlotOutline(GuiGraphics graphics, int bx, int by, int color) {
@@ -512,7 +629,7 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         TreeSyncPacket.NodeEntry node = selectedNodeEntry();
-        if (node != null && button == 0
+        if (node != null && button == 0 && ctx.drawn("card")
                 && mouseX >= cardX && mouseX < cardX + CARD_SIZE
                 && mouseY >= cardY && mouseY < cardY + CARD_SIZE) {
             minecraft.setScreen(new ResearchTreeScreen(node.id()));
@@ -528,21 +645,44 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
         // is meant to cover them, the help chip because it must not be covered by them.
         renderNonRequiredDimming(graphics);
         renderHelpChip(graphics, mouseX, mouseY);
+        ctx.graphics = graphics;
+        ctx.phase = "foreground";
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 400);
+        MachineGuiHooks.get().draw(ctx);
+        graphics.pose().popPose();
         renderTooltip(graphics, mouseX, mouseY);
+        List<Component> scripted = new ArrayList<>();
+        MachineGuiHooks.get().tooltip(ctx, scripted);
+        if (!scripted.isEmpty()) {
+            graphics.renderComponentTooltip(font, scripted, mouseX, mouseY);
+            return;
+        }
         renderExtraTooltips(graphics, mouseX, mouseY);
         if (helpChipHovered) {
             graphics.renderComponentTooltip(font, helpLines(), mouseX, mouseY);
         }
     }
 
+    @Override
+    public void removed() {
+        super.removed();
+        MachineGuiHooks.get().closed(ctx);
+    }
+
     /** §81: bounds of the help chip, in the title row's right-hand corner (local x 159..168, y
      * 5..14). It clears the pack row, whose first cell starts at local y 19. */
     private int[] helpChipRect() {
-        return new int[]{leftPos + imageWidth - 8 - HELP_CHIP_SIZE, topPos + 5, HELP_CHIP_SIZE, HELP_CHIP_SIZE};
+        GuiLayout.Rect r = ctx.part("help", imageWidth - 8 - HELP_CHIP_SIZE, 5, HELP_CHIP_SIZE, HELP_CHIP_SIZE);
+        return new int[]{leftPos + r.x(), topPos + r.y(), r.w(), r.h()};
     }
 
     /** §81 (gui-standards.md §2「初見向けの案内 = ？ボタンのみ」): the lab's "?" chip. */
     private void renderHelpChip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (!ctx.drawn("help")) {
+            helpChipHovered = false;
+            return;
+        }
         int[] rect = helpChipRect();
         helpChipHovered = within(mouseX, mouseY, rect[0], rect[1], rect[2], rect[3]);
         graphics.pose().pushPose();
@@ -569,7 +709,7 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
         if (helpChipHovered) {
             return; // §81: the chip's own tooltip is drawn by #render
         }
-        if (within(mouseX, mouseY, energyBarX, energyBarY, energyBarWidth, energyBarHeight)) {
+        if (ctx.drawn("energy_bar") && within(mouseX, mouseY, energyBarX, energyBarY, energyBarWidth, energyBarHeight)) {
             int stored = menu.blockEntity().clientEnergyStored();
             int capacity = menu.blockEntity().clientEnergyCapacity();
             graphics.renderTooltip(font, Component.translatable("gui.research_lib.energy_tooltip", stored, capacity), mouseX, mouseY);
@@ -583,7 +723,7 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
         if (node == null || node.scienceCost().isEmpty()) {
             return;
         }
-        if (within(mouseX, mouseY, cardX, cardY, CARD_SIZE, CARD_SIZE)) {
+        if (ctx.drawn("card") && within(mouseX, mouseY, cardX, cardY, CARD_SIZE, CARD_SIZE)) {
             graphics.renderTooltip(font, Component.translatable(node.title()), mouseX, mouseY);
             return;
         }
@@ -600,6 +740,9 @@ public class ResearchLabScreen extends AbstractContainerScreen<ResearchLabMenu> 
      * the「インベントリ」caption is a second label for something the player already knows. */
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, 8, 6, 0x404040, false);
+        if (ctx.drawn("title")) {
+            GuiLayout.Rect r = ctx.part("title", 8, 6, 0, 9);
+            graphics.drawString(font, title, r.x(), r.y(), ctx.color("title", 0x404040), false);
+        }
     }
 }

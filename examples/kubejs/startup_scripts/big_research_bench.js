@@ -1,0 +1,17 @@
+// 大きな研究台: 横2ブロック、手で回す研究台で、3種類のサイエンスパックを受け付ける
+StartupEvents.registry('block', event => {
+  event.create('rlsample:big_research_bench', 'research_lib:bench')
+    .packs(['research_lib:primitive_pack', 'research_lib:processed_pack', 'research_lib:metal_pack'])
+    .parts([[0, 0, 0], [1, 0, 0]])
+    .partModel([0, 0, 0], 'rlsample:block/big_research_bench_left', 'rlsample:block/big_research_bench_left_active')
+    .partModel([1, 0, 0], 'rlsample:block/big_research_bench_right', 'rlsample:block/big_research_bench_right_active')
+    .partBox([0, 0, 0], 0, 0, 0, 16, 12, 16)
+    .partBox([1, 0, 0], 0, 0, 0, 16, 12, 16)
+    .partBox([1, 0, 0], 1, 12, 10, 15, 17, 15)
+    .itemModel('rlsample:item/big_research_bench')
+    .notSolid()
+    .renderType('cutout')
+    .soundType('wood')
+    .hardness(2.5)
+    .tagBlock('minecraft:mineable/axe')
+})

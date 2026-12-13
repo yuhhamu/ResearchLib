@@ -19,6 +19,11 @@ public final class ResearchTreeReloadListener extends AbstractCodecReloadListene
     }
 
     @Override
+    protected void beforeApply() {
+        ScriptDefinitions.ensureCollected();
+    }
+
+    @Override
     protected Map<ResourceLocation, JsonElement> scriptEntries() {
         return ScriptDefinitions.current().trees();
     }

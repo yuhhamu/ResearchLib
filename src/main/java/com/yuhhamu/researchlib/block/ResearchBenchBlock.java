@@ -53,7 +53,7 @@ import java.util.List;
  * auto-process its slot while a player has the GUI open, and drive the periodic "crank timing
  * challenge" QTE - see {@link ResearchBenchBlockEntity} for the full processing model.</p>
  */
-public class ResearchBenchBlock extends Block implements EntityBlock {
+public class ResearchBenchBlock extends Block implements EntityBlock, ResearchMachineBlock {
 
     /** Horizontal facing of the desk's front (the side the writer stands at); the model is authored facing SOUTH. */
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -69,26 +69,62 @@ public class ResearchBenchBlock extends Block implements EntityBlock {
             Block.box(12.2, 12, 10.5, 14.2, 14, 12.5));
 
     private final ResourceLocation benchId;
+    private final MachineSpec spec;
 
     public ResearchBenchBlock(BlockBehaviour.Properties properties, ResourceLocation benchId) {
+        this(properties, benchId, MachineSpec.BUILTIN);
+    }
+
+    protected ResearchBenchBlock(BlockBehaviour.Properties properties, ResourceLocation benchId, MachineSpec spec) {
         super(properties);
         this.benchId = benchId;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.SOUTH).setValue(ACTIVE, false));
+        this.spec = spec;
+        BlockState def = stateDefinition.any().setValue(FACING, Direction.SOUTH).setValue(ACTIVE, false);
+        if (spec.partProperty() != null) {
+            def = def.setValue(spec.partProperty(), 0);
+        }
+        registerDefaultState(def);
+    }
+
+    public static ResearchBenchBlock scripted(BlockBehaviour.Properties properties, ResourceLocation benchId, MachineSpec spec) {
+        MachineSpec.PENDING.set(spec);
+        try {
+            return new ResearchBenchBlock(properties, benchId, spec);
+        } finally {
+            MachineSpec.PENDING.remove();
+        }
+    }
+
+    @Override
+    public MachineSpec machineSpec() {
+        return spec;
+    }
+
+    private boolean disabled() {
+        return spec.builtin() && ResearchLibCommonConfig.defaultItemsDisabled();
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, ACTIVE);
+        MachineSpec pending = MachineSpec.PENDING.get();
+        if (pending != null && pending.partProperty() != null) {
+            builder.add(pending.partProperty());
+        }
     }
 
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        if (ResearchLibCommonConfig.defaultItemsDisabled()) {
+        if (disabled()) {
             return null;
         }
         // the front (the side the player stands at) faces the placer, like a furnace
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        Direction facing = context.getHorizontalDirection().getOpposite();
+        if (!MachineShapes.canPlace(spec, context, facing)) {
+            return null;
+        }
+        return defaultBlockState().setValue(FACING, facing);
     }
 
     @Override
@@ -103,7 +139,7 @@ public class ResearchBenchBlock extends Block implements EntityBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return spec.builtin() ? SHAPE : spec.shape(state.getValue(FACING), spec.partOf(state));
     }
 
     public ResourceLocation benchId() {
@@ -113,6 +149,9 @@ public class ResearchBenchBlock extends Block implements EntityBlock {
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        if (spec.partOf(state) != 0) {
+            return new MachinePartBlockEntity(pos, state);
+        }
         return new ResearchBenchBlockEntity(pos, state, benchId);
     }
 
@@ -120,7 +159,7 @@ public class ResearchBenchBlock extends Block implements EntityBlock {
     @Override
     @SuppressWarnings("unchecked")
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide || ResearchLibCommonConfig.defaultItemsDisabled()) {
+        if (level.isClientSide || disabled() || spec.partOf(state) != 0) {
             return null;
         }
         return type == ModBlockEntities.RESEARCH_BENCH.get()
@@ -130,14 +169,14 @@ public class ResearchBenchBlock extends Block implements EntityBlock {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (ResearchLibCommonConfig.defaultItemsDisabled()) {
+        if (disabled()) {
             if (!level.isClientSide) {
                 player.displayClientMessage(Component.translatable("research_lib.message.default_items_disabled"), true);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         if (!level.isClientSide
-                && level.getBlockEntity(pos) instanceof ResearchBenchBlockEntity benchBlockEntity
+                && level.getBlockEntity(masterPos(state, pos)) instanceof ResearchBenchBlockEntity benchBlockEntity
                 && player instanceof ServerPlayer serverPlayer) {
             // §53: see ResearchLabBlock#use - the buffer carries client-side validation data on
             // top of the position, since ResearchDataManager is server-only.
@@ -145,8 +184,8 @@ public class ResearchBenchBlock extends Block implements EntityBlock {
             // nowhere and says nothing about it. Opening the GUI assigns the opener's scope.
             benchBlockEntity.adoptScopeKeyIfUnset(ResearchScopeResolver.get().resolveScopeKey(serverPlayer));
             NetworkHooks.openScreen(serverPlayer, benchBlockEntity, buf -> {
-                buf.writeBlockPos(pos);
-                benchBlockEntity.writeClientAcceptedInput(buf);
+                buf.writeBlockPos(masterPos(state, pos));
+                benchBlockEntity.writeClientSlotLayout(buf);
             });
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -155,6 +194,7 @@ public class ResearchBenchBlock extends Block implements EntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
+        MachineShapes.placeParts(level, pos, state, spec, state.getValue(FACING));
         if (!level.isClientSide
                 && placer instanceof ServerPlayer serverPlayer
                 && level.getBlockEntity(pos) instanceof ResearchBenchBlockEntity benchBlockEntity) {
@@ -170,7 +210,17 @@ public class ResearchBenchBlock extends Block implements EntityBlock {
      */
     @Override
     @SuppressWarnings("deprecation")
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        MachineShapes.beforePlayerBreak(level, pos, state, player, spec, state.getValue(FACING));
+        super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock())) {
+            MachineShapes.removeOthers(level, pos, state, spec, state.getValue(FACING));
+        }
         if (!state.is(newState.getBlock())
                 && level.getBlockEntity(pos) instanceof ResearchBenchBlockEntity benchBlockEntity) {
             List<ItemStack> contents = benchBlockEntity.contentsForDrop();

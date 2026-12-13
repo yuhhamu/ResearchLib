@@ -25,8 +25,7 @@ public final class ResearchNodeReloadListener extends AbstractCodecReloadListene
 
     @Override
     protected void beforeApply() {
-        // NODES applies before TREES, so this is the one place per reload that asks the scripts.
-        ScriptDefinitions.collect();
+        ScriptDefinitions.ensureCollected();
     }
 
     @Override

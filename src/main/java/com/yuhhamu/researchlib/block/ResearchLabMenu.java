@@ -1,5 +1,8 @@
 package com.yuhhamu.researchlib.block;
 
+import com.yuhhamu.researchlib.core.gui.GuiLayout;
+import com.yuhhamu.researchlib.core.gui.GuiLayouts;
+
 import com.mojang.datafixers.util.Either;
 import com.yuhhamu.researchlib.core.data.ResearchConversion;
 import com.yuhhamu.researchlib.core.pack.PackMenus;
@@ -69,6 +72,8 @@ public class ResearchLabMenu extends AbstractContainerMenu {
     private final int invLabelY;
     private final int invY;
     private final int imageHeight;
+    private final int imageWidth;
+    private final GuiLayout layout;
 
     public ResearchLabMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buf) {
         this(containerId, playerInventory, resolveBlockEntity(playerInventory, buf));
@@ -95,11 +100,13 @@ public class ResearchLabMenu extends AbstractContainerMenu {
         // makes the row longer, wrapping every 9 (user note: 「そのゲームに存在するすべてのサイエンス
         // パックが1スロット分だけ用意され、modなどで追加された場合も自動で増えます」). Everything below
         // it is positioned from the resulting row count rather than from a constant.
+        this.layout = GuiLayouts.get(blockEntity.getBlockState().getBlock());
         int x = 8;
         this.inputRows = Math.max(1, (inputSlotCount + 8) / 9); // ceil(inputSlotCount / 9)
+        GuiLayout.Grid packGrid = layout.packSlots() != null ? layout.packSlots()
+                : new GuiLayout.Grid(x, PACK_ROW_Y, 9, 18, PACK_ROW_STRIDE);
         for (int i = 0; i < inputSlotCount; i++) {
-            addSlot(new SlotItemHandler(blockEntity.inputSlots(), i, x + (i % 9) * 18,
-                    PACK_ROW_Y + (i / 9) * PACK_ROW_STRIDE));
+            addSlot(new SlotItemHandler(blockEntity.inputSlots(), i, packGrid.slotX(i), packGrid.slotY(i)));
         }
         // §81: the band ends below the LAST row's cell and its cycle bar, not "inputRows strides
         // down" - the stride includes the gap that only exists between rows.
@@ -111,8 +118,10 @@ public class ResearchLabMenu extends AbstractContainerMenu {
         // datapack-controlled, and the old straight line put the 7th slot's energy gauge - and the
         // 8th slot itself - outside the 176px panel, where they are simply unreachable.
         int moduleRows = moduleSlotCount <= 0 ? 0 : (moduleSlotCount + 8) / 9;
+        GuiLayout.Grid moduleGrid = layout.moduleSlots() != null ? layout.moduleSlots()
+                : new GuiLayout.Grid(x, moduleRowY, 9, 18, 18);
         for (int i = 0; i < moduleSlotCount; i++) {
-            addSlot(new SlotItemHandler(blockEntity.moduleSlots(), i, x + (i % 9) * 18, moduleRowY + (i / 9) * 18));
+            addSlot(new SlotItemHandler(blockEntity.moduleSlots(), i, moduleGrid.slotX(i), moduleGrid.slotY(i)));
         }
         // one empty grid column between modules and the fuel slot, used by the energy/fuel gauges
         // (ResearchLabScreen#renderEnergyBar/renderFuelProgress) - deliberately not a slot, so §46's
@@ -126,7 +135,9 @@ public class ResearchLabMenu extends AbstractContainerMenu {
             fuelCol = 0;
             fuelRow = moduleRows;
         }
-        addSlot(new SlotItemHandler(blockEntity.fuelSlot(), 0, x + fuelCol * 18, moduleRowY + fuelRow * 18));
+        GuiLayout.Point fuel = layout.fuelSlot() != null ? layout.fuelSlot()
+                : new GuiLayout.Point(x + fuelCol * 18, moduleRowY + fuelRow * 18);
+        addSlot(new SlotItemHandler(blockEntity.fuelSlot(), 0, fuel.x(), fuel.y()));
         this.fuelSlotIndex = inputSlotCount + moduleSlotCount;
         int moduleBandRows = fuelRow + 1;
         this.gridRows = inputRows + moduleBandRows; // kept for the screen's old API
@@ -135,18 +146,21 @@ public class ResearchLabMenu extends AbstractContainerMenu {
         // §79 (gui-standards.md §4 #7「画面・カードの説明文 = タイトルのみ」): the「インベントリ」
         // caption is no longer drawn, so its 10px row goes with it. invLabelY keeps its accessor and
         // now simply reports the inventory's own y.
-        int invY = moduleRowY + moduleBandRows * 18 + 6;
+        int defaultInvY = moduleRowY + moduleBandRows * 18 + 6;
+        int invX = layout.inventory() != null ? layout.inventory().x() : 8;
+        int invY = layout.inventory() != null ? layout.inventory().y() : defaultInvY;
         this.invLabelY = invY;
         this.invY = invY;
-        this.imageHeight = invY + 58 + 18 + 7;
+        this.imageWidth = layout.width(176);
+        this.imageHeight = layout.height(invY + 58 + 18 + 7);
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, invY + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, invX + col * 18, invY + row * 18));
             }
         }
         int hotbarY = invY + 58;
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, hotbarY));
+            addSlot(new Slot(playerInventory, col, invX + col * 18, hotbarY));
         }
         addDataSlots(blockEntity.energyData());
         addDataSlots(blockEntity.scienceProgressData()); // §43: cycle progress bar sync (design doc §43)
@@ -163,17 +177,7 @@ public class ResearchLabMenu extends AbstractContainerMenu {
     private static ResearchLabBlockEntity resolveBlockEntity(Inventory playerInventory, FriendlyByteBuf buf) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(buf.readBlockPos());
         if (be instanceof ResearchLabBlockEntity labBlockEntity) {
-            int count = buf.readVarInt();
-            List<ResourceLocation> ids = new ArrayList<>(count);
-            List<Either<ResourceLocation, TagKey<Item>>> filters = new ArrayList<>(count);
-            boolean[] allowed = new boolean[count];
-            for (int i = 0; i < count; i++) {
-                ids.add(buf.readResourceLocation());
-                filters.add(ResearchConversion.readInput(buf));
-                allowed[i] = buf.readBoolean(); // §83: does this lab's tier accept the pack?
-            }
-            int moduleSlotCount = buf.readVarInt();
-            labBlockEntity.applyClientSlotLayout(ids, filters, allowed, moduleSlotCount);
+            labBlockEntity.applyClientSlotLayout(buf);
             return labBlockEntity;
         }
         throw new IllegalStateException("Menu opened for a position without a ResearchLabBlockEntity: " + be);
@@ -201,7 +205,7 @@ public class ResearchLabMenu extends AbstractContainerMenu {
                 }
             } else if (stackInSlot.getItem() == Items.REDSTONE) {
                 if (!moveItemStackTo(stackInSlot, fuelSlotIndex, fuelSlotIndex + 1, false)) {
-                    if (!PackMenus.quickMoveInto(slot, blockEntity.inputSlots(), player)) {
+                    if (!PackMenus.quickMoveInto(slot, blockEntity.packSlots().prioritizedView(), player)) {
                         return ItemStack.EMPTY;
                     }
                     return ItemStack.EMPTY; // §84: quickMoveInto already updated the slot
@@ -209,7 +213,7 @@ public class ResearchLabMenu extends AbstractContainerMenu {
             } else {
                 // §84: through the pack handler, so a pack merges onto a partly-used one in the slot
                 // (vanilla's moveItemStackTo compares full NBT and would only find empty slots).
-                if (!PackMenus.quickMoveInto(slot, blockEntity.inputSlots(), player)) {
+                if (!PackMenus.quickMoveInto(slot, blockEntity.packSlots().prioritizedView(), player)) {
                     return ItemStack.EMPTY;
                 }
                 return ItemStack.EMPTY;
@@ -235,11 +239,7 @@ public class ResearchLabMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(
-                ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos()),
-                player,
-                ModBlocks.RESEARCH_LAB.get()
-        );
+        return MachineMenus.stillValid(blockEntity, player);
     }
 
     public int fuelSlotIndex() {
@@ -297,6 +297,14 @@ public class ResearchLabMenu extends AbstractContainerMenu {
      * arithmetic could - and did - drift apart). */
     public int imageHeight() {
         return imageHeight;
+    }
+
+    public int imageWidth() {
+        return imageWidth;
+    }
+
+    public GuiLayout layout() {
+        return layout;
     }
 
     public ResearchLabBlockEntity blockEntity() {

@@ -1,5 +1,9 @@
 package com.yuhhamu.researchlib.core.compat.kubejs;
 
+import com.yuhhamu.researchlib.core.gui.GuiLayouts;
+import dev.latvian.mods.kubejs.registry.RegistryInfo;
+import net.minecraft.resources.ResourceLocation;
+
 import com.yuhhamu.researchlib.core.event.ResearchNodeFireEventEffectEvent;
 import com.yuhhamu.researchlib.core.event.ResearchNodeSelectedEvent;
 import com.yuhhamu.researchlib.core.event.ResearchNodeUnlockedEvent;
@@ -49,6 +53,21 @@ public class ResearchLibKubeJSPlugin extends KubeJSPlugin {
     @Override
     public void registerEvents() {
         ResearchLibKubeJSEvents.register();
+        RegistryInfo.BLOCK.addType("research_lib:lab", LabBlockBuilder.class, LabBlockBuilder::new);
+        RegistryInfo.BLOCK.addType("research_lib:bench", BenchBlockBuilder.class, BenchBlockBuilder::new);
+        RegistryInfo.ITEM.addType("research_lib:science_pack", SciencePackItemBuilder.class, SciencePackItemBuilder::new);
+        GuiLayouts.setStartupHook(() -> {
+            for (Object extra : ResearchLibKubeJSEvents.MODIFY_GUI.findUniqueExtraIds(ScriptType.STARTUP)) {
+                if (extra instanceof ResourceLocation id) {
+                    ResearchLibKubeJSEvents.MODIFY_GUI.post(ScriptType.STARTUP, id, new GuiLayoutBuilderJS(GuiLayouts.edit(id)));
+                }
+            }
+        });
+    }
+
+    @Override
+    public void clientInit() {
+        ClientGuiInstaller.install();
     }
 
     @Override

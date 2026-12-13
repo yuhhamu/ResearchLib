@@ -34,7 +34,7 @@ A **library**: no research tree is included. Add trees with datapacks, KubeJS or
 - **Progress**: server-wide (default), per player, or per FTB Teams team.
 - **AE2**: autocrafting, Crafting Terminal, Inscriber, Charger, Entropy Manipulator and in-water crafting follow the locks.
 - **Commands**: `/research grant`, `revoke`, `reset`, `query`, `tree`, `locks` (level 2).
-- **Your own packs and machines**: `config/research_lib-common.toml` turns off ResearchLib's recipes (`disable_default_recipes`) or its items (`disable_default_items`).
+- **Your own packs and machines**: add science packs, labs and benches (also bigger than one block) with KubeJS, give them their own GUI layout, and draw on their GUI from client scripts. `config/research_lib-common.toml` turns off ResearchLib's recipes (`disable_default_recipes`) or its items (`disable_default_items`).
 
 ## Writing a tree
 
@@ -123,6 +123,59 @@ Trees: `.name()` `.icon()` `.enabled(false)` `.dependencies(ids)` / `name` `icon
 
 Events: `fireEvent`, `nodeUnlocked`, `nodeSelected`, `queueChanged`, `treeSelectionFinalized`. The `ResearchLib` binding checks unlock state.
 
+## Adding science packs, labs and benches (KubeJS)
+
+`kubejs/startup_scripts` (needs a restart):
+
+```js
+StartupEvents.registry('item', e => {
+  e.create('mypack:alien_pack', 'research_lib:science_pack').tier(3)
+})
+StartupEvents.registry('block', e => {
+  e.create('mypack:advanced_lab', 'research_lib:lab')
+    .moduleSlots(4).maxPackTier(5).powerUsage(40).powerCapacity(50000)
+    .packSlots('generic', 6)
+  e.create('mypack:big_bench', 'research_lib:bench')
+    .packs(['research_lib:primitive_pack', 'mypack:alien_pack'])
+    .parts([[0, 0, 0], [1, 0, 0]])
+    .partModel([0, 0, 0], 'mypack:block/big_bench_left')
+    .partModel([1, 0, 0], 'mypack:block/big_bench_right')
+})
+```
+
+- **Science pack**: also registers a pack with the item's id; use that id in `.cost()`.
+- **Lab / bench**: the values here are defaults. Textures are yours, as for any KubeJS block: `front`, `side`, `top`, `bottom`, and `front_active` while researching; or `model(...)` / `partModel(part, model, activeModel)`.
+- **Pack slots**: `'dedicated'` (one slot per pack, default), `('generic', n)` (slots that take any accepted pack), or a list of pack ids and `'generic'`.
+- **Bigger machines**: `.parts([[right, up, back], ...])` from the placed block. Placed only if every block is free; any block opens the GUI and takes items and power (`.ports(...)` limits that); breaking one breaks all. Models face north: the block to the right of the front is at -X.
+- **GUI**: `.gui(g => g.size(w, h).background('mypack:textures/gui/lab.png').packSlots(x, y, perRow).moduleSlots(...).fuelSlot(...).inventory(...).move(part, x, y).color(part, 0xFF3FA0FF).hide(part))`. `ResearchLibEvents.modifyGui('research_lib:research_lab', g => ...)` changes ResearchLib's own machines.
+- **GUI parts**: lab `title`, `help`, `card`, `research_title`, `research_bar`, `research_percent`, `no_selection`, `productivity_bar`, `energy_bar`, `fuel_bar`; bench `title`, `help`, `card`, `research_title`, `progress_bar`, `progress_percent`, `no_selection`, `qte_bar`, `qte_button`, `unsupported_band`. Moving the slots does not move the other parts.
+
+`kubejs/server_scripts` (applied on `/reload`, only the values you set change):
+
+```js
+ResearchLibEvents.define(event => {
+  event.lab('mypack:advanced_lab').moduleSlots(6)
+  event.bench('research_lib:research_bench').packs(['research_lib:primitive_pack', 'research_lib:processed_pack'])
+  event.sciencePack('mypack:alien_pack').tier(4)
+  event.sciencePack('mypack:other_pack').item('othermod:thing').tier(2)
+})
+```
+
+`kubejs/client_scripts`:
+
+```js
+ResearchLibEvents.drawGui('mypack:advanced_lab', event => {
+  if (event.background) { event.cancel('productivity_bar'); return }
+  event.fill(120, 4, 40, 8, 0xFF203040)
+  event.fill(121, 5, Math.round(38 * event.progress), 6, 0xFF55FFFF)
+})
+ResearchLibEvents.guiTooltip('mypack:advanced_lab', event => {
+  if (event.isHovering(120, 4, 40, 8)) event.add(Text.of(Math.round(event.progress * 100) + '%'))
+})
+```
+
+The same values are Painter variables while the GUI is open (`$research_progress`, `$research_energy`, ...). Datapacks: `research_bench` takes `accepted_conversions` and `pack_slots`; `research_lab_tier` takes `pack_slots`.
+
 ## Requirements
 
 - Minecraft: 1.20.1
@@ -199,7 +252,7 @@ Factorio のような研究を追加します。サイエンスパックで研�
 - **進捗**: サーバー全体(既定)、プレイヤー別、FTB Teams のチーム別。
 - **AE2**: 自動クラフト・クラフト端末・インスクライバー・チャージャー・エントロピー操作器・水中クラフトがロックに従います。
 - **コマンド**: `/research grant`・`revoke`・`reset`・`query`・`tree`・`locks`(権限2)。
-- **独自のパック・機械**: `config/research_lib-common.toml` で ResearchLib のレシピ(`disable_default_recipes`)やアイテム(`disable_default_items`)を無効にできます。
+- **独自のパック・機械**: KubeJS でサイエンスパック・研究所・研究台(2ブロック以上も可)を追加し、GUI の配置を変え、client スクリプトで GUI に描き足せます。`config/research_lib-common.toml` で ResearchLib のレシピ(`disable_default_recipes`)やアイテム(`disable_default_items`)を無効にできます。
 
 ## ツリーの書き方
 
@@ -287,6 +340,59 @@ ResearchLibEvents.fireEvent('beds_done', event => {
 ツリー: `.name()` `.icon()` `.enabled(false)` `.dependencies(ID)` / `name` `icon` `enabled` `dependencies`。
 
 イベント: `fireEvent`・`nodeUnlocked`・`nodeSelected`・`queueChanged`・`treeSelectionFinalized`。`ResearchLib` バインディングで解禁状況を確認できます。
+
+## サイエンスパック・研究所・研究台の追加(KubeJS)
+
+`kubejs/startup_scripts`(反映は再起動):
+
+```js
+StartupEvents.registry('item', e => {
+  e.create('mypack:alien_pack', 'research_lib:science_pack').tier(3)
+})
+StartupEvents.registry('block', e => {
+  e.create('mypack:advanced_lab', 'research_lib:lab')
+    .moduleSlots(4).maxPackTier(5).powerUsage(40).powerCapacity(50000)
+    .packSlots('generic', 6)
+  e.create('mypack:big_bench', 'research_lib:bench')
+    .packs(['research_lib:primitive_pack', 'mypack:alien_pack'])
+    .parts([[0, 0, 0], [1, 0, 0]])
+    .partModel([0, 0, 0], 'mypack:block/big_bench_left')
+    .partModel([1, 0, 0], 'mypack:block/big_bench_right')
+})
+```
+
+- **サイエンスパック**: アイテムと同じ ID のパックも登録されます。`.cost()` ではその ID を使います。
+- **研究所・研究台**: ここの値が既定値です。テクスチャは KubeJS の普通のブロックと同じく用意してください(`front`・`side`・`top`・`bottom`、研究中は `front_active`)。`model(...)` や `partModel(位置, モデル, 研究中のモデル)` も使えます。
+- **パックのスロット**: `'dedicated'`(パックごとに1つ、既定)、`('generic', 個数)`(受け付けるパックならどれでも入る)、またはパックの ID と `'generic'` を並べた一覧。
+- **大きな機械**: `.parts([[右, 上, 奥], ...])` で置いた位置からの相対位置を指定します。全部の位置が空いているときだけ置け、どのブロックからでも GUI を開けて搬入・給電でき(`.ports(...)` で制限)、1つ壊すと全体が壊れます。モデルは北向きで作ります(正面から見て右のブロックは -X 側)。
+- **GUI**: `.gui(g => g.size(幅, 高さ).background('mypack:textures/gui/lab.png').packSlots(x, y, 1行の数).moduleSlots(...).fuelSlot(...).inventory(...).move(部品, x, y).color(部品, 0xFF3FA0FF).hide(部品))`。ResearchLib 自身の機械は `ResearchLibEvents.modifyGui('research_lib:research_lab', g => ...)` で変えます。
+- **GUI の部品**: 研究所 `title`・`help`・`card`・`research_title`・`research_bar`・`research_percent`・`no_selection`・`productivity_bar`・`energy_bar`・`fuel_bar`、研究台 `title`・`help`・`card`・`research_title`・`progress_bar`・`progress_percent`・`no_selection`・`qte_bar`・`qte_button`・`unsupported_band`。スロットを動かしても、ほかの部品は動きません。
+
+`kubejs/server_scripts`(`/reload` で反映、指定した値だけ変わります):
+
+```js
+ResearchLibEvents.define(event => {
+  event.lab('mypack:advanced_lab').moduleSlots(6)
+  event.bench('research_lib:research_bench').packs(['research_lib:primitive_pack', 'research_lib:processed_pack'])
+  event.sciencePack('mypack:alien_pack').tier(4)
+  event.sciencePack('mypack:other_pack').item('othermod:thing').tier(2)
+})
+```
+
+`kubejs/client_scripts`:
+
+```js
+ResearchLibEvents.drawGui('mypack:advanced_lab', event => {
+  if (event.background) { event.cancel('productivity_bar'); return }
+  event.fill(120, 4, 40, 8, 0xFF203040)
+  event.fill(121, 5, Math.round(38 * event.progress), 6, 0xFF55FFFF)
+})
+ResearchLibEvents.guiTooltip('mypack:advanced_lab', event => {
+  if (event.isHovering(120, 4, 40, 8)) event.add(Text.of(Math.round(event.progress * 100) + '%'))
+})
+```
+
+GUI を開いている間は同じ値を Painter の変数(`$research_progress`・`$research_energy` など)としても使えます。データパックでは `research_bench` に `accepted_conversions` と `pack_slots`、`research_lab_tier` に `pack_slots` が書けます。
 
 ## 必要なもの
 

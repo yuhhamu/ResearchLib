@@ -1,23 +1,42 @@
 package com.yuhhamu.researchlib.core.data;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * data/&lt;namespace&gt;/research_bench/&lt;id&gt;.json (design doc §6.12). Unlike
- * {@link ResearchLabTier}, a bench is bound to exactly one {@link ResearchConversion} (the "single
- * science pack only" restriction confirmed with the user, §6.12) rather than to every conversion
- * up to some tier ceiling - a bench has one physical slot, so there is exactly one thing it can
- * ever hold.
- */
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Optional;
+
 public record ResearchBench(
         ResourceLocation block,
-        ResourceLocation acceptedConversion
+        List<ResourceLocation> acceptedConversions,
+        PackSlotLayout packSlots
 ) {
 
-    public static final Codec<ResearchBench> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ResourceLocation.CODEC.fieldOf("block").forGetter(ResearchBench::block),
-            ResourceLocation.CODEC.fieldOf("accepted_conversion").forGetter(ResearchBench::acceptedConversion)
-    ).apply(instance, ResearchBench::new));
+    private record Raw(ResourceLocation block, Optional<ResourceLocation> single, List<ResourceLocation> list,
+                       PackSlotLayout packSlots) {
+    }
+
+    private static final Codec<Raw> RAW = RecordCodecBuilder.create(instance -> instance.group(
+            ResourceLocation.CODEC.fieldOf("block").forGetter(Raw::block),
+            StrictOptionalFieldCodec.of(ResourceLocation.CODEC, "accepted_conversion").forGetter(Raw::single),
+            StrictOptionalFieldCodec.listOrEmpty(ResourceLocation.CODEC, "accepted_conversions").forGetter(Raw::list),
+            StrictOptionalFieldCodec.withDefault(PackSlotLayout.CODEC, "pack_slots", PackSlotLayout.DEDICATED_LAYOUT).forGetter(Raw::packSlots)
+    ).apply(instance, Raw::new));
+
+    public static final Codec<ResearchBench> CODEC = RAW.comapFlatMap(ResearchBench::fromRaw,
+            bench -> new Raw(bench.block(), Optional.empty(), bench.acceptedConversions(), bench.packSlots()));
+
+    private static DataResult<ResearchBench> fromRaw(Raw raw) {
+        LinkedHashSet<ResourceLocation> ids = new LinkedHashSet<>();
+        raw.single().ifPresent(ids::add);
+        ids.addAll(raw.list());
+        if (ids.isEmpty()) {
+            return DataResult.error(() -> "research_bench needs accepted_conversions (or accepted_conversion)");
+        }
+        return DataResult.success(new ResearchBench(raw.block(), List.copyOf(new ArrayList<>(ids)), raw.packSlots()));
+    }
 }

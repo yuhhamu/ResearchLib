@@ -40,7 +40,7 @@ public class ResearchLabRenderer implements BlockEntityRenderer<ResearchLabBlock
     public void render(ResearchLabBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource buffers,
                        int packedLight, int packedOverlay) {
         BlockState state = be.getBlockState();
-        if (!(state.getBlock() instanceof ResearchLabBlock) || be.getLevel() == null) {
+        if (!(state.getBlock() instanceof ResearchLabBlock lab) || !lab.machineSpec().builtin() || be.getLevel() == null) {
             return;
         }
         Direction facing = state.getValue(ResearchLabBlock.FACING);

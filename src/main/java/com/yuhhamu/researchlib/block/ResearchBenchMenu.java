@@ -1,5 +1,8 @@
 package com.yuhhamu.researchlib.block;
 
+import com.yuhhamu.researchlib.core.gui.GuiLayout;
+import com.yuhhamu.researchlib.core.gui.GuiLayouts;
+
 import com.yuhhamu.researchlib.core.data.ResearchConversion;
 import com.yuhhamu.researchlib.core.pack.PackMenus;
 import com.yuhhamu.researchlib.registry.ModBlocks;
@@ -48,6 +51,13 @@ public class ResearchBenchMenu extends AbstractContainerMenu {
 
     private final ResearchBenchBlockEntity blockEntity;
     private final int imageHeight;
+    private final int imageWidth;
+    private final int packSlotCount;
+    private final int qteBarY;
+    private final int progressBarY;
+    private final int crankY;
+    private final int titleRight;
+    private final GuiLayout layout;
 
     public ResearchBenchMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buf) {
         this(containerId, playerInventory, resolveBlockEntity(playerInventory, buf));
@@ -56,25 +66,48 @@ public class ResearchBenchMenu extends AbstractContainerMenu {
     public ResearchBenchMenu(int containerId, Inventory playerInventory, ResearchBenchBlockEntity blockEntity) {
         super(ModMenuTypes.RESEARCH_BENCH.get(), containerId);
         this.blockEntity = blockEntity;
+        this.layout = GuiLayouts.get(blockEntity.getBlockState().getBlock());
+        this.packSlotCount = blockEntity.inputSlots().getSlots();
+        this.imageWidth = layout.width(176);
 
-        addSlot(new SlotItemHandler(blockEntity.slot(), 0, SLOT_X, SLOT_Y));
+        int header;
+        GuiLayout.Grid grid;
+        if (packSlotCount <= 1) {
+            grid = new GuiLayout.Grid(SLOT_X, SLOT_Y, 1, 18, 21);
+            this.qteBarY = 38;
+            this.progressBarY = 50;
+            this.crankY = 46;
+            this.titleRight = SLOT_X - 5;
+            header = HEADER_HEIGHT;
+        } else {
+            int rows = (packSlotCount + 8) / 9;
+            grid = new GuiLayout.Grid(8, 52, 9, 18, 21);
+            this.qteBarY = 38;
+            this.progressBarY = 52 + (rows - 1) * 21 + 18 + 4;
+            this.crankY = progressBarY - 4;
+            this.titleRight = imageWidth - 8 - 12;
+            header = progressBarY + 10 + 6;
+        }
+        if (layout.packSlots() != null) {
+            grid = layout.packSlots();
+        }
+        for (int i = 0; i < packSlotCount; i++) {
+            addSlot(new SlotItemHandler(blockEntity.inputSlots(), i, grid.slotX(i), grid.slotY(i)));
+        }
         addDataSlots(blockEntity.progressData()); // §43: cycle progress bar sync (design doc §43)
 
-        // §46: player inventory now starts right below the fixed-height header instead of below a
-        // vanilla-grid slot row (see HEADER_HEIGHT) - 6px gap + the label's own 10px row, matching
-        // ResearchLabMenu's spacing.
-        // §79 (gui-standards.md §4 #7): the「インベントリ」caption is gone, and its 10px row with it.
-        int invY = HEADER_HEIGHT + 6;
+        int invX = layout.inventory() != null ? layout.inventory().x() : 8;
+        int invY = layout.inventory() != null ? layout.inventory().y() : header + 6;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, invY + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, invX + col * 18, invY + row * 18));
             }
         }
         int hotbarY = invY + 58;
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, hotbarY));
+            addSlot(new Slot(playerInventory, col, invX + col * 18, hotbarY));
         }
-        this.imageHeight = invY + 58 + 18 + 7;
+        this.imageHeight = layout.height(invY + 58 + 18 + 7);
 
         if (!playerInventory.player.level().isClientSide()) {
             blockEntity.addViewer(playerInventory.player.getUUID());
@@ -84,10 +117,7 @@ public class ResearchBenchMenu extends AbstractContainerMenu {
     private static ResearchBenchBlockEntity resolveBlockEntity(Inventory playerInventory, FriendlyByteBuf buf) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(buf.readBlockPos());
         if (be instanceof ResearchBenchBlockEntity benchBlockEntity) {
-            // §53: the buffer also carries the bench's accepted-item matcher, so a dedicated
-            // server's client can validate slot placement (see
-            // ResearchBenchBlockEntity#applyClientAcceptedInput).
-            benchBlockEntity.applyClientAcceptedInput(buf.readBoolean() ? ResearchConversion.readInput(buf) : null);
+            benchBlockEntity.applyClientSlotLayout(buf);
             return benchBlockEntity;
         }
         throw new IllegalStateException("Menu opened for a position without a ResearchBenchBlockEntity: " + be);
@@ -100,13 +130,13 @@ public class ResearchBenchMenu extends AbstractContainerMenu {
         if (slot != null && slot.hasItem()) {
             ItemStack stackInSlot = slot.getItem();
             result = stackInSlot.copy();
-            if (index == 0) {
-                if (!moveItemStackTo(stackInSlot, 1, slots.size(), true)) {
+            if (index < packSlotCount) {
+                if (!moveItemStackTo(stackInSlot, packSlotCount, slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
             } else {
                 // §84: through the pack handler, so a pack merges onto a partly-used one.
-                PackMenus.quickMoveInto(slot, blockEntity.slot(), player);
+                PackMenus.quickMoveInto(slot, blockEntity.packSlots().prioritizedView(), player);
                 return ItemStack.EMPTY;
             }
             if (stackInSlot.isEmpty()) {
@@ -121,7 +151,7 @@ public class ResearchBenchMenu extends AbstractContainerMenu {
     /** §84: packs on the cursor merge onto a partly-used pack in the slot instead of swapping. */
     @Override
     public void clicked(int slotId, int button, ClickType clickType, Player player) {
-        if (PackMenus.mergeCarried(this, slotId, button, clickType, 0, 1, blockEntity.slot())) {
+        if (PackMenus.mergeCarried(this, slotId, button, clickType, 0, packSlotCount, blockEntity.inputSlots())) {
             broadcastChanges();
             return;
         }
@@ -130,11 +160,7 @@ public class ResearchBenchMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(
-                ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos()),
-                player,
-                ModBlocks.RESEARCH_BENCH.get()
-        );
+        return MachineMenus.stillValid(blockEntity, player);
     }
 
     @Override
@@ -159,6 +185,34 @@ public class ResearchBenchMenu extends AbstractContainerMenu {
      */
     public int imageHeight() {
         return imageHeight;
+    }
+
+    public int imageWidth() {
+        return imageWidth;
+    }
+
+    public int packSlotCount() {
+        return packSlotCount;
+    }
+
+    public int qteBarY() {
+        return qteBarY;
+    }
+
+    public int progressBarY() {
+        return progressBarY;
+    }
+
+    public int crankY() {
+        return crankY;
+    }
+
+    public int titleRight() {
+        return titleRight;
+    }
+
+    public GuiLayout layout() {
+        return layout;
     }
 
     public ResearchBenchBlockEntity blockEntity() {
