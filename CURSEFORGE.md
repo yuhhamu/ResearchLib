@@ -18,9 +18,18 @@ Recipe locks work in:
 
 - **Minecraft**: crafting table, furnaces, campfire, smithing table, stonecutter, brewing stand
 - **[Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2)**: autocrafting, Inscriber, Charger and more
+- **[Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau)**: Imbuement Chamber, Enchanting Apparatus
+- **[Botania](https://www.curseforge.com/minecraft/mc-mods/botania)**: Mana Pool, Petal Apothecary, Runic Altar and more
 - **[Create](https://www.curseforge.com/minecraft/mc-mods/create)**: all machines, Sequenced Assembly and contraptions
+- **[Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting)**: tables, Auto Crafting Tables, Ender and Flux Crafters, Crafting Core, Quantum Compressor
 - **[Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight)**: Cooking Pot, Cutting Board, Skillet, Stove
+- **[Immersive Engineering](https://www.curseforge.com/minecraft/mc-mods/immersive-engineering)**: all recipe machines
+- **[Industrial Foregoing](https://www.curseforge.com/minecraft/mc-mods/industrial-foregoing)**: Dissolution Chamber, Fluid Extractor, Resourceful Furnace
 - **[Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism)**: all machines and factories, Formulaic Assemblicator, QIO crafting, Robit
+- **[Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture)**: Seed Reprocessor, altars, Soul Extractor, Soulium Spawner
+- **[Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage)**: Crafting Grid, autocrafting
+- **[Thermal Series](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion)**: all recipe machines
+- **[Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)**: melting, casting, alloying
 - Many other mods' machines (`generic_lock_excluded_mods` in the server config to opt out)
 
 Details: [Recipe locks](https://github.com/yuhhamu/ResearchLib/blob/main/docs/recipe-locks.md)
@@ -78,6 +87,7 @@ Guides on GitHub:
   - [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs) (6.x / 7.x) — optional
   - [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) (15.x) — optional
   - [Create](https://www.curseforge.com/minecraft/mc-mods/create) (6.0.x), [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) (1.3.x), [Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism) (10.4.x) — optional
+  - [Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau) (4.12.x), [Botania](https://www.curseforge.com/minecraft/mc-mods/botania) (456), [Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting) (6.0.x), [Immersive Engineering](https://www.curseforge.com/minecraft/mc-mods/immersive-engineering) (10.2.x), [Industrial Foregoing](https://www.curseforge.com/minecraft/mc-mods/industrial-foregoing) (3.5.x), [Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture) (7.0.x), [Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage) (1.12.x), [Thermal Expansion](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion) (11.0.x), [Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct) (3.11.x) — optional
 
 Install on **both server and client**.
 
@@ -128,9 +138,18 @@ Factorio のような研究を追加します。サイエンスパックで研�
 
 - **Minecraft**: 作業台、かまど類、焚き火、鍛冶台、石切台、醸造台
 - **[Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2)**: 自動クラフト、インスクライバー、チャージャーなど
+- **[Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau)**: 注入チャンバー、エンチャント装置
+- **[Botania](https://www.curseforge.com/minecraft/mc-mods/botania)**: マナプール、花びらの調合所、ルーンの祭壇など
 - **[Create](https://www.curseforge.com/minecraft/mc-mods/create)**: すべての機械、組立ライン、動く仕掛け
+- **[Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting)**: 作業台、自動作業台、エンダー・フラックスクラフター、クラフトコア、量子圧縮機
 - **[Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight)**: 鍋、まな板、フライパン、コンロ
+- **[Immersive Engineering](https://www.curseforge.com/minecraft/mc-mods/immersive-engineering)**: すべてのレシピ機械
+- **[Industrial Foregoing](https://www.curseforge.com/minecraft/mc-mods/industrial-foregoing)**: 溶解室、流体抽出機、資源豊富なかまど
 - **[Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism)**: すべての機械と工場、定式組立機、QIO のクラフト、ロビット
+- **[Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture)**: 種子再処理機、祭壇、魂抽出機、ソウリウムのスポナー
+- **[Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage)**: 製作グリッド、自動クラフト
+- **[Thermal Series](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion)**: すべてのレシピ機械
+- **[Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)**: 溶融、鋳造、合金
 - ほかの多くの Mod の機械(外すときはサーバー設定の `generic_lock_excluded_mods`)
 
 詳しくは[レシピのロック](https://github.com/yuhhamu/ResearchLib/blob/main/docs/recipe-locks.ja.md)
@@ -188,6 +207,7 @@ GitHub の説明書:
   - [ProbeJS](https://www.curseforge.com/minecraft/mc-mods/probejs)(6.x / 7.x、任意)
   - [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2)(15.x、任意)
   - [Create](https://www.curseforge.com/minecraft/mc-mods/create)(6.0.x)、[Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight)(1.3.x)、[Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism)(10.4.x)(任意)
+  - [Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau)(4.12.x)、[Botania](https://www.curseforge.com/minecraft/mc-mods/botania)(456)、[Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting)(6.0.x)、[Immersive Engineering](https://www.curseforge.com/minecraft/mc-mods/immersive-engineering)(10.2.x)、[Industrial Foregoing](https://www.curseforge.com/minecraft/mc-mods/industrial-foregoing)(3.5.x)、[Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture)(7.0.x)、[Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage)(1.12.x)、[Thermal Expansion](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion)(11.0.x)、[Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)(3.11.x)(任意)
 
 **サーバーとクライアントの両方**に入れてください。
 

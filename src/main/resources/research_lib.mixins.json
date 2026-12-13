@@ -25,7 +25,10 @@
     "ServerPlayerGameModeMixin",
     "ServerGamePacketListenerImplMixin",
     "ServerPlayerMixin",
-    "ServerLevelEntityTickMixin"
+    "ServerLevelEntityTickMixin",
+    "BlockEntityInsideMixin",
+    "HopperTransferMixin",
+    "DropperTransferMixin"
   ],
   "client": [],
   "server": [],

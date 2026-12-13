@@ -4,7 +4,7 @@
 
 - mod_id: `research_lib` / package: `com.yuhhamu.researchlib` / License: MIT
 - 必須依存: WhoPutItThere(`libs/whoputitthere-0.1.0.jar` を compileOnly で参照)
-- 任意連携: JEI 15.x、FTB Teams 2001.x、KubeJS 2001.x、AE2 15.x、ProbeJS 6.x/7.x(補完のみ)、Create 6.0.x、Farmer's Delight 1.3.x、Mekanism 10.4.x
+- 任意連携: JEI 15.x、FTB Teams 2001.x、KubeJS 2001.x、AE2 15.x、ProbeJS 6.x/7.x(補完のみ)、Create 6.0.x、Farmer's Delight 1.3.x、Mekanism 10.4.x、Thermal Expansion 11.0.x、Immersive Engineering 10.2.x、Tinkers' Construct 3.11.x、Botania 456、Ars Nouveau 4.12.x、Industrial Foregoing 3.5.x、Refined Storage 1.12.x、Mystical Agriculture 7.0.x、Extended Crafting 6.0.x
 - 設計書は非公開(Claude Project「MCMod開発」の `claude/ResearchLib-design.md`)。コード中の「§番号」はこの設計書の節。
 
 ## ビルド
@@ -13,6 +13,15 @@ Java 17、Gradle 8.14(`gradle build`)。次の jar は git に入れていない
 
 - `probejs-7.0.0-forge.jar`・`probejs-6.0.1-forge.jar`(GPLv3。Modrinth / CurseForge から取得)
 - `create-1.20.1-6.0.8.jar`(Create の Mixin 用。Modrinth から取得)
+- 各 Mod の Mixin 用(CurseForge / Modrinth から取得。ファイル名は build.gradle の `blank:` の行に合わせる)
+  - `cofh_core-1.20.1-11.0.2.56.jar`、`thermal_core-1.20.1-11.0.6.24.jar`(thermal_foundation の jar 内 `META-INF/jarjar` から取り出す)、`thermal_expansion-1.20.1-11.0.1.29.jar`
+  - `ImmersiveEngineering-1.20.1-10.2.0-183.jar`
+  - `TConstruct-1.20.1-3.11.2.166.jar`、`Mantle-1.20.1-1.11.128.jar`
+  - `Botania-1.20.1-456-FORGE.jar`
+  - `ars_nouveau-1.20.1-4.12.7-all.jar`
+  - `industrial-foregoing-1.20.1-3.5.28.jar`、`titanium-1.20.1-3.8.35.jar`
+  - `refinedstorage-1.12.4.jar`
+  - `Cucumber-1.20.1-7.0.16.jar`、`ExtendedCrafting-1.20.1-6.0.10.jar`
 
 Mekanism・JEI・KubeJS などは build.gradle の Maven から取得する。
 

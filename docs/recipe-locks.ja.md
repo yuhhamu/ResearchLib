@@ -17,11 +17,22 @@
 |---|---|
 | Minecraft | 作業台とインベントリのクラフト欄、かまど、溶鉱炉、燻製器、焚き火(既定はオフ)、鍛冶台、石切台、醸造台 |
 | [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) | 自動クラフト(計画内のすべてのレシピ)、クラフティングターミナル、インスクライバー、チャージャー、エントロピーマニピュレーター、ワールド内変換 |
+| [Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau) | 注入チャンバー、エンチャント装置 |
+| [Botania](https://www.curseforge.com/minecraft/mc-mods/botania) | マナプール、花びらの調合所、ルーンの祭壇、ボタニア醸造台、ピュアデイジー、エルヴンゲート、大地性集結プレート |
 | [Create](https://www.curseforge.com/minecraft/mc-mods/create) | 石臼、破砕ホイール、メカニカルプレス、メカニカルミキサーと鉢、メカニカルソー、ケース入りファン(洗浄・憑霊・燻製・製錬)、デプロイヤー、アイテム注液口、アイテム排液口、メカニカルクラフター、組立ライン、紙やすり、手でのアイテム適用、動く仕掛け |
+| [Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting) | 作業台と自動作業台、エンダークラフター、フラックスクラフター、クラフトコア、量子圧縮機 |
 | [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) | 鍋、まな板、フライパン(設置・手持ち)、コンロ |
+| [Immersive Engineering](https://www.curseforge.com/minecraft/mc-mods/immersive-engineering) | コークス炉、原始高炉・改良型高炉、合金窯、工業用粉砕機、金属プレス機、アーク炉、工業用撹拌機、工業用圧搾機、工業用発酵槽、工業用精製機、瓶詰機、工業用製材機、園芸クローシュ |
+| [Industrial Foregoing](https://www.curseforge.com/minecraft/mc-mods/industrial-foregoing) | 溶解室、流体抽出機、資源豊富なかまど |
 | [Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism) | すべてのレシピ機械と工場、定式組立機、QIO のクラフト、ロビット |
+| [Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture) | 種子再処理機、注入の祭壇、覚醒の祭壇、魂抽出機、ソウリウムのスポナー |
+| [Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage) | 製作グリッド、自動クラフト(ロック中の工程は研究が終わるまで待つ) |
+| [Thermal Series](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion) | すべてのレシピ機械(レッドストーンかまど、粉砕機、製材機、誘導加熱炉、植物日照機、遠心分離器、マルチサーボプレス機、溶岩るつぼ、急速冷凍機、分画蒸留機、熱分解機、流体密封機、錬金術的醸造機、結晶化機、連続作製機) |
+| [Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct) | 溶融器と製錬炉・鋳造炉の溶融、鋳造台・鋳造鉢、合金炉と製錬炉・鋳造炉の合金 |
 
-研究が終わると中身を触らなくても動き出し、研究を取り消すと次のレシピから止まります。
+研究が終わると中身を触らなくても動き出し、研究を取り消すと次のレシピから止まります(作業中の加工を中断する機械もあります)。
+
+Botania の花びらの調合所では、ロック中に種を入れると、ほかのアイテムと同じく材料として器に入ります。
 
 ## ほかの Mod
 
@@ -40,7 +51,7 @@
 | `enable_vanilla_smithing_table_lock` | `true` | 鍛冶台 |
 | `enable_ae2_crafting_terminal_lock` | `true` | AE2 |
 | `enable_brewing_lock` | `true` | 醸造台 |
-| `enable_generic_machine_lock` | `true` | Create・Farmer's Delight・Mekanism とほかの Mod |
+| `enable_generic_machine_lock` | `true` | 上の表の Mod(Minecraft・AE2 を除く)とほかの Mod |
 | `generic_lock_excluded_mods` | `[]` | 外す Mod の ID(例: `["create"]`) |
 
 ブロックタグ `research_lib:generic_lock_exempt` に入れたブロックも対象外になります。

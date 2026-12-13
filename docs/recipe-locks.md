@@ -17,11 +17,22 @@ A locked recipe cannot be made until its research is done.
 |---|---|
 | Minecraft | Crafting table and inventory grid, furnace, blast furnace, smoker, campfire (off by default), smithing table, stonecutter, brewing stand |
 | [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2) | Autocrafting (every recipe in the plan), Crafting Terminal, Inscriber, Charger, Entropy Manipulator, in-world transforms |
+| [Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau) | Imbuement Chamber, Enchanting Apparatus |
+| [Botania](https://www.curseforge.com/minecraft/mc-mods/botania) | Mana Pool, Petal Apothecary, Runic Altar, Botanical Brewery, Pure Daisy, Alfheim Portal, Terrestrial Agglomeration Plate |
 | [Create](https://www.curseforge.com/minecraft/mc-mods/create) | Millstone, Crushing Wheels, Mechanical Press, Mechanical Mixer and Basin, Mechanical Saw, Encased Fan (washing, haunting, smoking, blasting), Deployer, Spout, Item Drain, Mechanical Crafter, Sequenced Assembly, Sandpaper, applying items by hand, contraptions |
+| [Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting) | Crafting tables and Auto Crafting Tables, Ender Crafter, Flux Crafter, Crafting Core, Quantum Compressor |
 | [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) | Cooking Pot, Cutting Board, Skillet (placed and in hand), Stove |
+| [Immersive Engineering](https://www.curseforge.com/minecraft/mc-mods/immersive-engineering) | Coke Oven, Blast Furnace (both), Alloy Kiln, Crusher, Metal Press, Arc Furnace, Mixer, Squeezer, Fermenter, Refinery, Bottling Machine, Sawmill, Garden Cloche |
+| [Industrial Foregoing](https://www.curseforge.com/minecraft/mc-mods/industrial-foregoing) | Dissolution Chamber, Fluid Extractor, Resourceful Furnace |
 | [Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism) | Every recipe machine and factory, Formulaic Assemblicator, QIO crafting, Robit |
+| [Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture) | Seed Reprocessor, Infusion Altar, Awakening Altar, Soul Extractor, Soulium Spawner |
+| [Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage) | Crafting Grid, autocrafting (a locked step waits for the research) |
+| [Thermal Series](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion) | Every recipe machine (Redstone Furnace, Pulverizer, Sawmill, Induction Smelter, Phytogenic Insolator, Centrifugal Separator, Multiservo Press, Magma Crucible, Blast Chiller, Fractionating Still, Pyrolyzer, Fluid Encapsulator, Alchemical Imbuer, Crystallizer, Sequential Fabricator) |
+| [Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct) | Melter and Smeltery/Foundry melting, Casting Table and Basin, Alloyer and Smeltery/Foundry alloying |
 
-Machines start as soon as the research is done, without touching their inputs, and stop at the next recipe once the research is revoked.
+Machines start as soon as the research is done, without touching their inputs, and stop at the next recipe once the research is revoked (some also stop the one in progress).
+
+In Botania's Petal Apothecary, a seed thrown in while the recipe is locked goes into the bowl like any other item.
 
 ## Other mods
 
@@ -40,7 +51,7 @@ Machines that look up recipes the standard way follow locks too. Some of them re
 | `enable_vanilla_smithing_table_lock` | `true` | smithing table |
 | `enable_ae2_crafting_terminal_lock` | `true` | AE2 |
 | `enable_brewing_lock` | `true` | brewing stand |
-| `enable_generic_machine_lock` | `true` | Create, Farmer's Delight, Mekanism and other mods |
+| `enable_generic_machine_lock` | `true` | the mods above except Minecraft and AE2, and other mods |
 | `generic_lock_excluded_mods` | `[]` | mod IDs to leave alone, e.g. `["create"]` |
 
 Blocks in the block tag `research_lib:generic_lock_exempt` are left alone too.

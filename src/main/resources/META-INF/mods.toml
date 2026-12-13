@@ -87,3 +87,33 @@ description='''${mod_description}'''
 
 [[mixins]]
     config="research_lib_mekanism.mixins.json"
+
+[[mixins]]
+    config="research_lib_thermal.mixins.json"
+
+[[mixins]]
+    config="research_lib_immersiveengineering.mixins.json"
+
+[[mixins]]
+    config="research_lib_tconstruct.mixins.json"
+
+[[mixins]]
+    config="research_lib_botania.mixins.json"
+
+[[mixins]]
+    config="research_lib_arsnouveau.mixins.json"
+
+[[mixins]]
+    config="research_lib_titanium.mixins.json"
+
+[[mixins]]
+    config="research_lib_industrialforegoing.mixins.json"
+
+[[mixins]]
+    config="research_lib_refinedstorage.mixins.json"
+
+[[mixins]]
+    config="research_lib_cucumber.mixins.json"
+
+[[mixins]]
+    config="research_lib_extendedcrafting.mixins.json"

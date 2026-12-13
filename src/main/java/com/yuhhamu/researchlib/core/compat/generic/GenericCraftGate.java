@@ -6,6 +6,7 @@ import com.yuhhamu.researchlib.core.compat.MachineCraftGate;
 import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
 import com.yuhhamu.researchlib.core.recipe.ResearchLockedRecipeSupport;
 import com.yuhhamu.researchlib.core.recipe.ResearchRecipeIndex;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -22,6 +23,7 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -102,6 +104,22 @@ public final class GenericCraftGate {
 
     public static void enterPlayerInMenu(ServerPlayer player, AbstractContainerMenu menu) {
         push(coversMenu(menu) ? player : null);
+    }
+
+    public static void enterBlockAt(Level level, BlockPos pos) {
+        BlockEntity blockEntity = level instanceof ServerLevel ? level.getBlockEntity(pos) : null;
+        if (blockEntity != null) {
+            push(blockEntity);
+        } else {
+            push(CURRENT.get());
+        }
+    }
+
+    public static boolean isLockedHere(@Nullable Player player, @Nullable ResourceLocation recipeId) {
+        if (CURRENT.get() != null) {
+            return isLockedNow(recipeId);
+        }
+        return player != null && isLockedForPlayer(player, recipeId);
     }
 
     public static void enterEntity(Entity entity) {
