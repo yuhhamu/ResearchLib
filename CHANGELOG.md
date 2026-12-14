@@ -11,11 +11,13 @@
 ### Fixed
 
 - Tinkers' Construct's Part Builder, Tinker Station and Modifier Worktable no longer show the result of a locked recipe. The result appears as soon as the research is done, without putting the items in again.
+- With per-player or team progress, brewing locks now follow the research of the player who placed the brewing stand. Before, they never lifted. Brewing stands placed before this update need to be placed again.
 
 ---
 
 - Immersive Engineering のマルチブロックのブロック(`immersiveengineering:coke_oven` など)に `place` ロックを掛けると、エンジニアのハンマーで組み立てられなくなりました。
 - Tinkers' Construct の部品作成台・ティンカー台・モディファイア作業台で、ロック中のレシピの完成品が表示されなくなりました。研究が終わると、材料を入れ直さなくても完成品が表示されます。
+- 個人別・チーム別の進捗で、醸造のロックが醸造台を置いたプレイヤーの研究に従うようになりました。以前は解禁しても解けませんでした。この更新より前に置いた醸造台は、置き直してください。
 
 ## [0.3.0] - 2026-12-13
 
