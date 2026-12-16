@@ -138,6 +138,24 @@ public final class ResearchRecipeIndex {
             }
         }
 
+        if (recipeManager != null && !nextGated.isEmpty() && DerivedRecipes.any()) {
+            for (Recipe<?> recipe : recipeManager.getRecipes()) {
+                ResourceLocation source = DerivedRecipes.sourceOf(recipe.getId());
+                if (source == null || !nextGated.contains(source)) {
+                    continue;
+                }
+                nextGated.add(recipe.getId());
+                ResourceLocation node = nextRepresentative.get(source);
+                if (node != null) {
+                    nextRepresentative.putIfAbsent(recipe.getId(), node);
+                }
+                List<ResourceLocation> revealers = nextRevealers.get(source);
+                if (revealers != null) {
+                    nextRevealers.put(recipe.getId(), new ArrayList<>(revealers));
+                }
+            }
+        }
+
         Set<RecipeType<?>> nextGatedTypes = new HashSet<>();
         if (recipeManager != null && !nextGated.isEmpty()) {
             for (Recipe<?> recipe : recipeManager.getRecipes()) {
@@ -154,6 +172,7 @@ public final class ResearchRecipeIndex {
             frozenRevealers.put(entry.getKey(), List.copyOf(entry.getValue()));
         }
         recipeToRevealers = Map.copyOf(frozenRevealers);
+        RecipeLockEpoch.bump();
     }
 
     /** §89: the recipe ids of {@code typeId} as of the last rebuild (empty for a type no lock names). */

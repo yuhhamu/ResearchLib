@@ -11,6 +11,7 @@ import com.yuhhamu.researchlib.core.event.ResearchTreeSelectionFinalizedEvent;
 import com.yuhhamu.researchlib.core.lock.LockIndices;
 import com.yuhhamu.researchlib.core.progress.ResearchEtaTracker;
 import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
+import com.yuhhamu.researchlib.core.recipe.RecipeLockEpoch;
 import com.yuhhamu.researchlib.core.recipe.LimitedCraftingRuleState;
 import com.yuhhamu.researchlib.core.recipe.ResearchRecipeIndex;
 import com.yuhhamu.researchlib.core.recipe.VanillaRecipeLockSync;
@@ -257,6 +258,7 @@ public final class ModEventHandler {
      */
     @SubscribeEvent
     public static void onResearchNodeUnlocked(ResearchNodeUnlockedEvent event) {
+        RecipeLockEpoch.bump();
         if (!ResearchLibServerConfig.enableVanillaCraftingTableLock()) {
             return;
         }
@@ -283,6 +285,7 @@ public final class ModEventHandler {
      */
     @SubscribeEvent
     public static void onResearchNodeRevoked(ResearchNodeRevokedEvent event) {
+        RecipeLockEpoch.bump();
         if (!ResearchLibServerConfig.enableVanillaCraftingTableLock()) {
             return;
         }

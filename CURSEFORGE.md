@@ -19,15 +19,23 @@ A **library**: no research tree is included. Add trees with datapacks, KubeJS or
 - **[Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau)**: Imbuement Chamber, Enchanting Apparatus, Scribe's Table
 - **[Botania](https://www.curseforge.com/minecraft/mc-mods/botania)**: Mana Pool, Petal Apothecary, Runic Altar and more
 - **[Create](https://www.curseforge.com/minecraft/mc-mods/create)**: all machines, Sequenced Assembly and contraptions
+- **[Ender IO](https://www.curseforge.com/minecraft/mc-mods/ender-io)**: recipe machines, Alloy Smelter furnace mode
 - **[Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting)**: tables, Auto Crafting Tables, Ender and Flux Crafters, Crafting Core, Quantum Compressor
 - **[Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight)**: Cooking Pot, Cutting Board, Skillet, Stove
+- **[FastWorkbench](https://www.curseforge.com/minecraft/mc-mods/fastworkbench)**: crafting table and inventory grid
 - **[Immersive Engineering](https://www.curseforge.com/minecraft/mc-mods/immersive-engineering)**: all recipe machines
 - **[Industrial Foregoing](https://www.curseforge.com/minecraft/mc-mods/industrial-foregoing)**: Dissolution Chamber, Fluid Extractor, Resourceful Furnace
+- **[Integrated Dynamics](https://www.curseforge.com/minecraft/mc-mods/integrated-dynamics)**: Squeezer, Drying Basin
 - **[Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism)**: all machines and factories, Formulaic Assemblicator, QIO crafting, Robit
 - **[Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture)**: Seed Reprocessor, altars, Soul Extractor, Soulium Spawner
+- **[PneumaticCraft: Repressurized](https://www.curseforge.com/minecraft/mc-mods/pneumaticcraft-repressurized)**: all machines, Heat Frame, drones, explosion crafting
+- **[Polymorph](https://www.curseforge.com/minecraft/mc-mods/polymorph)**: recipe choice
+- **[Powah](https://www.curseforge.com/minecraft/mc-mods/powah-rearchitected)**: Energizing Orb
 - **[Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage)**: Crafting Grid, autocrafting
+- **[Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks)**: crafting, compacting and smelting upgrades
 - **[Thermal Series](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion)**: all recipe machines
 - **[Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)**: melting, casting, alloying, Part Builder, Tinker Station, Modifier Worktable
+- **[Tom's Simple Storage](https://www.curseforge.com/minecraft/mc-mods/toms-storage)**: Crafting Terminal
 - Many other mods' machines
 
 Details: [Recipe locks](https://github.com/yuhhamu/ResearchLib/blob/main/docs/recipe-locks.md)
@@ -87,6 +95,7 @@ Guides on GitHub:
   - [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) (5.x) — optional
   - [Create](https://www.curseforge.com/minecraft/mc-mods/create) (6.0.x), [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) (1.3.x), [Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism) (10.4.x) — optional
   - [Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau) (4.12.x), [Botania](https://www.curseforge.com/minecraft/mc-mods/botania) (456), [Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting) (6.0.x), [Immersive Engineering](https://www.curseforge.com/minecraft/mc-mods/immersive-engineering) (10.2.x), [Industrial Foregoing](https://www.curseforge.com/minecraft/mc-mods/industrial-foregoing) (3.5.x), [Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture) (7.0.x), [Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage) (1.12.x), [Thermal Expansion](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion) (11.0.x), [Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct) (3.11.x, 3.12.x) — optional
+  - [Ender IO](https://www.curseforge.com/minecraft/mc-mods/ender-io) (6.2.x), [FastWorkbench](https://www.curseforge.com/minecraft/mc-mods/fastworkbench) (8.0.x), [Integrated Dynamics](https://www.curseforge.com/minecraft/mc-mods/integrated-dynamics) (1.31.x), [PneumaticCraft: Repressurized](https://www.curseforge.com/minecraft/mc-mods/pneumaticcraft-repressurized) (6.0.x), [Polymorph](https://www.curseforge.com/minecraft/mc-mods/polymorph) (0.49.x), [Powah](https://www.curseforge.com/minecraft/mc-mods/powah-rearchitected) (5.0.x), [Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks) (3.26.x), [Tom's Simple Storage](https://www.curseforge.com/minecraft/mc-mods/toms-storage) (1.7.x) — optional
 
 Install on **both server and client**.
 
@@ -138,15 +147,23 @@ Factorio のような研究を追加します。サイエンスパックで研�
 - **[Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau)**: 注入チャンバー、エンチャント装置、スクライブテーブル
 - **[Botania](https://www.curseforge.com/minecraft/mc-mods/botania)**: マナプール、花びらの調合所、ルーンの祭壇など
 - **[Create](https://www.curseforge.com/minecraft/mc-mods/create)**: すべての機械、組立ライン、動く仕掛け
+- **[Ender IO](https://www.curseforge.com/minecraft/mc-mods/ender-io)**: レシピを使う機械、合金炉のかまどモード
 - **[Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting)**: 作業台、自動作業台、エンダー・フラックスクラフター、クラフトコア、量子圧縮機
 - **[Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight)**: 鍋、まな板、フライパン、コンロ
+- **[FastWorkbench](https://www.curseforge.com/minecraft/mc-mods/fastworkbench)**: 作業台とインベントリのクラフト欄
 - **[Immersive Engineering](https://www.curseforge.com/minecraft/mc-mods/immersive-engineering)**: すべてのレシピ機械
 - **[Industrial Foregoing](https://www.curseforge.com/minecraft/mc-mods/industrial-foregoing)**: 溶解室、流体抽出機、資源豊富なかまど
+- **[Integrated Dynamics](https://www.curseforge.com/minecraft/mc-mods/integrated-dynamics)**: 圧搾機、乾燥槽
 - **[Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism)**: すべての機械と工場、定式組立機、QIO のクラフト、ロビット
 - **[Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture)**: 種子再処理機、祭壇、魂抽出機、ソウリウムのスポナー
+- **[PneumaticCraft: Repressurized](https://www.curseforge.com/minecraft/mc-mods/pneumaticcraft-repressurized)**: すべての機械、ヒートフレーム、ドローン、爆発クラフト
+- **[Polymorph](https://www.curseforge.com/minecraft/mc-mods/polymorph)**: レシピの選択
+- **[Powah](https://www.curseforge.com/minecraft/mc-mods/powah-rearchitected)**: エナジャイジングオーブ
 - **[Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage)**: 製作グリッド、自動クラフト
+- **[Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks)**: クラフト・圧縮・かまど系のアップグレード
 - **[Thermal Series](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion)**: すべてのレシピ機械
 - **[Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)**: 溶融、鋳造、合金、部品作成台、ティンカー台、モディファイア作業台
+- **[Tom's Simple Storage](https://www.curseforge.com/minecraft/mc-mods/toms-storage)**: クラフト端末
 - ほかの多くの Mod の機械
 
 詳しくは[レシピのロック](https://github.com/yuhhamu/ResearchLib/blob/main/docs/recipe-locks.ja.md)
@@ -206,6 +223,7 @@ GitHub の説明書:
   - [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios)(5.x、任意)
   - [Create](https://www.curseforge.com/minecraft/mc-mods/create)(6.0.x)、[Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight)(1.3.x)、[Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism)(10.4.x)(任意)
   - [Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau)(4.12.x)、[Botania](https://www.curseforge.com/minecraft/mc-mods/botania)(456)、[Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting)(6.0.x)、[Immersive Engineering](https://www.curseforge.com/minecraft/mc-mods/immersive-engineering)(10.2.x)、[Industrial Foregoing](https://www.curseforge.com/minecraft/mc-mods/industrial-foregoing)(3.5.x)、[Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture)(7.0.x)、[Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage)(1.12.x)、[Thermal Expansion](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion)(11.0.x)、[Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)(3.11.x・3.12.x)(任意)
+  - [Ender IO](https://www.curseforge.com/minecraft/mc-mods/ender-io)(6.2.x)、[FastWorkbench](https://www.curseforge.com/minecraft/mc-mods/fastworkbench)(8.0.x)、[Integrated Dynamics](https://www.curseforge.com/minecraft/mc-mods/integrated-dynamics)(1.31.x)、[PneumaticCraft: Repressurized](https://www.curseforge.com/minecraft/mc-mods/pneumaticcraft-repressurized)(6.0.x)、[Polymorph](https://www.curseforge.com/minecraft/mc-mods/polymorph)(0.49.x)、[Powah](https://www.curseforge.com/minecraft/mc-mods/powah-rearchitected)(5.0.x)、[Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks)(3.26.x)、[Tom's Simple Storage](https://www.curseforge.com/minecraft/mc-mods/toms-storage)(1.7.x)(任意)
 
 **サーバーとクライアントの両方**に入れてください。
 

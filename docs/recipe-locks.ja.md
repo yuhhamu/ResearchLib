@@ -20,17 +20,29 @@
 | [Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau) | 注入チャンバー、エンチャント装置、スクライブテーブル(グリフ) |
 | [Botania](https://www.curseforge.com/minecraft/mc-mods/botania) | マナプール、花びらの調合所、ルーンの祭壇、ボタニア醸造台、ピュアデイジー、エルヴンゲート、大地性集結プレート |
 | [Create](https://www.curseforge.com/minecraft/mc-mods/create) | 石臼、破砕ホイール、メカニカルプレス、メカニカルミキサーと鉢、メカニカルソー、ケース入りファン(洗浄・憑霊・燻製・製錬)、デプロイヤー、アイテム注液口、アイテム排液口、メカニカルクラフター、組立ライン、紙やすり、手でのアイテム適用、動く仕掛け |
+| [Ender IO](https://www.curseforge.com/minecraft/mc-mods/ender-io) | レシピを使う機械(合金炉のかまどモードを含む) |
 | [Extended Crafting](https://www.curseforge.com/minecraft/mc-mods/extended-crafting) | 作業台と自動作業台、エンダークラフター、フラックスクラフター、クラフトコア、量子圧縮機 |
 | [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) | 鍋、まな板、フライパン(設置・手持ち)、コンロ |
+| [FastWorkbench](https://www.curseforge.com/minecraft/mc-mods/fastworkbench) | 作業台とインベントリのクラフト欄 |
 | [Immersive Engineering](https://www.curseforge.com/minecraft/mc-mods/immersive-engineering) | コークス炉、原始高炉・改良型高炉、合金窯、工業用粉砕機、金属プレス機、アーク炉、工業用撹拌機、工業用圧搾機、工業用発酵槽、工業用精製機、瓶詰機、工業用製材機、園芸クローシュ |
 | [Industrial Foregoing](https://www.curseforge.com/minecraft/mc-mods/industrial-foregoing) | 溶解室、流体抽出機、資源豊富なかまど |
+| [Integrated Dynamics](https://www.curseforge.com/minecraft/mc-mods/integrated-dynamics) | 圧搾機と乾燥槽(機械版を含む) |
 | [Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism) | すべてのレシピ機械と工場、定式組立機、QIO のクラフト、ロビット |
 | [Mystical Agriculture](https://www.curseforge.com/minecraft/mc-mods/mystical-agriculture) | 種子再処理機、注入の祭壇、覚醒の祭壇、魂抽出機、ソウリウムのスポナー |
+| [PneumaticCraft: Repressurized](https://www.curseforge.com/minecraft/mc-mods/pneumaticcraft-repressurized) | 加圧室、熱空気処理プラント、精製機、液体ミキサー、組立システム、ヒートフレーム、ドローン、爆発クラフト |
+| [Polymorph](https://www.curseforge.com/minecraft/mc-mods/polymorph) | レシピの選択(ロック中のレシピは選べない) |
+| [Powah](https://www.curseforge.com/minecraft/mc-mods/powah-rearchitected) | エナジャイジングオーブ |
 | [Refined Storage](https://www.curseforge.com/minecraft/mc-mods/refined-storage) | 製作グリッド、自動クラフト(ロック中の工程は研究が終わるまで待つ) |
+| [Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks) | クラフト・圧縮・かまど系のアップグレード |
 | [Thermal Series](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion) | すべてのレシピ機械(レッドストーンかまど、粉砕機、製材機、誘導加熱炉、植物日照機、遠心分離器、マルチサーボプレス機、溶岩るつぼ、急速冷凍機、分画蒸留機、熱分解機、流体密封機、錬金術的醸造機、結晶化機、連続作製機) |
 | [Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct) | 溶融器と製錬炉・鋳造炉の溶融、鋳造台・鋳造鉢、合金炉と製錬炉・鋳造炉の合金、部品作成台、ティンカー台、モディファイア作業台 |
+| [Tom's Simple Storage](https://www.curseforge.com/minecraft/mc-mods/toms-storage) | クラフト端末 |
 
 研究が終わると中身を触らなくても動き出し、研究を取り消すと次のレシピから止まります(作業中の加工を中断する機械もあります)。
+
+どのクラフト欄でも(ほかの Mod のものを含む)、ロック中の完成品は表示されていても取り出せません。
+
+爆発クラフトは、爆発物に火をつけたプレイヤーの研究で判定します。クリーパーなどそれ以外の爆発は、持ち主が分からないものとして扱います。
 
 Botania の花びらの調合所では、ロック中に種を入れても受け付けません。研究が終わると、その種で作られます。
 

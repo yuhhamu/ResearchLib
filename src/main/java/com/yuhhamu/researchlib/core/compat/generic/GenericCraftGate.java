@@ -59,6 +59,7 @@ public final class GenericCraftGate {
     private static final ThreadLocal<Deque<Object>> ACTORS = ThreadLocal.withInitial(ArrayDeque::new);
     private static final ThreadLocal<boolean[]> HIDDEN = ThreadLocal.withInitial(() -> new boolean[1]);
     private static final ThreadLocal<int[]> FULL_LIST_FILTER = ThreadLocal.withInitial(() -> new int[1]);
+    private static final ThreadLocal<int[]> SUSPENDED = ThreadLocal.withInitial(() -> new int[1]);
 
     private static final Map<EntityType<?>, String> ENTITY_NAMESPACES = new ConcurrentHashMap<>();
     private static final List<Function<Entity, Optional<UUID>>> OWNER_RESOLVERS = new CopyOnWriteArrayList<>();
@@ -77,6 +78,24 @@ public final class GenericCraftGate {
     public static void exitMachine() {
         CURRENT.remove();
         FULL_LIST_FILTER.get()[0] = 0;
+        SUSPENDED.get()[0] = 0;
+    }
+
+    public static void suspend() {
+        SUSPENDED.get()[0]++;
+    }
+
+    public static void resume() {
+        int[] depth = SUSPENDED.get();
+        depth[0] = Math.max(0, depth[0] - 1);
+    }
+
+    private static boolean suspended() {
+        return SUSPENDED.get()[0] > 0;
+    }
+
+    public static boolean hasContext() {
+        return CURRENT.get() != null && ResearchLibServerConfig.enableGenericMachineLock();
     }
 
     public static void beginFullListFilter() {
@@ -89,7 +108,7 @@ public final class GenericCraftGate {
     }
 
     public static boolean fullListFilterActive() {
-        return FULL_LIST_FILTER.get()[0] > 0;
+        return FULL_LIST_FILTER.get()[0] > 0 && !suspended();
     }
 
     public static void enterPlayer(ServerPlayer player) {
@@ -112,6 +131,10 @@ public final class GenericCraftGate {
         push(coversMenu(menu) ? player : null, player);
     }
 
+    public static void enterNothing() {
+        push(null);
+    }
+
     public static void enterBlockEntity(BlockEntity blockEntity) {
         push(blockEntity);
     }
@@ -130,6 +153,11 @@ public final class GenericCraftGate {
             return isLockedNow(recipeId);
         }
         return player != null && isLockedForPlayer(player, recipeId);
+    }
+
+    public static void enterActor(ServerLevel level, String namespace, @Nullable Entity actor) {
+        UUID owner = actor instanceof Player player ? player.getUUID() : actor != null ? ownerOf(actor) : null;
+        push(new Owned(level, namespace, owner));
     }
 
     public static void enterEntity(Entity entity) {
@@ -179,6 +207,7 @@ public final class GenericCraftGate {
 
     public static boolean active(RecipeType<?> type) {
         return CURRENT.get() != null
+                && !suspended()
                 && ResearchRecipeIndex.hasGatedRecipes(type)
                 && ResearchLibServerConfig.enableGenericMachineLock();
     }

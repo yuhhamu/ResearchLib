@@ -28,7 +28,8 @@
     "ServerLevelEntityTickMixin",
     "BlockEntityInsideMixin",
     "HopperTransferMixin",
-    "DropperTransferMixin"
+    "DropperTransferMixin",
+    "ResultSlotMixin"
   ],
   "client": [],
   "server": [],

@@ -16,7 +16,7 @@ A **library**: no research tree is included. Add trees with datapacks, KubeJS or
 
 ## Supported mods
 
-Recipe locks work in Minecraft's workstations, [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2), [Create](https://www.curseforge.com/minecraft/mc-mods/create), [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight), [Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism), Thermal Series, Immersive Engineering, Tinkers' Construct, Botania, Ars Nouveau, Industrial Foregoing, Refined Storage, Mystical Agriculture, Extended Crafting and many other mods' machines. See [Recipe locks](docs/recipe-locks.md).
+Recipe locks work in Minecraft's workstations, [Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2), [Create](https://www.curseforge.com/minecraft/mc-mods/create), [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight), [Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism), Thermal Series, Immersive Engineering, Tinkers' Construct, Botania, Ars Nouveau, Industrial Foregoing, Refined Storage, Mystical Agriculture, Extended Crafting, FastWorkbench, Polymorph, Tom's Simple Storage, Sophisticated Backpacks, Ender IO, PneumaticCraft: Repressurized, Powah, Integrated Dynamics and many other mods' machines. See [Recipe locks](docs/recipe-locks.md).
 
 ## Building
 
@@ -51,7 +51,7 @@ Minecraft Forge 1.20.1 に Factorio のような研究を追加します。サ�
 
 ## 対応している Mod
 
-Minecraft の作業台など、[Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2)、[Create](https://www.curseforge.com/minecraft/mc-mods/create)、[Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight)、[Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism)、Thermal Series、Immersive Engineering、Tinkers' Construct、Botania、Ars Nouveau、Industrial Foregoing、Refined Storage、Mystical Agriculture、Extended Crafting、ほかの多くの Mod の機械でレシピのロックが効きます。詳しくは[レシピのロック](docs/recipe-locks.ja.md)。
+Minecraft の作業台など、[Applied Energistics 2](https://www.curseforge.com/minecraft/mc-mods/applied-energistics-2)、[Create](https://www.curseforge.com/minecraft/mc-mods/create)、[Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight)、[Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism)、Thermal Series、Immersive Engineering、Tinkers' Construct、Botania、Ars Nouveau、Industrial Foregoing、Refined Storage、Mystical Agriculture、Extended Crafting、FastWorkbench、Polymorph、Tom's Simple Storage、Sophisticated Backpacks、Ender IO、PneumaticCraft: Repressurized、Powah、Integrated Dynamics、ほかの多くの Mod の機械でレシピのロックが効きます。詳しくは[レシピのロック](docs/recipe-locks.ja.md)。
 
 ## ライセンス
 
