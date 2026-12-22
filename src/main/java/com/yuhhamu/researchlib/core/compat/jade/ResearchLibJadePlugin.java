@@ -4,9 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.yuhhamu.researchlib.ResearchLib;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
-import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
-import net.minecraft.world.level.block.entity.CampfireBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.slf4j.Logger;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
@@ -23,9 +21,7 @@ public final class ResearchLibJadePlugin implements IWailaPlugin {
 
     @Override
     public void register(IWailaCommonRegistration registration) {
-        registration.registerBlockDataProvider(MachineLockDataProvider.INSTANCE, AbstractFurnaceBlockEntity.class);
-        registration.registerBlockDataProvider(MachineLockDataProvider.INSTANCE, CampfireBlockEntity.class);
-        registration.registerBlockDataProvider(MachineLockDataProvider.INSTANCE, BrewingStandBlockEntity.class);
+        registration.registerBlockDataProvider(MachineLockDataProvider.INSTANCE, BlockEntity.class);
         LOGGER.debug("research_lib: registered Jade server data providers");
     }
 

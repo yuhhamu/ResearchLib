@@ -19,11 +19,11 @@ public abstract class SophCompactingUpgradeMixin {
             at = @At("RETURN"), cancellable = true)
     private void researchlib$hideLocked(ItemStack stack, CallbackInfoReturnable<Optional<?>> cir) {
         Optional<?> definition = cir.getReturnValue();
-        if (definition == null || definition.isEmpty() || !GenericCraftGate.hasContext()) {
+        if (definition == null || definition.isEmpty()) {
             return;
         }
         ResourceLocation recipeId = SophCompacting.recipeOf(((SophCompactingDefinitionAccessor) definition.get()).researchlib$result());
-        if (recipeId != null && GenericCraftGate.isLockedNow(recipeId)) {
+        if (recipeId != null && GenericCraftGate.isLockedByAnyActor("sophisticatedcore", recipeId)) {
             GenericCraftGate.noteHidden();
             cir.setReturnValue(Optional.empty());
         }

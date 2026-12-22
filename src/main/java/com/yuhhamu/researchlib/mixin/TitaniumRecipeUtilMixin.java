@@ -25,7 +25,7 @@ public abstract class TitaniumRecipeUtilMixin {
         List<Recipe<?>> all = cir.getReturnValue();
         List<Recipe<?>> out = new ArrayList<>(all.size());
         for (Recipe<?> recipe : all) {
-            if (!GenericCraftGate.isLocked(recipe)) {
+            if (!GenericCraftGate.isLockedUnmatched(recipe.getId())) {
                 out.add(recipe);
             }
         }

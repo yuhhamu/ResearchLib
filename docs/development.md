@@ -39,7 +39,12 @@ KubeJS と同じ(`core/spec/RecipeFilter`・`ItemSpec`)。ProbeJS 用の型定�
   「だれの研究で判定するか」を持ち、`RecipeManager` の `getRecipeFor`・`getRecipesFor` がロック中のレシピを飛ばす。
   `getAllRecipesFor` は Mod がキャッシュすることが多いので、通常は絞らない(Create の組立ライン・手での適用の中だけ絞る)。
 - 個別: 前回のレシピを覚える機械や、`RecipeManager` を通らない機械は Mixin で対応
-  (`research_lib_create` / `_farmersdelight` / `_mekanism` の mixins.json)。
+  (`research_lib_<mod>.mixins.json`。`build.gradle` の `runs` の `-mixin.config` と `mixin { config }` の両方に足す)。
+  compileOnly の依存が無い Mod を対象にする Mixin には `@Pseudo` を付ける。`@Shadow` には `remap = false` を書く
+  (抜けると適用時に失敗し、ビルドでは分からない)。
+- EMI は開発者向け設定 `show-recipe-decorators` が有効なときしか `EmiRecipeDecorator` を呼ばないので、
+  `RecipeDisplay` への Mixin でロック表示を足している。
+- 進捗がチーム・パーティー単位のとき、設置者のいない機械(コマンドで置いたもの)は解禁後もロックされる。
 - 設置者は WhoPutItThere の `#whoputitthere:tracked` タグで記録する。組み込みデータパック `research_lib_modded_machines` が
   ほかの Mod のブロックエンティティ付きブロックをこのタグに足す。
 

@@ -1,5 +1,6 @@
 package com.yuhhamu.researchlib;
 
+import com.yuhhamu.researchlib.core.compat.accessories.AccessoriesEquipLock;
 import com.yuhhamu.researchlib.client.ClientSetup;
 import com.yuhhamu.researchlib.core.compat.generic.GenericMachineTrackingPack;
 import com.yuhhamu.researchlib.core.compat.curios.CuriosEquipLock;
@@ -104,6 +105,9 @@ public class ResearchLib {
         }
         if (ModList.get().isLoaded("pneumaticcraft")) {
             PncRecipes.register();
+        }
+        if (ModList.get().isLoaded("accessories")) {
+            AccessoriesEquipLock.register();
         }
         if (ModList.get().isLoaded("ftbquests")) {
             event.enqueueWork(FtbQuestsCompat::register);

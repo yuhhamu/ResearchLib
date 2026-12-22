@@ -71,6 +71,20 @@ minecraft {
             arg '-mixin.config=research_lib_sophisticatedcore.mixins.json'
             arg '-mixin.config=research_lib_sophisticatedbackpacks.mixins.json'
             arg '-mixin.config=research_lib_enderio.mixins.json'
+            arg '-mixin.config=research_lib_ironfurnaces.mixins.json'
+            arg '-mixin.config=research_lib_cookingforblockheads.mixins.json'
+            arg '-mixin.config=research_lib_carryon.mixins.json'
+            arg '-mixin.config=research_lib_ftbultimine.mixins.json'
+            arg '-mixin.config=research_lib_functionalstorage.mixins.json'
+            arg '-mixin.config=research_lib_sophisticatedstorage.mixins.json'
+            arg '-mixin.config=research_lib_storagedrawers.mixins.json'
+            arg '-mixin.config=research_lib_apotheosis.mixins.json'
+            arg '-mixin.config=research_lib_irons_spellbooks.mixins.json'
+            arg '-mixin.config=research_lib_occultism.mixins.json'
+            arg '-mixin.config=research_lib_extendedae.mixins.json'
+            arg '-mixin.config=research_lib_rechiseled.mixins.json'
+            arg '-mixin.config=research_lib_fluxnetworks.mixins.json'
+            arg '-mixin.config=research_lib_emi.mixins.json'
             mods {
                 researchlib {
                     source sourceSets.main
@@ -109,6 +123,20 @@ minecraft {
             arg '-mixin.config=research_lib_sophisticatedcore.mixins.json'
             arg '-mixin.config=research_lib_sophisticatedbackpacks.mixins.json'
             arg '-mixin.config=research_lib_enderio.mixins.json'
+            arg '-mixin.config=research_lib_ironfurnaces.mixins.json'
+            arg '-mixin.config=research_lib_cookingforblockheads.mixins.json'
+            arg '-mixin.config=research_lib_carryon.mixins.json'
+            arg '-mixin.config=research_lib_ftbultimine.mixins.json'
+            arg '-mixin.config=research_lib_functionalstorage.mixins.json'
+            arg '-mixin.config=research_lib_sophisticatedstorage.mixins.json'
+            arg '-mixin.config=research_lib_storagedrawers.mixins.json'
+            arg '-mixin.config=research_lib_apotheosis.mixins.json'
+            arg '-mixin.config=research_lib_irons_spellbooks.mixins.json'
+            arg '-mixin.config=research_lib_occultism.mixins.json'
+            arg '-mixin.config=research_lib_extendedae.mixins.json'
+            arg '-mixin.config=research_lib_rechiseled.mixins.json'
+            arg '-mixin.config=research_lib_fluxnetworks.mixins.json'
+            arg '-mixin.config=research_lib_emi.mixins.json'
             // Root cause of the SERVER boot crash found via diagnostics_searchLog: vanilla's
             // DedicatedServer.showGui() tries to open the Swing server console (since no 'nogui' arg
             // was passed) and hits "java.awt.AWTError: Can't connect to X11 window server" in this
@@ -155,6 +183,20 @@ mixin {
     config "research_lib_sophisticatedcore.mixins.json"
     config "research_lib_sophisticatedbackpacks.mixins.json"
     config "research_lib_enderio.mixins.json"
+    config "research_lib_ironfurnaces.mixins.json"
+    config "research_lib_cookingforblockheads.mixins.json"
+    config "research_lib_carryon.mixins.json"
+    config "research_lib_ftbultimine.mixins.json"
+    config "research_lib_functionalstorage.mixins.json"
+    config "research_lib_sophisticatedstorage.mixins.json"
+    config "research_lib_storagedrawers.mixins.json"
+    config "research_lib_apotheosis.mixins.json"
+    config "research_lib_irons_spellbooks.mixins.json"
+    config "research_lib_occultism.mixins.json"
+    config "research_lib_extendedae.mixins.json"
+    config "research_lib_rechiseled.mixins.json"
+    config "research_lib_fluxnetworks.mixins.json"
+    config "research_lib_emi.mixins.json"
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }

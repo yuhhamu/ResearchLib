@@ -53,6 +53,19 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = ResearchLib.MODID)
 public final class TriggerUnlockHandler {
 
+    /** Set while Carry On asks for permission to lift a block with a {@code BreakEvent}; server thread only. */
+    private static boolean lifting;
+
+    public static <T> T withoutMining(java.util.function.Supplier<T> action) {
+        boolean previous = lifting;
+        lifting = true;
+        try {
+            return action.get();
+        } finally {
+            lifting = previous;
+        }
+    }
+
     @SubscribeEvent
     public static void onItemCrafted(PlayerEvent.ItemCraftedEvent event) {
         fireItem(event.getEntity(), TriggerContext.ItemAction.CRAFT, event.getCrafting());
@@ -72,6 +85,9 @@ public final class TriggerUnlockHandler {
     /** §70 (F-6): Factorio's "mine this entity" trigger technology, translated to a block break. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onBlockMined(BlockEvent.BreakEvent event) {
+        if (lifting) {
+            return;
+        }
         fire(event.getPlayer(), new TriggerContext.BlockContext(TriggerContext.BlockAction.MINE, event.getState()));
     }
 

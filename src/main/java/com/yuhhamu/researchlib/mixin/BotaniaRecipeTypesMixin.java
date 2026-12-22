@@ -26,7 +26,7 @@ public abstract class BotaniaRecipeTypesMixin {
         Map<ResourceLocation, Recipe<?>> all = cir.getReturnValue();
         Map<ResourceLocation, Recipe<?>> out = new LinkedHashMap<>();
         for (Map.Entry<ResourceLocation, Recipe<?>> entry : all.entrySet()) {
-            if (!GenericCraftGate.isLocked(entry.getValue())) {
+            if (!GenericCraftGate.isLockedUnmatched(entry.getValue().getId())) {
                 out.put(entry.getKey(), entry.getValue());
             }
         }

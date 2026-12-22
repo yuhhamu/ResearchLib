@@ -25,13 +25,13 @@ public final class PncRecipes {
     }
 
     public static boolean isLockedNow(ResourceLocation id) {
-        if (GenericCraftGate.isLockedNow(id)) {
+        if (GenericCraftGate.isLockedUnmatched(id)) {
             return true;
         }
         List<ResourceLocation> parts = CHAIN_PARTS.get(id);
         if (parts != null) {
             for (ResourceLocation part : parts) {
-                if (GenericCraftGate.isLockedNow(part)) {
+                if (GenericCraftGate.isLockedUnmatched(part)) {
                     return true;
                 }
             }

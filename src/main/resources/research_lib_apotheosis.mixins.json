@@ -1,0 +1,23 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.yuhhamu.researchlib.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "remap": false,
+  "mixins": [
+    "ApothEnchantmentMenuMixin",
+    "ApothGemCuttingMenuMixin",
+    "ApothInfusionRecipeMixin",
+    "ApothReforgingMenuMixin",
+    "ApothReforgingTableMixin",
+    "ApothSalvagingHandlerMixin",
+    "ApothSalvagingRecipeMixin",
+    "ApothSpawnerBlockMixin",
+    "ApothSpawnerModifierMixin"
+  ],
+  "client": [],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

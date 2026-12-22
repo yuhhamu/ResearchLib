@@ -4,6 +4,7 @@ import com.yuhhamu.researchlib.ResearchLib;
 import com.yuhhamu.researchlib.client.ClientRecipeLockView;
 import com.yuhhamu.researchlib.config.ResearchLibServerConfig;
 import com.yuhhamu.researchlib.core.compat.MachineCraftGate;
+import com.yuhhamu.researchlib.core.compat.jade.MachineLockRecorder;
 import com.yuhhamu.researchlib.core.compat.whoputitthere.WhoPutItTherePlacerLookup;
 import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
 import com.yuhhamu.researchlib.core.recipe.ResearchLockedRecipeSupport;
@@ -12,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -32,6 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
 import javax.annotation.Nullable;
 import java.util.ArrayDeque;
@@ -217,6 +220,18 @@ public final class GenericCraftGate {
     }
 
     public static boolean isLockedNow(@Nullable ResourceLocation recipeId) {
+        boolean locked = isLockedUnmatched(recipeId);
+        if (locked && CURRENT.get() instanceof BlockEntity blockEntity) {
+            MachineLockRecorder.record(blockEntity, recipeId);
+        }
+        return locked;
+    }
+
+    /**
+     * {@link #isLockedNow} for filtering a recipe list before anything was matched against the machine,
+     * so the refusal is not reported as the reason the machine stands still.
+     */
+    public static boolean isLockedUnmatched(@Nullable ResourceLocation recipeId) {
         if (recipeId == null || !ResearchRecipeIndex.isGated(recipeId)) {
             return false;
         }
@@ -243,6 +258,32 @@ public final class GenericCraftGate {
             return MachineCraftGate.isLocked(scopeKey, owned.level(), recipeId);
         }
         return false;
+    }
+
+    /**
+     * Server-thread check for storage conversions, which run inside whatever inserted the item: unlike
+     * {@link #isLockedNow} an uncovered block entity (a vanilla hopper) or no context at all does not pass.
+     */
+    public static boolean isLockedByAnyActor(String namespace, @Nullable ResourceLocation recipeId) {
+        if (recipeId == null || !ResearchRecipeIndex.isGated(recipeId) || suspended()
+                || !ResearchLibServerConfig.enableGenericMachineLock() || !coversNamespace(namespace)) {
+            return false;
+        }
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null || !server.isSameThread()) {
+            return false;
+        }
+        Object context = CURRENT.get();
+        if (context instanceof BlockEntity blockEntity && blockEntity.getLevel() instanceof ServerLevel) {
+            return !blockEntity.getBlockState().is(EXEMPT) && MachineCraftGate.isLocked(blockEntity, recipeId);
+        }
+        if (context instanceof ServerPlayer player) {
+            return lockedFor(player, recipeId);
+        }
+        UUID scopeKey = context instanceof Owned owned && owned.owner() != null
+                ? ResearchScopeResolver.get().resolveScopeKeyForPlayer(owned.owner())
+                : ResearchScopeResolver.get().scopeForUnknownActor().orElse(null);
+        return MachineCraftGate.isLocked(scopeKey, server.overworld(), recipeId);
     }
 
     @Nullable
@@ -320,7 +361,11 @@ public final class GenericCraftGate {
                 || !covers(blockEntity.getBlockState())) {
             return false;
         }
-        return MachineCraftGate.isLocked(blockEntity, recipeId);
+        boolean locked = MachineCraftGate.isLocked(blockEntity, recipeId);
+        if (locked) {
+            MachineLockRecorder.record(blockEntity, recipeId);
+        }
+        return locked;
     }
 
     public static <R extends Recipe<?>> Predicate<R> unlockedOnly(Predicate<R> matcher) {

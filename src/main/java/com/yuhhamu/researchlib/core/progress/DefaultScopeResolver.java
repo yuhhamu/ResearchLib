@@ -27,6 +27,12 @@ public final class DefaultScopeResolver implements ResearchScopeResolver {
                 return teamId;
             }
         }
+        if (OpacScopeResolver.isLoaded()) {
+            UUID partyId = OpacScopeResolver.resolvePartyId(playerId);
+            if (partyId != null) {
+                return partyId;
+            }
+        }
         return ResearchLibServerConfig.perPlayerScope() ? playerId : SERVER_WIDE_KEY;
     }
 
@@ -36,7 +42,8 @@ public final class DefaultScopeResolver implements ResearchScopeResolver {
      */
     @Override
     public Optional<UUID> scopeForUnknownActor() {
-        if (FtbTeamsScopeResolver.isLoaded() || ResearchLibServerConfig.perPlayerScope()) {
+        if (FtbTeamsScopeResolver.isLoaded() || OpacScopeResolver.isLoaded()
+                || ResearchLibServerConfig.perPlayerScope()) {
             return Optional.empty();
         }
         return Optional.of(SERVER_WIDE_KEY);

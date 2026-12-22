@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = BasinOperatingBlockEntity.class, remap = false)
 public abstract class CreateBasinMixin {
 
-    @Inject(method = "matchBasinRecipe(Lnet/minecraft/world/item/crafting/Recipe;)Z", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "matchBasinRecipe(Lnet/minecraft/world/item/crafting/Recipe;)Z", at = @At("RETURN"), cancellable = true)
     private void researchlib$skipLockedRecipe(Recipe<?> recipe, CallbackInfoReturnable<Boolean> cir) {
-        if (recipe != null && GenericCraftGate.isLocked(recipe)) {
+        if (cir.getReturnValueZ() && recipe != null && GenericCraftGate.isLocked(recipe)) {
             GenericCraftGate.noteHidden();
             cir.setReturnValue(false);
         }

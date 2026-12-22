@@ -33,8 +33,6 @@ public final class ResearchLibEmiPlugin implements EmiPlugin {
 
     @Override
     public void register(EmiRegistry registry) {
-        registry.addRecipeDecorator(new LockedRecipeDecorator());
-
         Set<Item> hidden = hiddenItems();
         if (!hidden.isEmpty()) {
             registry.removeEmiStacks(stack -> hidden.contains(stack.getItemStack().getItem()));

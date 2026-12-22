@@ -3,6 +3,7 @@ package com.yuhhamu.researchlib.core.compat.ae2;
 import appeng.blockentity.grid.AENetworkPowerBlockEntity;
 import appeng.api.networking.IGridNode;
 import com.yuhhamu.researchlib.config.ResearchLibServerConfig;
+import com.yuhhamu.researchlib.core.compat.jade.MachineLockRecorder;
 import com.yuhhamu.researchlib.core.compat.whoputitthere.WhoPutItTherePlacerLookup;
 import com.yuhhamu.researchlib.core.lock.VanillaActionLocks;
 import com.yuhhamu.researchlib.core.progress.DefaultScopeResolver;
@@ -53,7 +54,11 @@ public final class AE2Machines {
         IGridNode node = machine.getMainNode().getNode();
         UUID scope = node != null ? AE2CraftGate.scopeOfNode(node)
                 : WhoPutItTherePlacerLookup.placerScopeOf(level, machine.getBlockPos()).orElseGet(AE2CraftGate::unknownScope);
-        return AE2CraftGate.isRecipeLocked(level, scope, recipeId);
+        boolean locked = AE2CraftGate.isRecipeLocked(level, scope, recipeId);
+        if (locked) {
+            MachineLockRecorder.record(machine, recipeId, scope);
+        }
+        return locked;
     }
 
     // ---- Entropy Manipulator

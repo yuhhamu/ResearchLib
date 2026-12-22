@@ -42,9 +42,10 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Server half of the Jade integration: furnaces, campfires and brewing stands are gated by their
- * <em>placer's</em> research, which only the server knows. Reports the research nodes that block
- * what the machine currently holds, using the same decisions as the locks themselves.
+ * Server half of the Jade integration: machines are gated by their <em>placer's</em> research, which
+ * only the server knows. Reports the research nodes that block what the machine currently holds:
+ * vanilla furnaces, campfires and brewing stands are judged here, other machines from the refusals in
+ * {@link MachineLockRecorder}.
  */
 enum MachineLockDataProvider implements IServerDataProvider<BlockAccessor> {
     INSTANCE;
@@ -79,6 +80,11 @@ enum MachineLockDataProvider implements IServerDataProvider<BlockAccessor> {
         } else if (machine instanceof BrewingStandBlockEntity stand) {
             collectBrewing(titles, level, scopeKey, stand);
         }
+        boolean unknownOwner = !titles.isEmpty() && scopeKey == null;
+        for (MachineLockRecorder.Stop stop : MachineLockRecorder.stops(level, machine)) {
+            titles.add(blockingTitle(level, stop.scope(), ResearchRecipeIndex.revealersFor(stop.recipeId())));
+            unknownOwner |= stop.scope() == null;
+        }
         if (titles.isEmpty()) {
             return;
         }
@@ -87,8 +93,8 @@ enum MachineLockDataProvider implements IServerDataProvider<BlockAccessor> {
             list.add(StringTag.valueOf(title));
         }
         data.put(LOCKS_KEY, list);
-        data.putBoolean(UNKNOWN_OWNER_KEY, scopeKey == null);
-        String summary = machine.getBlockPos().toShortString() + " " + titles + " unknownOwner=" + (scopeKey == null);
+        data.putBoolean(UNKNOWN_OWNER_KEY, unknownOwner);
+        String summary = machine.getBlockPos().toShortString() + " " + titles + " unknownOwner=" + unknownOwner;
         if (!summary.equals(lastLogged)) {
             lastLogged = summary;
             LOGGER.debug("research_lib: Jade reports locked machine at {}", summary);

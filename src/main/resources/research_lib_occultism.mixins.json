@@ -1,0 +1,19 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.yuhhamu.researchlib.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "remap": false,
+  "mixins": [
+    "OccultismDemonicPartnerMixin",
+    "OccultismMineshaftMixin",
+    "OccultismRitualRecipeMixin",
+    "OccultismSpiritFireMixin",
+    "OccultismSpiritTradeMixin"
+  ],
+  "client": [],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

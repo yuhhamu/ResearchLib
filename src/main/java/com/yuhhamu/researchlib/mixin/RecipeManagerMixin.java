@@ -119,7 +119,7 @@ public abstract class RecipeManagerMixin {
         List<T> all = cir.getReturnValue();
         List<T> out = new ArrayList<>(all.size());
         for (T recipe : all) {
-            if (!GenericCraftGate.isLocked(recipe)) {
+            if (!GenericCraftGate.isLockedUnmatched(recipe.getId())) {
                 out.add(recipe);
             }
         }
