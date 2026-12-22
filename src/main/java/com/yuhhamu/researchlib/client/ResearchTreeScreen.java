@@ -3,6 +3,7 @@ package com.yuhhamu.researchlib.client;
 import com.mojang.logging.LogUtils;
 import com.yuhhamu.researchlib.client.edit.TreeEditController;
 import com.yuhhamu.researchlib.client.edit.TreeEditHost;
+import com.yuhhamu.researchlib.client.emi.ResearchLibEmiRuntime;
 import com.yuhhamu.researchlib.client.jei.ResearchLibJeiRuntime;
 import com.yuhhamu.researchlib.client.ui.CompositeRecipeIcon;
 import com.yuhhamu.researchlib.client.ui.IconGridCell;
@@ -3380,10 +3381,21 @@ public class ResearchTreeScreen extends Screen implements TreeEditHost {
      * site here: a no-op, never an error, when JEI is absent.</p>
      */
     private void openJeiForUnlockHitbox(UnlockRowHitbox hitbox) {
-        if (!ModList.get().isLoaded("jei")) {
+        boolean emi = ModList.get().isLoaded("emi");
+        if (!emi && !ModList.get().isLoaded("jei")) {
             return;
         }
         ItemStack icon = new ItemStack(BuiltInRegistries.ITEM.get(hitbox.resultItemId()));
+        if (emi) {
+            switch (hitbox.kind()) {
+                case BREWING -> hitbox.reveal().ifPresent(reveal ->
+                        ResearchLibEmiRuntime.openBrewing(reveal.id(), reveal.basePotion(), reveal.resultPotion()));
+                case ITEM, BLOCK -> ResearchLibEmiRuntime.openRecipesFor(icon);
+                case RECIPE_TYPE -> ResearchLibEmiRuntime.openUsagesFor(icon);
+                default -> ResearchLibEmiRuntime.openRecipe(hitbox.recipeId(), icon);
+            }
+            return;
+        }
         switch (hitbox.kind()) {
             case BREWING -> hitbox.reveal().ifPresent(reveal ->
                     ResearchLibJeiRuntime.openBrewing(reveal.id(), reveal.basePotion(), reveal.resultPotion()));

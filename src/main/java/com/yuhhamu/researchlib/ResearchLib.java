@@ -5,6 +5,7 @@ import com.yuhhamu.researchlib.core.compat.generic.GenericMachineTrackingPack;
 import com.yuhhamu.researchlib.core.compat.curios.CuriosEquipLock;
 import com.yuhhamu.researchlib.core.compat.immersiveengineering.IEMultiblockFormLock;
 import com.yuhhamu.researchlib.core.compat.enderio.EnderIORecipes;
+import com.yuhhamu.researchlib.core.compat.ftbquests.FtbQuestsCompat;
 import com.yuhhamu.researchlib.core.compat.mekanism.MekanismOwners;
 import com.yuhhamu.researchlib.core.compat.pneumaticcraft.PncRecipes;
 import com.yuhhamu.researchlib.config.ResearchLibClientConfig;
@@ -103,6 +104,9 @@ public class ResearchLib {
         }
         if (ModList.get().isLoaded("pneumaticcraft")) {
             PncRecipes.register();
+        }
+        if (ModList.get().isLoaded("ftbquests")) {
+            event.enqueueWork(FtbQuestsCompat::register);
         }
     }
 

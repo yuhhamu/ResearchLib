@@ -66,6 +66,27 @@ description='''${mod_description}'''
     ordering="AFTER"
     side="BOTH"
 
+[[dependencies.${mod_id}]]
+    modId="jade"
+    mandatory=false
+    versionRange="[11,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="emi"
+    mandatory=false
+    versionRange="[1.1,2)"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="ftbquests"
+    mandatory=false
+    versionRange="[2001,2002)"
+    ordering="AFTER"
+    side="BOTH"
+
 # Mixin導入(design doc §12.5、2026-08-14): かまど系/焚き火のバニラ調理ロジックへのフック用。
 [[mixins]]
     config="research_lib.mixins.json"

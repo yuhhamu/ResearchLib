@@ -626,5 +626,16 @@
   "gui.research_lib.edit.field.script_events": "スクリプト",
   "gui.research_lib.edit.script_events.hint": "例: open_gate, give_reward",
   "gui.research_lib.edit.script_events.tooltip": "この研究が終わったときに KubeJS へ送る名前(カンマ区切り)。サーバースクリプトで受け取ります:\nResearchLibEvents.fireEvent('open_gate', event => { ... })",
-  "research_lib.message.default_items_disabled": "ResearchLib の設定で無効になっています。"
+  "research_lib.message.default_items_disabled": "ResearchLib の設定で無効になっています。",
+  "research_lib.jade.block_locked": "研究によりロック中",
+  "research_lib.jade.block_locked_by": "ロック中 - 解禁する研究: %s",
+  "research_lib.jade.recipe_locked": "この機械の持ち主はこのレシピが未解禁です",
+  "research_lib.jade.recipe_locked_by": "レシピ未解禁 - 解禁する研究: %s",
+  "research_lib.jade.recipe_locked_no_owner": "レシピ未解禁 - この機械は持ち主が不明です",
+  "config.jade.plugin_research_lib.lock_info": "ResearchLibのロック表示",
+  "ftbquests.task.research_lib.research_node": "研究の完了",
+  "ftbquests.reward.research_lib.unlock_node": "研究の解禁",
+  "research_lib.ftbquests.node": "研究ノードID",
+  "research_lib.ftbquests.task_title": "研究: %s",
+  "research_lib.ftbquests.reward_title": "研究を解禁: %s"
 }

@@ -4,7 +4,7 @@
 
 - mod_id: `research_lib` / package: `com.yuhhamu.researchlib` / License: MIT
 - 必須依存: WhoPutItThere(`libs/whoputitthere-0.1.0.jar` を compileOnly で参照)
-- 任意連携: JEI 15.x、FTB Teams 2001.x、KubeJS 2001.x、AE2 15.x、ProbeJS 6.x/7.x(補完のみ)、Create 6.0.x、Farmer's Delight 1.3.x、Mekanism 10.4.x、Thermal Expansion 11.0.x、Immersive Engineering 10.2.x、Tinkers' Construct 3.11.x / 3.12.x、Botania 456、Ars Nouveau 4.12.x、Industrial Foregoing 3.5.x、Refined Storage 1.12.x、Mystical Agriculture 7.0.x、Extended Crafting 6.0.x
+- 任意連携: JEI 15.x、FTB Teams 2001.x、KubeJS 2001.x、AE2 15.x、ProbeJS 6.x/7.x(補完のみ)、Create 6.0.x、Farmer's Delight 1.3.x、Mekanism 10.4.x、Thermal Expansion 11.0.x、Immersive Engineering 10.2.x、Tinkers' Construct 3.11.x / 3.12.x、Botania 456、Ars Nouveau 4.12.x、Industrial Foregoing 3.5.x、Refined Storage 1.12.x、Mystical Agriculture 7.0.x、Extended Crafting 6.0.x、FastFurnace 8.0.x、FastSuite 5.0.x、Jade 11.x、EMI 1.1.x、FTB Quests 2001.x
 - 設計書は非公開(Claude Project「MCMod開発」の `claude/ResearchLib-design.md`)。コード中の「§番号」はこの設計書の節。
 
 ## ビルド
@@ -22,6 +22,8 @@ Java 17、Gradle 8.14(`gradle build`)。次の jar は git に入れていない
   - `industrial-foregoing-1.20.1-3.5.28.jar`、`titanium-1.20.1-3.8.35.jar`
   - `refinedstorage-1.12.4.jar`
   - `Cucumber-1.20.1-7.0.16.jar`、`ExtendedCrafting-1.20.1-6.0.10.jar`
+  - `FastFurnace-1.20.1-8.0.2.jar`、`FastSuite-1.20.1-5.0.1.jar`、`Jade-1.20.1-Forge-11.13.3.jar`、`emi-1.1.13+1.20.1+forge.jar`
+  - `ftb-quests-forge-2001.4.8.jar`、`ftb-library-forge-2001.2.4.jar`、`ftb-teams-forge-2001.3.0.jar`
 
 Mekanism・JEI・KubeJS などは build.gradle の Maven から取得する。
 

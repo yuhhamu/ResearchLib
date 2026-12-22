@@ -626,5 +626,16 @@
   "gui.research_lib.edit.field.script_events": "Scripts",
   "gui.research_lib.edit.script_events.hint": "e.g. open_gate, give_reward",
   "gui.research_lib.edit.script_events.tooltip": "Names sent to KubeJS when this research completes (comma separated). Listen in a server script:\nResearchLibEvents.fireEvent('open_gate', event => { ... })",
-  "research_lib.message.default_items_disabled": "This is turned off in the ResearchLib config."
+  "research_lib.message.default_items_disabled": "This is turned off in the ResearchLib config.",
+  "research_lib.jade.block_locked": "Locked by research",
+  "research_lib.jade.block_locked_by": "Locked - unlocked by: %s",
+  "research_lib.jade.recipe_locked": "Recipe locked for this machine's owner",
+  "research_lib.jade.recipe_locked_by": "Recipe locked - unlocked by: %s",
+  "research_lib.jade.recipe_locked_no_owner": "Recipe locked - this machine has no known owner",
+  "config.jade.plugin_research_lib.lock_info": "ResearchLib lock info",
+  "ftbquests.task.research_lib.research_node": "Research Unlocked",
+  "ftbquests.reward.research_lib.unlock_node": "Unlock Research",
+  "research_lib.ftbquests.node": "Research node ID",
+  "research_lib.ftbquests.task_title": "Research: %s",
+  "research_lib.ftbquests.reward_title": "Unlock research: %s"
 }

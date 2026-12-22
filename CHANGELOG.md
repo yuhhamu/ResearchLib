@@ -6,11 +6,16 @@
 
 ### Added
 
+- Jade shows that a block or machine is locked by research, and which research unlocks it (vanilla furnaces, campfires and brewing stands).
+- EMI marks locked recipes and leads to their research, with or without JEI.
+- FTB Quests: a "Research Unlocked" task and an "Unlock Research" reward.
 - A `place` lock on an Immersive Engineering multiblock's block, such as `immersiveengineering:coke_oven`, stops forming it with the Engineer's Hammer.
 - Recipe locks work in FastWorkbench, Polymorph, Tom's Simple Storage (Crafting Terminal), Sophisticated Backpacks (crafting, compacting and smelting upgrades), Ender IO (including the Alloy Smelter's furnace mode), PneumaticCraft: Repressurized (machines, Heat Frames, drones and explosion crafting), Powah (Energizing Orb) and Integrated Dynamics (Squeezer and Drying Basin). Machines start as soon as the research is done, without touching their inputs.
 
 ### Fixed
 
+- With FastSuite installed, other mods' machines and menus could use locked recipes of recipe types with 100 or more recipes.
+- With FastFurnace installed, a furnace could stay idle after the research was done.
 - Tinkers' Construct's Part Builder, Tinker Station and Modifier Worktable no longer show the result of a locked recipe. The result appears as soon as the research is done, without putting the items in again.
 - With per-player or team progress, brewing locks now follow the research of the player who placed the brewing stand. Before, they never lifted. Brewing stands placed before this update need to be placed again.
 - A locked crafting result can no longer be taken from any crafting grid, including other mods' grids, even when it is still shown (for example, after the research was undone).
@@ -18,8 +23,13 @@
 
 ---
 
+- Jade で、研究でロックされているブロックや機械(バニラのかまど系・焚き火・醸造台)に、解禁する研究が表示されるようになりました。
+- EMI に対応しました。ロック中のレシピに印が付き、解禁する研究へ移動できます。JEI がなくても使えます。
+- FTB Quests にタスク「研究の完了」と報酬「研究の解禁」を追加しました。
 - Immersive Engineering のマルチブロックのブロック(`immersiveengineering:coke_oven` など)に `place` ロックを掛けると、エンジニアのハンマーで組み立てられなくなりました。
 - FastWorkbench、Polymorph、Tom's Simple Storage(クラフト端末)、Sophisticated Backpacks(クラフト・圧縮・かまど系のアップグレード)、Ender IO(合金炉のかまどモードを含む)、PneumaticCraft: Repressurized(機械、ヒートフレーム、ドローン、爆発クラフト)、Powah(エナジャイジングオーブ)、Integrated Dynamics(圧搾機、乾燥槽)でレシピのロックが効くようになりました。研究が終わると、中身を触らなくても機械が動き出します。
+- FastSuite を入れていると、レシピが100件以上ある種類では、他の Mod の機械やメニューでロック中のレシピが使えることがありました。
+- FastFurnace を入れていると、研究が終わってもかまどが動かないままになることがありました。
 - Tinkers' Construct の部品作成台・ティンカー台・モディファイア作業台で、ロック中のレシピの完成品が表示されなくなりました。研究が終わると、材料を入れ直さなくても完成品が表示されます。
 - 個人別・チーム別の進捗で、醸造のロックが醸造台を置いたプレイヤーの研究に従うようになりました。以前は解禁しても解けませんでした。この更新より前に置いた醸造台は、置き直してください。
 - どのクラフト欄でも(ほかの Mod のものを含む)、ロック中の完成品を取り出せなくなりました。研究を取り消した後などで、完成品が表示されたままのときも同じです。
