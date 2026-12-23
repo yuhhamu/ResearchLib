@@ -6,7 +6,12 @@
   "remap": false,
   "mixins": [
     "StorageDrawersCompactingMixin",
-    "StorageDrawersFractionalMixin"
+    "StorageDrawersFractionalMixin",
+    "StorageDrawersUpgradeDataMixin",
+    "StorageDrawersUpgradeSwapMixin",
+    "StorageDrawersKeyAccessor",
+    "StorageDrawersKeyringAccessor",
+    "StorageDrawersPlacementKeyMixin"
   ],
   "client": [],
   "server": [],

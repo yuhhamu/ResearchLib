@@ -6,7 +6,8 @@
   "remap": false,
   "mixins": [
     "FunctionalStorageCompactingMixin",
-    "FunctionalStorageDrawerTileMixin"
+    "FunctionalStorageDrawerTileMixin",
+    "FunctionalStorageUpgradeSlotMixin"
   ],
   "client": [],
   "server": [],
