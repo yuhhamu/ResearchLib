@@ -18,6 +18,7 @@ public final class ModUnlockEffects {
     public static void bootstrap() {
         Objects.requireNonNull(FireEventEffect.TYPE);
         Objects.requireNonNull(AttributeBonusEffect.TYPE); // §71 (F-7): level-scaled player attribute bonus
+        Objects.requireNonNull(ClaimBonusEffect.TYPE);
     }
 
     private ModUnlockEffects() {

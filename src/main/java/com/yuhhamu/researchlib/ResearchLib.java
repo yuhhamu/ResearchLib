@@ -19,6 +19,7 @@ import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
 import com.yuhhamu.researchlib.core.recipe.DefaultRecipesEnabledCondition;
 import com.yuhhamu.researchlib.core.trigger.ModTriggerConditions;
 import com.yuhhamu.researchlib.core.unlock.ModUnlockEffects;
+import com.yuhhamu.researchlib.core.compat.opac.OpacClaimActions;
 import com.yuhhamu.researchlib.network.NetworkHandler;
 import com.yuhhamu.researchlib.registry.ModBlockEntities;
 import com.yuhhamu.researchlib.registry.ModBlocks;
@@ -96,6 +97,9 @@ public class ResearchLib {
         }
         if (ModList.get().isLoaded("curios")) {
             CuriosEquipLock.register();
+        }
+        if (ModList.get().isLoaded("openpartiesandclaims")) {
+            OpacClaimActions.register();
         }
         if (ModList.get().isLoaded("immersiveengineering")) {
             IEMultiblockFormLock.register();

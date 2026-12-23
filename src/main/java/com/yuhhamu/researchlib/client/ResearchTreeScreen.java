@@ -3126,8 +3126,7 @@ public class ResearchTreeScreen extends Screen implements TreeEditHost {
      * exists (added for the five built-in Tier1 action ids, design doc §14.4), else the raw action
      * id as-is - a modpack's own Tier2 action id (§14.8) has no such key and simply shows its id. */
     private UnlockRow resolveActionRow(ResourceLocation actionId) {
-        String key = "gui.research_lib.action_name." + actionId.getPath();
-        String name = I18n.exists(key) ? I18n.get(key) : actionId.toString();
+        String name = com.yuhhamu.researchlib.core.lock.ActionLockSupport.actionDisplayName(actionId).getString();
         // §93: a representative item instead of the 「?」 chip (hover still names the action).
         return new UnlockRow(TreeSyncPacket.RevealKind.ACTION, actionId,
                 com.yuhhamu.researchlib.client.ui.ActionIcons.iconFor(actionId), name);

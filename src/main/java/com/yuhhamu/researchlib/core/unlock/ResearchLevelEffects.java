@@ -67,7 +67,7 @@ public final class ResearchLevelEffects {
      * not existing, so their bonuses must come off too); {@code 1} for an unlocked node without
      * {@code levels}; and the completed level count for a levelled one.
      */
-    private static int currentLevel(ServerLevel overworld, ScopeProgress progress, ResourceLocation nodeId, ResearchNode node) {
+    static int currentLevel(ServerLevel overworld, ScopeProgress progress, ResourceLocation nodeId, ResearchNode node) {
         if (!progress.unlockedNodes().contains(nodeId) || !ResearchTreeState.isNodeTreeEnabled(overworld, nodeId)) {
             return 0;
         }
