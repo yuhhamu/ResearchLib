@@ -637,5 +637,20 @@
   "ftbquests.reward.research_lib.unlock_node": "研究の解禁",
   "research_lib.ftbquests.node": "研究ノードID",
   "research_lib.ftbquests.task_title": "研究: %s",
-  "research_lib.ftbquests.reward_title": "研究を解禁: %s"
+  "research_lib.ftbquests.reward_title": "研究を解禁: %s",
+  "gui.research_lib.action_name.carryon.carry_block": "ブロックを持ち上げる",
+  "gui.research_lib.action_name.carryon.carry_mob": "Mobを持ち上げる",
+  "gui.research_lib.action_name.carryon.carry_player": "プレイヤーを持ち上げる",
+  "gui.research_lib.action_name.ftbultimine.ultimine_break": "一括採掘",
+  "gui.research_lib.action_name.ftbultimine.ultimine_rightclick": "右クリック一括操作",
+  "gui.research_lib.action_name.ftbultimine.shape/shapeless": "一括の形状: 不定形",
+  "gui.research_lib.action_name.ftbultimine.shape/small_tunnel": "一括の形状: 小トンネル",
+  "gui.research_lib.action_name.ftbultimine.shape/small_square": "一括の形状: 小さい正方形",
+  "gui.research_lib.action_name.ftbultimine.shape/large_tunnel": "一括の形状: 大トンネル",
+  "gui.research_lib.action_name.ftbultimine.shape/mining_tunnel": "一括の形状: 採掘トンネル",
+  "gui.research_lib.action_name.ftbultimine.shape/escape_tunnel": "一括の形状: 脱出トンネル",
+  "gui.research_lib.action_name.fluxnetworks.wireless_charging": "Fluxの無線充電",
+  "gui.research_lib.action_name.fluxnetworks.chunk_loading": "Fluxのチャンク読み込み",
+  "gui.research_lib.action_name.fluxnetworks.create_network": "Fluxネットワークの作成",
+  "gui.research_lib.action_name.cookingforblockheads.compress_cow": "瓶詰めの牛を作る"
 }

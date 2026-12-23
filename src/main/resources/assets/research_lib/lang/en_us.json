@@ -637,5 +637,20 @@
   "ftbquests.reward.research_lib.unlock_node": "Unlock Research",
   "research_lib.ftbquests.node": "Research node ID",
   "research_lib.ftbquests.task_title": "Research: %s",
-  "research_lib.ftbquests.reward_title": "Unlock research: %s"
+  "research_lib.ftbquests.reward_title": "Unlock research: %s",
+  "gui.research_lib.action_name.carryon.carry_block": "Carrying blocks",
+  "gui.research_lib.action_name.carryon.carry_mob": "Carrying mobs",
+  "gui.research_lib.action_name.carryon.carry_player": "Carrying players",
+  "gui.research_lib.action_name.ftbultimine.ultimine_break": "Ultimine mining",
+  "gui.research_lib.action_name.ftbultimine.ultimine_rightclick": "Ultimine right-click actions",
+  "gui.research_lib.action_name.ftbultimine.shape/shapeless": "Ultimine shape: Shapeless",
+  "gui.research_lib.action_name.ftbultimine.shape/small_tunnel": "Ultimine shape: Small Tunnel",
+  "gui.research_lib.action_name.ftbultimine.shape/small_square": "Ultimine shape: Small Square",
+  "gui.research_lib.action_name.ftbultimine.shape/large_tunnel": "Ultimine shape: Large Tunnel",
+  "gui.research_lib.action_name.ftbultimine.shape/mining_tunnel": "Ultimine shape: Mining Tunnel",
+  "gui.research_lib.action_name.ftbultimine.shape/escape_tunnel": "Ultimine shape: Escape Tunnel",
+  "gui.research_lib.action_name.fluxnetworks.wireless_charging": "Flux wireless charging",
+  "gui.research_lib.action_name.fluxnetworks.chunk_loading": "Flux chunk loading",
+  "gui.research_lib.action_name.fluxnetworks.create_network": "Creating Flux networks",
+  "gui.research_lib.action_name.cookingforblockheads.compress_cow": "Making a Cow in a Jar"
 }

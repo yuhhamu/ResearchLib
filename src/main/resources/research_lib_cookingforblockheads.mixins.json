@@ -6,7 +6,8 @@
   "remap": false,
   "mixins": [
     "CfbCookingRegistryMixin",
-    "CfbRecipeBookMenuMixin"
+    "CfbRecipeBookMenuMixin",
+    "CfbCowJarMixin"
   ],
   "client": [],
   "server": [],
