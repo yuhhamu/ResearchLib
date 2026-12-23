@@ -10,7 +10,8 @@
     "IFFluidExtractorMixin",
     "IFInfinityTierMixin",
     "IFInfinityHammerMixin",
-    "IFInfinityTridentMixin"
+    "IFInfinityTridentMixin",
+    "IFBackpackOverflowMixin"
   ],
   "client": [],
   "server": [],
