@@ -1,5 +1,7 @@
 package com.yuhhamu.researchlib;
 
+import com.yuhhamu.researchlib.core.compat.arsnouveau.ArsGlyphLock;
+import com.yuhhamu.researchlib.core.compat.irons.IronsSpellLock;
 import com.yuhhamu.researchlib.core.compat.accessories.AccessoriesEquipLock;
 import com.yuhhamu.researchlib.client.ClientSetup;
 import com.yuhhamu.researchlib.core.compat.generic.GenericMachineTrackingPack;
@@ -111,6 +113,12 @@ public class ResearchLib {
         }
         if (ModList.get().isLoaded("ftbquests")) {
             event.enqueueWork(FtbQuestsCompat::register);
+        }
+        if (ModList.get().isLoaded("irons_spellbooks")) {
+            IronsSpellLock.register();
+        }
+        if (ModList.get().isLoaded("ars_nouveau")) {
+            ArsGlyphLock.register();
         }
     }
 
