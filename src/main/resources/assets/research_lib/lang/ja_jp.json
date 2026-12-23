@@ -637,5 +637,7 @@
   "ftbquests.reward.research_lib.unlock_node": "研究の解禁",
   "research_lib.ftbquests.node": "研究ノードID",
   "research_lib.ftbquests.task_title": "研究: %s",
-  "research_lib.ftbquests.reward_title": "研究を解禁: %s"
+  "research_lib.ftbquests.reward_title": "研究を解禁: %s",
+  "gui.research_lib.action_name.enderio.warp": "Ender IOのワープ",
+  "gui.research_lib.action_name.enderio.glide": "Ender IOの滑空"
 }

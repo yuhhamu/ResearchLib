@@ -85,6 +85,7 @@ minecraft {
             arg '-mixin.config=research_lib_rechiseled.mixins.json'
             arg '-mixin.config=research_lib_fluxnetworks.mixins.json'
             arg '-mixin.config=research_lib_emi.mixins.json'
+            arg '-mixin.config=research_lib_mysticalagriculture.mixins.json'
             mods {
                 researchlib {
                     source sourceSets.main
@@ -137,6 +138,7 @@ minecraft {
             arg '-mixin.config=research_lib_rechiseled.mixins.json'
             arg '-mixin.config=research_lib_fluxnetworks.mixins.json'
             arg '-mixin.config=research_lib_emi.mixins.json'
+            arg '-mixin.config=research_lib_mysticalagriculture.mixins.json'
             // Root cause of the SERVER boot crash found via diagnostics_searchLog: vanilla's
             // DedicatedServer.showGui() tries to open the Swing server console (since no 'nogui' arg
             // was passed) and hits "java.awt.AWTError: Can't connect to X11 window server" in this
@@ -197,6 +199,7 @@ mixin {
     config "research_lib_rechiseled.mixins.json"
     config "research_lib_fluxnetworks.mixins.json"
     config "research_lib_emi.mixins.json"
+    config "research_lib_mysticalagriculture.mixins.json"
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }

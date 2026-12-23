@@ -5,7 +5,10 @@
   "compatibilityLevel": "JAVA_17",
   "remap": false,
   "mixins": [
-    "EnderIOTaskHostMixin"
+    "EnderIOTaskHostMixin",
+    "EnderIOCapacitorSlotMixin",
+    "EnderIOTravelMixin",
+    "EnderIOGliderMixin"
   ],
   "client": [],
   "server": [],

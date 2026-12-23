@@ -1,5 +1,6 @@
 package com.yuhhamu.researchlib.mixin;
 
+import com.yuhhamu.researchlib.core.compat.mekanism.MekanismModuleStages;
 import com.yuhhamu.researchlib.core.lock.InstallLock;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
@@ -43,7 +44,19 @@ public abstract class MekanismInstallSlotMixin {
     private boolean researchlib$lockedInstall(ItemStack stack) {
         boolean installSlot = (Object) this instanceof UpgradeInventorySlot
                 || (listener instanceof TileEntityModificationStation && stack.getItem() instanceof IModuleItem);
-        return installSlot && InstallLock.isLocked(stack, researchlib$machine());
+        if (installSlot && InstallLock.isLocked(stack, researchlib$machine())) {
+            return true;
+        }
+        return listener instanceof TileEntityModificationStation station && researchlib$lockedStage(station, stack);
+    }
+
+    /** A second or later copy of a module, whichever of the module and the gear goes in last. */
+    private boolean researchlib$lockedStage(TileEntityModificationStation station, ItemStack stack) {
+        if (stack.getItem() instanceof IModuleItem) {
+            return MekanismModuleStages.nextStageLocked(stack, station.containerSlot.getStack(), station);
+        }
+        return (Object) this == station.containerSlot && MekanismModuleStages.nextStageLocked(
+                ((MekanismModificationStationAccessor) station).researchlib$getModuleSlot().getStack(), stack, station);
     }
 
     private BlockEntity researchlib$machine() {
