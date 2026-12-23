@@ -8,7 +8,11 @@
     "PncRecipeTypeMixin",
     "PncRecipeCacheMixin",
     "PncAssemblyChainMixin",
-    "PncExplosionCraftingMixin"
+    "PncExplosionCraftingMixin",
+    "PncItemHandlerAccessor",
+    "PncUpgradeSlotMixin",
+    "PncProgrammerMixin",
+    "PncDroneProgramMixin"
   ],
   "client": [],
   "server": [],
