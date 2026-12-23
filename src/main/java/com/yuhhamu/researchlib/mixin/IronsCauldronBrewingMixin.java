@@ -13,7 +13,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Brewing inside the alchemist cauldron (only called from tryMeltInput). */
 @Pseudo
-@Mixin(targets = "io.redspace.ironsspellbooks.block.alchemist_cauldron.CauldronPlatformHelper", remap = false)
+@Mixin(targets = {
+        "io.redspace.ironsspellbooks.block.alchemist_cauldron.CauldronPlatformHelper",
+        // 3.16 moved the helper here
+        "io.redspace.ironsspellbooks.api.backwards_compat.FluidHelper"}, remap = false)
 public abstract class IronsCauldronBrewingMixin {
 
     @Inject(method = "getNonDestructiveBrewingResult", at = @At("HEAD"), cancellable = true)

@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,6 +29,7 @@ public abstract class AE2CraftingTermMenuMixin {
     private Recipe<CraftingContainer> currentRecipe;
 
     @Shadow
+    @Final
     private CraftingTermSlot outputSlot;
 
     @Inject(method = "updateCurrentRecipeAndOutput", at = @At("TAIL"))
