@@ -3,16 +3,13 @@ package com.yuhhamu.researchlib.core.compat.curios;
 import com.yuhhamu.researchlib.config.ResearchLibServerConfig;
 import com.yuhhamu.researchlib.core.lock.ElementLockEventHandler;
 import com.yuhhamu.researchlib.core.lock.ItemLockKind;
-import com.yuhhamu.researchlib.core.lock.ResearchElementIndex;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.registries.ForgeRegistries;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.event.CurioEquipEvent;
 
@@ -57,9 +54,7 @@ public final class CuriosEquipLock {
     }
 
     private static boolean isLocked(ServerPlayer player, ItemStack stack) {
-        ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        return itemId != null && ResearchElementIndex.isItemGated(ItemLockKind.EQUIP, itemId)
-                && ElementLockEventHandler.isItemLockedFor(player, itemId, ItemLockKind.EQUIP);
+        return ElementLockEventHandler.isStackLockedFor(player, stack, ItemLockKind.EQUIP);
     }
 
     private CuriosEquipLock() {
