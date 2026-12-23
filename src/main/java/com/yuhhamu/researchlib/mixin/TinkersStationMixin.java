@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import slimeknights.tconstruct.library.recipe.tinkerstation.ITinkerStationRecipe;
 import slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity;
@@ -24,6 +25,17 @@ public abstract class TinkersStationMixin implements TinkersGatedResult {
 
     @Shadow
     private ITinkerStationRecipe lastRecipe;
+
+    @Shadow
+    private String itemName;
+
+    // The screen echoes the name back on every resync; recalculating for an unchanged name would resync again.
+    @Inject(method = "setItemName", at = @At("HEAD"), cancellable = true)
+    private void researchlib$ignoreUnchangedName(String name, CallbackInfo ci) {
+        if (name.equals(itemName)) {
+            ci.cancel();
+        }
+    }
 
     @Inject(method = "calcResult", at = @At("RETURN"), cancellable = true)
     private void researchlib$withholdLocked(Player player, CallbackInfoReturnable<ItemStack> cir) {
