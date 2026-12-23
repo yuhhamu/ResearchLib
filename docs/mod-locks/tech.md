@@ -38,6 +38,13 @@
 仮想 ID は `<namespace>:operator/<分類>_<名前>` です。言語キー `operator.integrateddynamics.<分類>.<名前>` に
 対応します(例: `integrateddynamics:operator/arithmetic_addition`、`integrateddynamics:operator/logical_and`)。
 
+例外は parse と cast の11個で、演算子自体の名前がそのまま ID になります。
+
+- parse: `integrateddynamics:operator/operator.integrateddynamics.parse.valuetype.integrateddynamics.<型>`
+  (型は `boolean` `integer` `long` `double` `nbt`)
+- cast: `integrateddynamics:operator/operator.integrateddynamics.castintegrateddynamics_<元>__integrateddynamics_<先>`
+  (元と先は `integer` `long` `double` の異なる2つ。例: `..._integer__integrateddynamics_long`)
+
 ```json
 {"type": "research_lib:element", "items": [{"item": "integrateddynamics:operator/arithmetic_addition", "kinds": ["install"]}]}
 ```
