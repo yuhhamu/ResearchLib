@@ -46,6 +46,11 @@ public final class IronsSpellLock {
         return ISpellContainer.get(result).getIndexForSpell(spell) >= 0 && deny(player, spell);
     }
 
+    /** The scroll forge: the same spell and school locks, on top of its scroll_forge recipe id. */
+    public static boolean deniesForge(Player player, Object spell) {
+        return spell instanceof AbstractSpell known && deny(player, known);
+    }
+
     private static boolean deny(Player player, AbstractSpell spell) {
         return deny(player, spell.getSpellResource(), spell.getSchoolType().getId());
     }

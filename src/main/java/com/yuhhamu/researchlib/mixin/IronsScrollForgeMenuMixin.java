@@ -1,6 +1,7 @@
 package com.yuhhamu.researchlib.mixin;
 
 import com.yuhhamu.researchlib.core.compat.generic.PlayerRecipeGate;
+import com.yuhhamu.researchlib.core.compat.irons.IronsSpellLock;
 import com.yuhhamu.researchlib.core.compat.irons.SpellIdAccess;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -38,7 +39,8 @@ public abstract class IronsScrollForgeMenuMixin {
     @Inject(method = "setupResultSlot", at = @At("HEAD"), cancellable = true)
     private void researchlib$gate(@Coerce Object spell, CallbackInfo ci) {
         if (spell instanceof SpellIdAccess access
-                && PlayerRecipeGate.isLocked(researchlib$player, SpellIdAccess.scrollForgeRecipe(access.researchlib$spellId()))) {
+                && (PlayerRecipeGate.isLocked(researchlib$player, SpellIdAccess.scrollForgeRecipe(access.researchlib$spellId()))
+                || IronsSpellLock.deniesForge(researchlib$player, spell))) {
             resultSlot.set(ItemStack.EMPTY);
             ci.cancel();
         }
