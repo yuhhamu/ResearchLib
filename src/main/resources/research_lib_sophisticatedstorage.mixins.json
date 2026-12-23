@@ -6,7 +6,9 @@
   "remap": false,
   "mixins": [
     "SophStorageSlotDefinitionAccessor",
-    "SophStorageCompressionMixin"
+    "SophStorageCompressionMixin",
+    "SophTierUpgradeMixin",
+    "SophMovingTierUpgradeMixin"
   ],
   "client": [],
   "server": [],

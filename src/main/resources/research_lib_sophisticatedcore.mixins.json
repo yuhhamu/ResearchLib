@@ -9,7 +9,9 @@
     "SophRecipeHelperMixin",
     "SophCompactingDefinitionAccessor",
     "SophCompactingUpgradeMixin",
-    "SophCookingEpochMixin"
+    "SophCookingEpochMixin",
+    "SophUpgradeHandlerMixin",
+    "SophStackConversionMixin"
   ],
   "client": [],
   "server": [],
