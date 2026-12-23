@@ -2,6 +2,7 @@ package com.yuhhamu.researchlib.mixin;
 
 import com.yuhhamu.researchlib.core.compat.generic.GenericCraftGate;
 import com.yuhhamu.researchlib.core.compat.tconstruct.TinkersGatedResult;
+import com.yuhhamu.researchlib.core.compat.tconstruct.TinkersMaterials;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -30,6 +31,13 @@ public abstract class TinkersPartBuilderMixin implements TinkersGatedResult {
         researchlib$gated = recipe != null && GenericCraftGate.isGatedAt(table, recipe.getId());
         if (researchlib$gated && GenericCraftGate.isLockedForUser(player, table, recipe.getId())) {
             cir.setReturnValue(ItemStack.EMPTY);
+        }
+        ItemStack result = cir.getReturnValue();
+        if (TinkersMaterials.anyGated(result)) {
+            researchlib$gated = true;
+            if (TinkersMaterials.isLocked(result, ItemStack.EMPTY, player, table)) {
+                cir.setReturnValue(ItemStack.EMPTY);
+            }
         }
     }
 

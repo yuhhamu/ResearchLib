@@ -2,6 +2,8 @@ package com.yuhhamu.researchlib.mixin;
 
 import com.yuhhamu.researchlib.core.compat.generic.GenericCraftGate;
 import com.yuhhamu.researchlib.core.compat.tconstruct.TinkersGatedResult;
+import com.yuhhamu.researchlib.core.compat.tconstruct.TinkersMaterials;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -29,6 +31,14 @@ public abstract class TinkersStationMixin implements TinkersGatedResult {
         researchlib$gated = lastRecipe != null && GenericCraftGate.isGatedAt(table, lastRecipe.getId());
         if (researchlib$gated && GenericCraftGate.isLockedForUser(player, table, lastRecipe.getId())) {
             cir.setReturnValue(ItemStack.EMPTY);
+        }
+        ItemStack result = cir.getReturnValue();
+        if (TinkersMaterials.anyGated(result)) {
+            researchlib$gated = true;
+            // Slot 0 is the tool being modified; it is empty while a new tool is assembled.
+            if (TinkersMaterials.isLocked(result, ((Container) table).getItem(0), player, table)) {
+                cir.setReturnValue(ItemStack.EMPTY);
+            }
         }
     }
 

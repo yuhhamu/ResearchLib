@@ -11,7 +11,9 @@
     "CreateSequencedAssemblyMixin",
     "CreateManualApplicationMixin",
     "CreateFanProcessingMixin",
-    "CreateSchematicannonMixin"
+    "CreateSchematicannonMixin",
+    "CreateStationAssemblyMixin",
+    "CreateTrainControlMixin"
   ],
   "client": [],
   "server": [],

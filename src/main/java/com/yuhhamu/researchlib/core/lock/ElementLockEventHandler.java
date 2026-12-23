@@ -2,6 +2,7 @@ package com.yuhhamu.researchlib.core.lock;
 
 import com.yuhhamu.researchlib.ResearchLib;
 import com.yuhhamu.researchlib.config.ResearchLibServerConfig;
+import com.yuhhamu.researchlib.core.compat.apotheosis.ApothItems;
 import com.yuhhamu.researchlib.core.compat.generic.GenericCraftGate;
 import com.yuhhamu.researchlib.core.progress.ResearchScopeResolver;
 import net.minecraft.network.chat.Component;
@@ -95,13 +96,16 @@ public final class ElementLockEventHandler {
             return;
         }
         // §81: クールダウン中なら進捗を見ずにキャンセルだけする(メッセージも出さない)。
-        if (isWithinPickupCooldown(player, itemId)) {
+        ResourceLocation rarityId = ApothItems.affixRarityId(stack);
+        if (isWithinPickupCooldown(player, itemId) || isWithinPickupCooldown(player, rarityId)) {
             event.setCanceled(true);
             return;
         }
-        if (isItemLocked(player, itemId, ItemLockKind.PICKUP)) {
+        ResourceLocation lockedId = isItemLocked(player, itemId, ItemLockKind.PICKUP) ? itemId
+                : isItemLocked(player, rarityId, ItemLockKind.PICKUP) ? rarityId : null;
+        if (lockedId != null) {
             event.setCanceled(true);
-            markPickupBlocked(player, itemId);
+            markPickupBlocked(player, lockedId);
             player.displayClientMessage(Component.translatable("research_lib.element.locked_item"), true);
         }
     }
@@ -112,7 +116,7 @@ public final class ElementLockEventHandler {
             return false;
         }
         Long last = perItem.get(itemId);
-        return last != null && player.level().getGameTime() - last < PICKUP_COOLDOWN_TICKS;
+        return itemId != null && last != null && player.level().getGameTime() - last < PICKUP_COOLDOWN_TICKS;
     }
 
     private static void markPickupBlocked(ServerPlayer player, ResourceLocation itemId) {
@@ -161,15 +165,11 @@ public final class ElementLockEventHandler {
             return;
         }
         ItemStack stack = event.getItemStack();
-        ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if (itemId == null) {
-            return;
-        }
-        if (isItemLocked(player, itemId, ItemLockKind.USE)) {
+        if (isStackLocked(player, stack, ItemLockKind.USE)) {
             event.setCanceled(true);
             player.displayClientMessage(Component.translatable("research_lib.element.locked_item"), true);
         } else if (Mob.getEquipmentSlotForItem(stack).getType() == EquipmentSlot.Type.ARMOR
-                && isItemLocked(player, itemId, ItemLockKind.EQUIP)) {
+                && isStackLocked(player, stack, ItemLockKind.EQUIP)) {
             event.setCanceled(true);
             player.displayClientMessage(Component.translatable("research_lib.element.locked_equip"), true);
         }
@@ -195,8 +195,7 @@ public final class ElementLockEventHandler {
         if (stack.isEmpty() || stack.getItem() instanceof BlockItem) {
             return;
         }
-        ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if (itemId != null && isItemLocked(player, itemId, ItemLockKind.USE)) {
+        if (isStackLocked(player, stack, ItemLockKind.USE)) {
             event.setUseItem(Event.Result.DENY);
             player.displayClientMessage(Component.translatable("research_lib.element.locked_item"), true);
         }
@@ -218,7 +217,7 @@ public final class ElementLockEventHandler {
             return;
         }
         ItemStack tool = player.getMainHandItem();
-        if (isToolFor(tool, state) && isItemLocked(player, ForgeRegistries.ITEMS.getKey(tool.getItem()), ItemLockKind.TOOL)) {
+        if (isToolFor(tool, state) && isStackLocked(player, tool, ItemLockKind.TOOL)) {
             event.setCanceled(true);
             player.displayClientMessage(Component.translatable("research_lib.element.locked_tool"), true);
         }
@@ -233,7 +232,7 @@ public final class ElementLockEventHandler {
             return;
         }
         ItemStack weapon = player.getMainHandItem();
-        if (isWeapon(weapon) && isItemLocked(player, ForgeRegistries.ITEMS.getKey(weapon.getItem()), ItemLockKind.TOOL)) {
+        if (isWeapon(weapon) && isStackLocked(player, weapon, ItemLockKind.TOOL)) {
             event.setCanceled(true);
             player.displayClientMessage(Component.translatable("research_lib.element.locked_tool"), true);
         }
@@ -258,9 +257,7 @@ public final class ElementLockEventHandler {
             if (slot == EquipmentSlot.OFFHAND && Mob.getEquipmentSlotForItem(stack) != EquipmentSlot.OFFHAND) {
                 continue;
             }
-            ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
-            if (itemId == null || !ResearchElementIndex.isItemGated(ItemLockKind.EQUIP, itemId)
-                    || !isItemLocked(player, itemId, ItemLockKind.EQUIP)) {
+            if (!isStackLocked(player, stack, ItemLockKind.EQUIP)) {
                 continue;
             }
             player.setItemSlot(slot, ItemStack.EMPTY);
@@ -287,6 +284,16 @@ public final class ElementLockEventHandler {
 
     public static boolean isItemLockedFor(ServerPlayer player, ResourceLocation itemId, ItemLockKind kind) {
         return ResearchLibServerConfig.enableElementLock() && isItemLocked(player, itemId, kind);
+    }
+
+    public static boolean isStackLockedFor(ServerPlayer player, ItemStack stack, ItemLockKind kind) {
+        return ResearchLibServerConfig.enableElementLock() && isStackLocked(player, stack, kind);
+    }
+
+    /** The item id, or the Apotheosis rarity of affixed gear. */
+    private static boolean isStackLocked(ServerPlayer player, ItemStack stack, ItemLockKind kind) {
+        return isItemLocked(player, ForgeRegistries.ITEMS.getKey(stack.getItem()), kind)
+                || isItemLocked(player, ApothItems.affixRarityId(stack), kind);
     }
 
     private static boolean isItemLocked(ServerPlayer player, ResourceLocation itemId, ItemLockKind kind) {

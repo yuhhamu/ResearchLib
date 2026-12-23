@@ -637,5 +637,7 @@
   "ftbquests.reward.research_lib.unlock_node": "Unlock Research",
   "research_lib.ftbquests.node": "Research node ID",
   "research_lib.ftbquests.task_title": "Research: %s",
-  "research_lib.ftbquests.reward_title": "Unlock research: %s"
+  "research_lib.ftbquests.reward_title": "Unlock research: %s",
+  "gui.research_lib.action_name.create.train_assembly": "Train Assembly",
+  "gui.research_lib.action_name.create.train_driving": "Train Driving"
 }

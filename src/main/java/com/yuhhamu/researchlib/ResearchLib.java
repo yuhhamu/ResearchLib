@@ -1,6 +1,7 @@
 package com.yuhhamu.researchlib;
 
 import com.yuhhamu.researchlib.core.compat.accessories.AccessoriesEquipLock;
+import com.yuhhamu.researchlib.core.compat.apotheosis.ApothSocketLock;
 import com.yuhhamu.researchlib.client.ClientSetup;
 import com.yuhhamu.researchlib.core.compat.generic.GenericMachineTrackingPack;
 import com.yuhhamu.researchlib.core.compat.curios.CuriosEquipLock;
@@ -93,6 +94,9 @@ public class ResearchLib {
         event.enqueueWork(NetworkHandler::register);
         if (ModList.get().isLoaded("mekanism")) {
             MekanismOwners.register();
+        }
+        if (ModList.get().isLoaded("apotheosis")) {
+            ApothSocketLock.register();
         }
         if (ModList.get().isLoaded("curios")) {
             CuriosEquipLock.register();

@@ -6,7 +6,8 @@
   "remap": false,
   "mixins": [
     "BotaniaRecipeTypesMixin",
-    "BotaniaApothecaryMixin"
+    "BotaniaApothecaryMixin",
+    "BotaniaTerraShattererMixin"
   ],
   "client": [],
   "server": [],

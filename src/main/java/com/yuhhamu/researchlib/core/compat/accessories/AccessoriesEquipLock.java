@@ -5,14 +5,12 @@ import com.yuhhamu.researchlib.config.ResearchLibServerConfig;
 import com.yuhhamu.researchlib.core.lock.ElementLockEventHandler;
 import com.yuhhamu.researchlib.core.lock.ItemLockKind;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
 import java.lang.reflect.Method;
@@ -89,8 +87,7 @@ public final class AccessoriesEquipLock {
     }
 
     private static boolean isLocked(ServerPlayer player, ItemStack stack) {
-        ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        return itemId != null && ElementLockEventHandler.isItemLockedFor(player, itemId, ItemLockKind.EQUIP);
+        return ElementLockEventHandler.isStackLockedFor(player, stack, ItemLockKind.EQUIP);
     }
 
     private AccessoriesEquipLock() {
