@@ -6,6 +6,8 @@
 
 ### Added
 
+- Locks for mods' own content: upgrades, augments, modules, capacitors, gems, materials, tiers, spells, glyphs, drone programs, operators and actions such as warping, carrying, vein mining, train driving and chunk claiming. See [the list of ids](docs/mod-locks.md) (Japanese).
+- Unlock effect `research_lib:claim_bonus` adds Open Parties and Claims claim and forceload limit.
 - Jade shows that a block or machine is locked by research, and which research unlocks it (vanilla furnaces, campfires, brewing stands and many modded machines).
 - EMI marks locked recipes, with a button that opens the research, with or without JEI.
 - Recipe locks work in Apotheosis, Cooking for Blockheads, ExtendedAE, Flux Networks, Functional Storage, Iron Furnaces, Iron's Spells 'n Spellbooks, Occultism, Rechiseled, Sophisticated Storage and Storage Drawers. Things without a recipe id (gem cutting, scroll forge, alchemist cauldron, arcane anvil, Flux Dust) are locked with the ids in the recipe lock guide.
@@ -28,6 +30,8 @@
 
 ---
 
+- Mod 独自の内容をロックできるようにしました。アップグレード、オーグメント、モジュール、コンデンサー、ジェム、素材、段階、呪文、グリフ、ドローンのプログラム部品、演算子、ワープ・持ち上げ・一括採掘・列車の運転・チャンクの保護などの操作が対象です。ID は[一覧](docs/mod-locks.md)にあります。
+- 解放効果 `research_lib:claim_bonus` で、Open Parties and Claims の保護と強制読み込みの上限を増やせます。
 - Jade で、研究でロックされているブロックや止まっている機械(バニラのかまど系・焚き火・醸造台と、多くの Mod の機械)に、解禁する研究が表示されるようになりました。
 - EMI に対応しました。ロック中のレシピに印と研究を開くボタンが出ます。JEI がなくても使えます。
 - Apotheosis、Cooking for Blockheads、ExtendedAE、Flux Networks、Functional Storage、Iron Furnaces、Iron's Spells 'n Spellbooks、Occultism、Rechiseled、Sophisticated Storage、Storage Drawers でレシピのロックが効くようになりました。レシピ ID の無いもの(宝石の加工、巻物の鍛造台、錬金術師の大釜、秘術の金床、Flux Dust)は、レシピのロックの説明にある ID でロックします。

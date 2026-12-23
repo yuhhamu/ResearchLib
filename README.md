@@ -13,6 +13,7 @@ A **library**: no research tree is included. Add trees with datapacks, KubeJS or
 - [Writing a research tree](docs/trees.md) — KubeJS and datapacks, picking recipes, node reference
 - [Science packs, labs and benches](docs/machines.md) — adding your own with KubeJS, GUI layout
 - [Recipe locks](docs/recipe-locks.md) — supported mods, whose research counts, server config
+- [Mod content locks](docs/mod-locks.md) — ids for upgrades and other mods' actions (Japanese)
 
 ## Supported mods
 
@@ -48,6 +49,7 @@ Minecraft Forge 1.20.1 に Factorio のような研究を追加します。サ�
 - [研究ツリーの書き方](docs/trees.ja.md) — KubeJS とデータパック、レシピの指定、ノードの項目
 - [サイエンスパック・研究所・研究台](docs/machines.ja.md) — KubeJS での追加、GUI の配置
 - [レシピのロック](docs/recipe-locks.ja.md) — 対応している Mod、だれの研究で判定するか、サーバー設定
+- [Mod 独自コンテンツのロック](docs/mod-locks.md) — アップグレードや Mod の操作をロックする ID
 
 ## 対応している Mod
 
