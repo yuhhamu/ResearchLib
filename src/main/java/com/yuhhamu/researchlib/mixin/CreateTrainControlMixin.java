@@ -26,10 +26,13 @@ public abstract class CreateTrainControlMixin {
 
     @Inject(method = "startControlling", at = @At("HEAD"), cancellable = true)
     private void researchlib$gateStart(BlockPos controlsPos, Player player, CallbackInfoReturnable<Boolean> cir) {
-        if (player instanceof ServerPlayer serverPlayer && ModActionLock.deny(serverPlayer, researchlib$TRAIN_DRIVING)) {
-            // The client has already taken the controls on its own; tell it to let go.
+        if (player instanceof ServerPlayer serverPlayer
+                && ModActionLock.isLocked(serverPlayer, researchlib$TRAIN_DRIVING)) {
+            // The client has already taken the controls on its own; tell it to let go. That writes over the
+            // action bar, so the lock message goes out after it.
             AllPackets.getChannel().send(PacketDistributor.PLAYER.with(() -> serverPlayer),
                     new ControlsStopControllingPacket());
+            ModActionLock.deny(serverPlayer, researchlib$TRAIN_DRIVING);
             cir.setReturnValue(false);
         }
     }
