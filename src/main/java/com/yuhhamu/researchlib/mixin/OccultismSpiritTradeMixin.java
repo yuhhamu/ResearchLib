@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "com.klikli_dev.occultism.crafting.recipe.SpiritTradeRecipe", remap = false)
 public abstract class OccultismSpiritTradeMixin {
 
-    @Inject(method = "isValid", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "isValid(Ljava/util/List;)Z", at = @At("RETURN"), cancellable = true)
     private void researchlib$skipLocked(CallbackInfoReturnable<Boolean> cir) {
         if (cir.getReturnValueZ() && GenericCraftGate.isLocked((Recipe<?>) (Object) this)) {
             GenericCraftGate.noteHidden();
