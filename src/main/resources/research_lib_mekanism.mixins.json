@@ -14,7 +14,9 @@
     "MekanismQIOCraftingMixin",
     "MekanismInstallSlotMixin",
     "MekanismUpgradeItemMixin",
-    "MekanismUpgradeComponentAccessor"
+    "MekanismUpgradeComponentAccessor",
+    "MekanismModificationStationMixin",
+    "MekanismModificationStationAccessor"
   ],
   "client": [],
   "server": [],

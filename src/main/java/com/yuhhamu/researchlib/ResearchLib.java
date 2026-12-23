@@ -2,6 +2,7 @@ package com.yuhhamu.researchlib;
 
 import com.yuhhamu.researchlib.core.compat.arsnouveau.ArsGlyphLock;
 import com.yuhhamu.researchlib.core.compat.irons.IronsSpellLock;
+import com.yuhhamu.researchlib.core.compat.industrialforegoing.InfinityTierCap;
 import com.yuhhamu.researchlib.core.compat.accessories.AccessoriesEquipLock;
 import com.yuhhamu.researchlib.client.ClientSetup;
 import com.yuhhamu.researchlib.core.compat.generic.GenericMachineTrackingPack;
@@ -105,6 +106,9 @@ public class ResearchLib {
         }
         if (ModList.get().isLoaded("immersiveengineering")) {
             IEMultiblockFormLock.register();
+        }
+        if (ModList.get().isLoaded("industrialforegoing")) {
+            InfinityTierCap.register();
         }
         if (ModList.get().isLoaded("enderio")) {
             EnderIORecipes.register();

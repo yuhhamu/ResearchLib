@@ -654,5 +654,7 @@
   "gui.research_lib.action_name.fluxnetworks.create_network": "Creating Flux networks",
   "gui.research_lib.action_name.cookingforblockheads.compress_cow": "Making a Cow in a Jar",
   "gui.research_lib.action_name.openpartiesandclaims.claim": "Claiming chunks",
-  "gui.research_lib.action_name.openpartiesandclaims.forceload": "Force-loading chunks"
+  "gui.research_lib.action_name.openpartiesandclaims.forceload": "Force-loading chunks",
+  "gui.research_lib.action_name.enderio.warp": "Ender IO warping",
+  "gui.research_lib.action_name.enderio.glide": "Ender IO gliding"
 }
