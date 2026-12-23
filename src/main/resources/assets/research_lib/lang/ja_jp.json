@@ -652,5 +652,7 @@
   "gui.research_lib.action_name.fluxnetworks.wireless_charging": "Fluxの無線充電",
   "gui.research_lib.action_name.fluxnetworks.chunk_loading": "Fluxのチャンク読み込み",
   "gui.research_lib.action_name.fluxnetworks.create_network": "Fluxネットワークの作成",
-  "gui.research_lib.action_name.cookingforblockheads.compress_cow": "瓶詰めの牛を作る"
+  "gui.research_lib.action_name.cookingforblockheads.compress_cow": "瓶詰めの牛を作る",
+  "gui.research_lib.action_name.openpartiesandclaims.claim": "チャンクの保護",
+  "gui.research_lib.action_name.openpartiesandclaims.forceload": "チャンクの強制読み込み"
 }

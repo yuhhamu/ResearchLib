@@ -85,6 +85,7 @@ minecraft {
             arg '-mixin.config=research_lib_rechiseled.mixins.json'
             arg '-mixin.config=research_lib_fluxnetworks.mixins.json'
             arg '-mixin.config=research_lib_emi.mixins.json'
+            arg '-mixin.config=research_lib_openpartiesandclaims.mixins.json'
             mods {
                 researchlib {
                     source sourceSets.main
@@ -137,6 +138,7 @@ minecraft {
             arg '-mixin.config=research_lib_rechiseled.mixins.json'
             arg '-mixin.config=research_lib_fluxnetworks.mixins.json'
             arg '-mixin.config=research_lib_emi.mixins.json'
+            arg '-mixin.config=research_lib_openpartiesandclaims.mixins.json'
             // Root cause of the SERVER boot crash found via diagnostics_searchLog: vanilla's
             // DedicatedServer.showGui() tries to open the Swing server console (since no 'nogui' arg
             // was passed) and hits "java.awt.AWTError: Can't connect to X11 window server" in this
@@ -197,6 +199,7 @@ mixin {
     config "research_lib_rechiseled.mixins.json"
     config "research_lib_fluxnetworks.mixins.json"
     config "research_lib_emi.mixins.json"
+    config "research_lib_openpartiesandclaims.mixins.json"
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
@@ -302,6 +305,7 @@ dependencies {
     compileOnly fg.deobf("blank:ftb-teams-forge:2001.3.0")
     compileOnly fg.deobf("blank:FluxNetworks-1.20.1:7.2.1.15")
     compileOnly fg.deobf("blank:ftb-ultimine-forge:2001.1.8")
+    compileOnly fg.deobf("blank:open-parties-and-claims-forge-1.20.1:0.34.1")
 
     // KubeJSも必須依存ではなく推奨(オプション)依存(design doc §12.9、2026-08-14導入)。JEIと同じ理由
     // (compileOnly-onlyの原則、runtimeOnlyにはしない)でcompileOnlyのみとする。ResearchLibKubeJSPlugin
