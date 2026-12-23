@@ -13,7 +13,8 @@
     "AE2EntropyManipulatorMixin",
     "AE2TransformLogicMixin",
     "AE2UpgradeFilterMixin",
-    "AE2MolecularAssemblerMixin"
+    "AE2MolecularAssemblerMixin",
+    "AE2P2PAttuneMixin"
   ],
   "client": [],
   "server": [],

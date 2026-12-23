@@ -656,5 +656,11 @@
   "gui.research_lib.action_name.openpartiesandclaims.claim": "チャンクの保護",
   "gui.research_lib.action_name.openpartiesandclaims.forceload": "チャンクの強制読み込み",
   "gui.research_lib.action_name.enderio.warp": "Ender IOのワープ",
-  "gui.research_lib.action_name.enderio.glide": "Ender IOの滑空"
+  "gui.research_lib.action_name.enderio.glide": "Ender IOの滑空",
+  "gui.research_lib.action_name.ae2.p2p_attune/me_p2p_tunnel": "ME P2Pトンネルへの切り替え",
+  "gui.research_lib.action_name.ae2.p2p_attune/redstone_p2p_tunnel": "レッドストーンP2Pトンネルへの切り替え",
+  "gui.research_lib.action_name.ae2.p2p_attune/item_p2p_tunnel": "アイテムP2Pトンネルへの切り替え",
+  "gui.research_lib.action_name.ae2.p2p_attune/fluid_p2p_tunnel": "流体P2Pトンネルへの切り替え",
+  "gui.research_lib.action_name.ae2.p2p_attune/fe_p2p_tunnel": "エナジーP2Pトンネルへの切り替え",
+  "gui.research_lib.action_name.ae2.p2p_attune/light_p2p_tunnel": "ライトP2Pトンネルへの切り替え"
 }

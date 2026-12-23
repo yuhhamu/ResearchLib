@@ -87,6 +87,7 @@ minecraft {
             arg '-mixin.config=research_lib_emi.mixins.json'
             arg '-mixin.config=research_lib_openpartiesandclaims.mixins.json'
             arg '-mixin.config=research_lib_mysticalagriculture.mixins.json'
+            arg '-mixin.config=research_lib_integrateddynamics.mixins.json'
             mods {
                 researchlib {
                     source sourceSets.main
@@ -141,6 +142,7 @@ minecraft {
             arg '-mixin.config=research_lib_emi.mixins.json'
             arg '-mixin.config=research_lib_openpartiesandclaims.mixins.json'
             arg '-mixin.config=research_lib_mysticalagriculture.mixins.json'
+            arg '-mixin.config=research_lib_integrateddynamics.mixins.json'
             // Root cause of the SERVER boot crash found via diagnostics_searchLog: vanilla's
             // DedicatedServer.showGui() tries to open the Swing server console (since no 'nogui' arg
             // was passed) and hits "java.awt.AWTError: Can't connect to X11 window server" in this
@@ -203,6 +205,7 @@ mixin {
     config "research_lib_emi.mixins.json"
     config "research_lib_openpartiesandclaims.mixins.json"
     config "research_lib_mysticalagriculture.mixins.json"
+    config "research_lib_integrateddynamics.mixins.json"
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
@@ -345,6 +348,8 @@ dependencies {
     // 同じnameだとGradleが新しい版の1つに寄せてしまうため、版をnameに含めて別物として解決させる。
     compileOnly fg.deobf("blank:probejs-7.0.0:forge")
     compileOnly fg.deobf("blank:probejs-6.0.1:forge")
+
+    compileOnly fg.deobf("blank:IntegratedDynamics-1.20.1:1.31.5")
 
     // Mixin導入(design doc §12.5、2026-08-14): refmap生成用アノテーションプロセッサ。Mixin本体は
     // Forge本体が既にランタイムに含んでいるため、ここではAP(コンパイル時)のみを追加する。

@@ -656,5 +656,11 @@
   "gui.research_lib.action_name.openpartiesandclaims.claim": "Claiming chunks",
   "gui.research_lib.action_name.openpartiesandclaims.forceload": "Force-loading chunks",
   "gui.research_lib.action_name.enderio.warp": "Ender IO warping",
-  "gui.research_lib.action_name.enderio.glide": "Ender IO gliding"
+  "gui.research_lib.action_name.enderio.glide": "Ender IO gliding",
+  "gui.research_lib.action_name.ae2.p2p_attune/me_p2p_tunnel": "Attune to ME P2P Tunnel",
+  "gui.research_lib.action_name.ae2.p2p_attune/redstone_p2p_tunnel": "Attune to Redstone P2P Tunnel",
+  "gui.research_lib.action_name.ae2.p2p_attune/item_p2p_tunnel": "Attune to Item P2P Tunnel",
+  "gui.research_lib.action_name.ae2.p2p_attune/fluid_p2p_tunnel": "Attune to Fluid P2P Tunnel",
+  "gui.research_lib.action_name.ae2.p2p_attune/fe_p2p_tunnel": "Attune to Energy P2P Tunnel",
+  "gui.research_lib.action_name.ae2.p2p_attune/light_p2p_tunnel": "Attune to Light P2P Tunnel"
 }
