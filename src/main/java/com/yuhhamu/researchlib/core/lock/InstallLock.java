@@ -32,6 +32,26 @@ public final class InstallLock {
                 && ElementLockEventHandler.isItemLockedFor(serverPlayer, itemId, ItemLockKind.INSTALL);
     }
 
+    /**
+     * The same checks for a virtual id that stands for a variant or a tier of an item
+     * ({@code apotheosis:gem/core/brawlers}). See {@link VariantIds}.
+     */
+    public static boolean isLocked(ResourceLocation id, @Nullable BlockEntity machine) {
+        if (!ResearchLibServerConfig.enableElementLock() || !ResearchElementIndex.isItemGated(ItemLockKind.INSTALL, id)) {
+            return false;
+        }
+        ServerPlayer player = GenericCraftGate.actingPlayer();
+        if (player != null) {
+            return ElementLockEventHandler.isItemLockedFor(player, id, ItemLockKind.INSTALL);
+        }
+        return machine != null && ElementLockSupport.isItemLockedFor(machine, id, ItemLockKind.INSTALL);
+    }
+
+    public static boolean isLockedFor(@Nullable Player player, ResourceLocation id) {
+        return player instanceof ServerPlayer serverPlayer
+                && ElementLockEventHandler.isItemLockedFor(serverPlayer, id, ItemLockKind.INSTALL);
+    }
+
     public static void notify(@Nullable Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.displayClientMessage(Component.translatable("research_lib.element.locked_install"), true);
