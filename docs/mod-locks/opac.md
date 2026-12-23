@@ -10,10 +10,7 @@
 | `openpartiesandclaims:forceload` | 新しい強制読み込み(同上) |
 
 ```json
-"locks": [
-  { "type": "research_lib:action", "action": "openpartiesandclaims:claim" },
-  { "type": "research_lib:action", "action": "openpartiesandclaims:forceload" }
-]
+"locks": { "actions": ["openpartiesandclaims:claim", "openpartiesandclaims:forceload"] }
 ```
 
 - 解除(unclaim / unforceload)は止めません。すでにある保護と強制読み込みもそのままです。
@@ -23,9 +20,7 @@
 ## 上限のボーナス(解放効果)
 
 ```json
-"unlocks": [
-  { "type": "research_lib:claim_bonus", "claims": 10, "forceloads": 2 }
-]
+"effects": [ { "type": "research_lib:claim_bonus", "claims": 10, "forceloads": 2 } ]
 ```
 
 - OPAC の上限(設定・権限・運営が入れたボーナス)に上乗せします。`claims` と `forceloads` は片方だけでも書けます。
