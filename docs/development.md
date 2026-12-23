@@ -24,6 +24,7 @@ Java 17、Gradle 8.14(`gradle build`)。次の jar は git に入れていない
   - `Cucumber-1.20.1-7.0.16.jar`、`ExtendedCrafting-1.20.1-6.0.10.jar`
   - `FastFurnace-1.20.1-8.0.2.jar`、`FastSuite-1.20.1-5.0.1.jar`、`Jade-1.20.1-Forge-11.13.3.jar`、`emi-1.1.13+1.20.1+forge.jar`
   - `ftb-quests-forge-2001.4.8.jar`、`ftb-library-forge-2001.2.4.jar`、`ftb-teams-forge-2001.3.0.jar`
+  - `irons_spellbooks-1.20.1-3.16.3.jar`
 
 Mekanism・JEI・KubeJS などは build.gradle の Maven から取得する。
 
