@@ -30,3 +30,6 @@ libs/probejs-*.jar
 libs/create-*.jar
 libs/*.jar
 !libs/whoputitthere-*.jar
+
+# internal work reports (kept locally, not published)
+docs/reports/
